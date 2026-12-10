@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v34</title><!-- v65 -->
+<title>나의 여행 지도 · v35</title><!-- v66 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10006,6 +10006,7 @@ function _budgetHTML(card, v) {
 let _v2ctx = null, _v2tab = 'plan';
 function _openV2(card, v, mode) {
   _v2ctx = { card, v, mode };
+  if (mode === 'saved' && _v2autoCur(card, v)) { try { _v2save(); } catch (e) {} }
   const d = _findPlace(x => x.name === card);
   document.getElementById('ci-city-name').textContent = card + (v.nights != null ? ' · ' + v.nights + '박 ' + ((v.nights || 0) + 1) + '일' : '');
   document.getElementById('ci-city-sub').textContent = (mode === 'preview' ? '미리보기 (아직 저장 전)' : (d && d.done ? '✅ 다녀온 여행' : '🌟 버킷리스트')) + (v.summary ? ' · ' + v.summary : '');
@@ -10074,12 +10075,25 @@ function _v2Recalc(v) { (v.days || []).forEach(d => (d.items || []).forEach(it =
 function _curOpts(cur) { return Object.keys(_CURS).map(k => '<option value="' + k + '"' + ((cur || 'KRW') === k ? ' selected' : '') + '>' + k + (k === 'KRW' ? ' (원)' : '') + '</option>').join(''); }
 function _fs(h, k) { k = k || 1.05; return h.replace(/font-size:\s*(\d+(?:\.\d+)?)px/g, (m, n) => 'font-size:' + Math.min(22, Math.round(parseFloat(n) * k * 10) / 10) + 'px'); }
 
+const _FX_NAMEMAP = { '타이베이': '대만', '칭다오': '중국', '브뤼셀·암스테르담': '네덜란드', '빈·부다페스트·프라하': '오스트리아', '싱가포르·발리·호치민': '싱가포르' };
 function _curGuess(card) {
-  const d = _findPlace(x => x.name === card); const c = (d && d.country) || '';
+  const d = _findPlace(x => x.name === card); const c = (d && (d.country || d.region)) || _FX_NAMEMAP[card] || '';
   const m = { 일본: 'JPY', 미국: 'USD', 중국: 'CNY', 태국: 'THB', 베트남: 'VND', 대만: 'TWD', 홍콩: 'HKD', 싱가포르: 'SGD', 인도네시아: 'IDR', 말레이시아: 'MYR', 필리핀: 'PHP', 영국: 'GBP', 호주: 'AUD', 캐나다: 'CAD', 스위스: 'CHF', 체코: 'CZK', 튀르키예: 'TRY', 마카오: 'MOP' };
   for (const k in m) if (c.includes(k)) return m[k];
   if (/프랑스|독일|이탈리아|스페인|포르투갈|네덜란드|오스트리아|그리스|벨기에|핀란드|아일랜드/.test(c)) return 'EUR';
   return 'JPY';
+}
+function _curLocal(card) {
+  const d = _findPlace(x => x.name === card); const c = (d && (d.country || d.region)) || _FX_NAMEMAP[card] || '';
+  if (!c || /한국|대한민국/.test(c) || /^제주|가평|양평/.test(card)) return null;
+  const g = _curGuess(card); return (g === 'JPY' && !/일본/.test(c)) ? null : g;
+}
+const _FX_AUTO_CATS = ['food', 'transport', 'activity', 'shopping', 'etc'];
+function _v2autoCur(card, v) {
+  const cur = _curLocal(card); if (!cur || v.fxAuto) return false;
+  v.fxAuto = true;
+  v.days.forEach(d => d.items.forEach(it => { if (!it.cur && !it.cost && _FX_AUTO_CATS.includes(it.cat || 'etc')) { it.cur = cur; it.fx = null; } }));
+  return true;
 }
 function _fxBulkHTML(v, card) {
   const g = _curGuess(card); const n = v.days.flatMap(d => d.items).filter(i => !i.cur && i.cost && ['food', 'transport', 'activity', 'shopping', 'etc'].includes(i.cat || 'etc')).length;
@@ -10113,6 +10127,7 @@ function _v2setRate(cur, val) {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return;
   const v = _v2ctx.v; v.rates = v.rates || {}; const n = parseFloat(String(val).replace(/,/g, ''));
   if (n > 0) v.rates[cur] = n; else delete v.rates[cur];
+  if (n > 0 && cur === _curLocal(_v2ctx.card)) { const rf = x => x >= 1000 ? Math.round(x / 100) * 100 : x >= 100 ? Math.round(x / 10) * 10 : Math.round(x); v.days.forEach(d => d.items.forEach(it => { if (!it.cur && it.cost && _FX_AUTO_CATS.includes(it.cat || 'etc')) { it.cur = cur; it.fx = [rf(it.cost[0] / n), rf(it.cost[1] / n)]; } })); }
   _v2Recalc(v);
   // 이미 입력한 외화 실제 지출도 새 환율로 다시 계산
   try {
@@ -10648,7 +10663,7 @@ function _v2edit(di, ii, f, val) {
   else if (f === 'memo') it.memo = String(val).trim();
   _v2save(); _renderV2(true);
 }
-function _v2addItem(di) { if (_v2ctx.mode !== 'saved') return; _v2ctx.v.days[di].items.push({ id: _newId(), time: '', title: '새 항목', place: null, cat: 'etc', cost: null, memo: '' }); _v2save(); _renderV2(true); }
+function _v2addItem(di) { if (_v2ctx.mode !== 'saved') return; { const ni = { id: _newId(), time: '', title: '새 항목', place: null, cat: 'etc', cost: null, memo: '' }; const lc = _curLocal(_v2ctx.card); if (lc) { ni.cur = lc; ni.fx = null; } _v2ctx.v.days[di].items.push(ni); } _v2save(); _renderV2(true); }
 function _v2delItem(di, ii) { if (_v2ctx.mode !== 'saved') return; _v2ctx.v.days[di].items.splice(ii, 1); _v2save(); _renderV2(true); }
 function _v2toggleDay(di) { _v2col[di] = !_v2col[di]; _renderV2(true); }
 function _v2expandAll(open) { _v2ctx.v.days.forEach((d, i) => { _v2col[i] = !open; }); _renderV2(true); }
