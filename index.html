@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v24</title><!-- v55 -->
+<title>나의 여행 지도 · v27</title><!-- v58 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1162,6 +1162,7 @@ body {
 .badge-desc { font-size: 14px; color: var(--fg2); }
 .gallery-card-links {
   margin-top: auto;
+  padding-top: 14px;
   display: flex;
   gap: 6px;
 }
@@ -5014,7 +5015,8 @@ function openCityItinerary(cityName) {
       </div>
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px">
         <div style="font-size:15px; color:var(--fg2)">📝 일별 일정</div>
-        <div style="display:flex; gap:6px">
+        <div style="display:flex; gap:6px; flex-wrap:wrap">
+          <button onclick="openSnapshotImport('${cityName.replace(/'/g,"\\'")}')" style="font-size:13px; padding:4px 10px; border-radius:7px; border:1px solid var(--accent); background:rgba(99,102,241,.12); color:var(--accent); cursor:pointer; font-weight:700">📥 완성본 가져오기</button>
           <button onclick="_ciExpandAll(true)" style="font-size:13px; padding:4px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg3); color:var(--fg2); cursor:pointer">모두 펼치기</button>
           <button onclick="_ciExpandAll(false)" style="font-size:13px; padding:4px 10px; border-radius:7px; border:1px solid var(--border); background:var(--bg3); color:var(--fg2); cursor:pointer">모두 접기</button>
         </div>
@@ -5046,6 +5048,7 @@ function openCityItinerary(cityName) {
           <div style="font-size:36px; margin-bottom:12px">🗺️</div>
           <div style="font-size:15px; font-weight:600; margin-bottom:8px">아직 일정이 없어요</div>
           <div style="font-size:13px">연관지에서 이 도시를 선택하고<br>AI 일정을 만들면 여기에 자동으로 저장돼요</div>
+          <button onclick="openSnapshotImport('${cityName.replace(/'/g,"\\'")}')" style="margin-top:14px; font-size:13px; padding:8px 14px; border-radius:9px; border:1px solid var(--accent); background:rgba(99,102,241,.12); color:var(--accent); cursor:pointer; font-weight:700">📥 완성된 일정 JSON 가져오기</button>
         </div>`;
     }
   }
@@ -9648,15 +9651,15 @@ function _ensurePlanActions() {
   const bar = document.createElement('div');
   bar.id = 'plan-actions';
   bar.style.cssText = 'padding:8px 14px;border-top:1px solid var(--border);';
-  const b = 'padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:12px;font-weight:700;cursor:pointer;';
-  bar.innerHTML = '<div id="plan-link-status" style="font-size:12px;color:var(--fg2);margin-bottom:7px;line-height:1.5"></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+  const b = 'width:100%;box-sizing:border-box;padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-weight:700;cursor:pointer;text-align:center;white-space:nowrap;';
+  bar.innerHTML = '<div id="plan-link-status" style="font-size:12px;color:var(--fg2);margin-bottom:8px;line-height:1.5"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
     '<button style="' + b + '" onclick="openAIRecommend()">✨ AI 추천</button>' +
     '<button style="' + b + 'background:var(--accent);color:#fff;border-color:var(--accent)" onclick="savePlanToCard()">💾 카드에 저장</button>' +
     '<button style="' + b + '" onclick="loadPlanFromCard()">📂 카드에서 불러오기</button>' +
     '<button style="' + b + '" onclick="previewPlanDetail()">📋 상세 일정 보기</button>' +
     '<button style="' + b + '" onclick="openTimeBudgetAI()">⏱️ AI 시간·예산</button>' +
     '<button style="' + b + '" onclick="openPlanInGoogleMaps()">🗺️ 구글지도로 열기</button>' +
-    '<button style="' + b + '" onclick="openExportMenu()">📤 내 지도용 파일</button></div>';
+    '<button style="' + b + 'grid-column:1 / -1" onclick="openExportMenu()">📤 내 지도용 파일</button></div>';
   list.parentNode.insertBefore(bar, list);
   _updatePlanLinkStatus();
 }
@@ -10347,6 +10350,61 @@ function _actualPrompt(card, v, notes) {
     '출력은 설명 없이 아래 JSON 하나만 코드블록으로:\n```json\n{"actuals":[{"id":"d1-3","krw":12000}],"extras":[{"day":1,"title":"편의점","cat":"food","krw":3000}]}\n```\n\n' +
     '[인원] ' + (v.people || 1) + '명\n\n[계획 항목] id | 일자 | 항목 | 예산(1인)\n' + lines + '\n\n[내 지출 메모]\n' + (notes || '(여기에 카드 문자·영수증·메모를 붙여넣으세요)');
 }
+
+// ── 완성본(스냅샷) 가져오기: 엑셀 등으로 정리한 일정·항공·숙소·준비물·실제경비를 한 번에 적용 ──
+function openSnapshotImport(card) {
+  const old = document.getElementById('snap-modal'); if (old) old.remove();
+  const m = document.createElement('div'); m.id = 'snap-modal';
+  m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px;';
+  const inp = 'width:100%;box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit;';
+  m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:94vh;overflow:auto;padding:16px;">' +
+    '<div style="display:flex;justify-content:space-between"><b style="font-size:16px">📥 완성본 가져오기 · ' + _esc2(card) + '</b><button onclick="document.getElementById(\'snap-modal\').remove()" style="background:none;border:none;color:var(--fg2);font-size:22px;cursor:pointer">×</button></div>' +
+    '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin:6px 0 10px">Claude가 엑셀을 읽어 만들어 준 <b>JSON 전체</b>를 붙여넣으세요. 일정·항공·숙소·준비물과 실제 경비가 한 번에 적용돼요. 이 카드의 기존 일정과 경비 기록은 바뀝니다 (먼저 💾 백업 권장).</div>' +
+    '<textarea id="snap-text" rows="9" placeholder="여기에 JSON 붙여넣기" style="' + inp + '"></textarea>' +
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button onclick="_snapApply(\'' + card.replace(/'/g, "\\'") + '\')" style="padding:8px 14px;border-radius:9px;border:none;background:#22c55e;color:#fff;font-size:13px;font-weight:800;cursor:pointer">✅ 적용하기</button><span id="snap-status" style="font-size:12px;color:var(--fg2)"></span></div></div>';
+  document.body.appendChild(m);
+}
+async function _snapApply(card) {
+  const st = document.getElementById('snap-status');
+  let s = document.getElementById('snap-text').value; const f = s.match(/```(?:json)?\s*([\s\S]*?)```/i); if (f) s = f[1];
+  let o = null; try { o = JSON.parse(s.trim()); } catch (e) {}
+  if (!o || o.format !== 'trip-snapshot-1' || !o.v || !Array.isArray(o.v.days)) { st.textContent = '⚠️ 형식이 맞지 않아요. 전체를 그대로 붙여넣어 주세요'; return; }
+  const had = cityItineraries[card] && cityItineraries[card].v2, hadLedger = (_actualItems(card) || []).length;
+  if ((had || hadLedger) && !confirm('「' + card + '」의 기존 일정' + (hadLedger ? '과 경비 기록 ' + hadLedger + '건' : '') + '을 가져온 내용으로 바꿀까요?')) return;
+  try {
+    const v = o.v; v.version = 2; v.city = card; v.picks = v.picks || {}; v.checks = v.checks || {}; v.rates = v.rates || {};
+    _v2Recalc(v);
+    const existing = cityItineraries[card] || {};
+    cityItineraries[card] = Object.assign({}, existing, { days: _flatDays(v), totalNights: v.nights || v.days.length, v2: v, savedAt: new Date().toLocaleDateString('ko-KR'), fromPlan: true, imported: true });
+    if (_dbRef) await _dbRef.collection('cityItineraries').doc(_safeDocId(card)).set(Object.assign({ city: card }, cityItineraries[card], { updatedAt: Date.now() }));
+    _persistItin(card);
+    if (o.replaceLedger) saveUserLedger(card, { items: [] });
+    const lines = _allLines(v); let a = 0, e = 0;
+    (o.actuals || []).forEach(x => {
+      let meta = null; let item = null;
+      v.days.forEach(d => d.items.forEach(it => { if (it.id === x.id) { item = it; meta = { title: (it.alt ? '[' + it.alt + '안] ' : '') + it.title, cat: it.cat || 'etc', day: 'DAY' + d.day }; } }));
+      if (!meta) { const l = lines.find(y => y.pid === x.id); if (l) meta = { title: l.title, cat: l.cat, day: l.day }; }
+      if (!meta) return;
+      const cur = _curCode(x.cur), amt = Number(x.amt) || 0; if (!(amt > 0)) return;
+      let krw = Math.round(amt);
+      if (cur) { const rt = Number(v.rates[cur]); if (!(rt > 0)) return; krw = Math.round(amt * rt); meta.fxcur = cur; meta.fxamt = amt; }
+      _setActualRaw(card, x.id, krw, meta); a++;
+    });
+    const u = getUserLedger(card) || { items: [] }; if (!u.items) u.items = [];
+    (o.extras || []).forEach(x => {
+      const n = Math.round(Number(x.krw) || 0); if (!n) return;
+      const day = Number(x.day) > 0 ? 'DAY' + Number(x.day) : '준비';
+      if (u.items.some(y => !y.pid && y.name === x.title && y.krw == n && y.day === day)) return;
+      u.items.push({ name: x.title || '기타 지출', krw: n, cat: _normCat(x.cat), day }); e++;
+    });
+    saveUserLedger(card, u); try { await _syncCostToCard(card); } catch (er) {}
+    try { renderGallery(currentFilter || 'all'); updateStats(); } catch (er) {}
+    st.textContent = '완료: 일정 ' + v.days.length + '일 · 실제 경비 ' + a + '건 + 사전결제 ' + e + '건';
+    _showToast('「' + card + '」 완성본 적용 ✅', '#34d399');
+    setTimeout(() => { const mm = document.getElementById('snap-modal'); if (mm) mm.remove(); openCityItinerary(card); }, 700);
+  } catch (er) { console.warn(er); st.textContent = '⚠️ 적용 실패: ' + (er.message || er); }
+}
+
 function openActualAI(cardArg) {
   const card = cardArg || (_v2ctx && _v2ctx.card) || currentLedgerCity;
   const it = cityItineraries[card]; const v = it && it.v2;
