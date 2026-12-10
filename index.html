@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v29</title><!-- v60 -->
+<title>나의 여행 지도 · v30</title><!-- v61 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -252,6 +252,7 @@
           var localDocs = localDocCount();
           var ok = localDocs === 0 ? true : window.confirm('클라우드에 이미 저장된 데이터가 있어요 (' + head.count + '개).\n\n이 기기의 데이터를 클라우드 데이터로 바꿀까요?\n(이 기기에만 있던 항목은 클라우드에 추가돼요)\n\n※ 먼저 💾 백업 파일을 받아 두면 안전해요.');
           if (!ok) { await client.auth.signOut(); session = null; setState('signedout'); return; }
+          meta.dirty = {}; saveMeta(); // 처음 연결: 이 기기의 자동 생성 기본값이 클라우드 원본을 덮어쓰지 않도록 클라우드 우선
           var res = await pull(true);
           var st = window._tripDB.store(), t = Date.now();
           Object.keys(st).forEach(function (c) { Object.keys(st[c] || {}).forEach(function (id) { if (!res.keys[c + '/' + id]) meta.dirty[c + '/' + id] = { t: t, del: false }; }); });
