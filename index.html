@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v28</title><!-- v59 -->
+<title>나의 여행 지도 · v29</title><!-- v60 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10713,7 +10713,7 @@ function _planTabHTML(card, v, mode, act) {
     '<div id="v2-map" class="v2mapbox">' + _v2MapInner() + '</div>';
   const all = v.days.flatMap(d => d.items); const need = all.filter(i => !i.time || !i.cost).length;
   if (all.length && need / all.length > 0.4) h += '<div onclick="openTimeBudgetAI()" style="cursor:pointer;background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.35);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;line-height:1.6">⏱️ 시간·예산이 비어 있는 항목이 많아요 → <b>AI로 시간·예산 채우기</b> (눌러서 프롬프트 만들기)</div>';
-  h += '</div><div class="v2right"><div class="v2lab" style="margin-bottom:8px">📝 일별 일정</div>' +
+  h += '</div><div class="v2right"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<button onclick="openSnapshotImport(\'' + String(card).replace(/'/g, "\\'") + '\')" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">📥 JSON 가져오기</button>' : '') + '</div>' +
     '<div class="v2daytabs">' + v.days.map((d, i) => '<span onclick="_v2dayTab(' + i + ')" class="v2dt' + (!_v2dayAll && i === _v2mapDay ? ' on' : '') + '">DAY ' + d.day + '<small>' + d.items.filter(x => _picked(v, d, x)).length + '</small></span>').join('') + '<span onclick="_v2dayTab(-1)" class="v2dt' + (_v2dayAll ? ' on' : '') + '">전체</span></div>' +
     '<div class="v2row v2head" style="padding:8px 12px;background:var(--bg3);border-radius:10px;font-size:12px;color:var(--fg2);font-weight:700;margin-bottom:6px"><span>#</span><span>시간</span><span>내용</span><span style="text-align:right">예산(1인)</span></div>';
   v.days.forEach((d, di) => {
