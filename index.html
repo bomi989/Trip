@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v31</title><!-- v62 -->
+<title>나의 여행 지도 · v32</title><!-- v63 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -9429,7 +9429,7 @@ async function _placesSearch(query, center) {
     if (center) req.locationBias = { center: center, radius: 30000 };
     const { places } = await Place.searchByText(req);
     return (places || []).map(p => ({ name: p.displayName, address: p.formattedAddress || '', lat: p.location.lat(), lng: p.location.lng() }));
-  } catch (e1) { console.warn('Places(New) 실패, 기존 방식으로 재시도:', e1); }
+  } catch (e1) { console.warn('Places(New) 실패, 기존 방식으로 재시도:', e1); window._placesNewErr = (e1 && (e1.message || e1.code)) || String(e1); }
   return await new Promise((resolve, reject) => {
     const svc = new google.maps.places.PlacesService(document.createElement('div'));
     const req = { query: query, language: 'ko' };
@@ -9437,7 +9437,7 @@ async function _placesSearch(query, center) {
     svc.textSearch(req, (res, status) => {
       if (status === 'OK' && res) resolve(res.slice(0, 10).map(r => ({ name: r.name, address: r.formatted_address || '', lat: r.geometry.location.lat(), lng: r.geometry.location.lng() })));
       else if (status === 'ZERO_RESULTS') resolve([]);
-      else reject(new Error('Places ' + status));
+      else reject(new Error('신규: ' + (window._placesNewErr || '?') + ' / 기존: ' + status));
     });
   });
 }
