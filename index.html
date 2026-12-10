@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v32</title><!-- v63 -->
+<title>나의 여행 지도 · v33</title><!-- v64 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1744,7 +1744,8 @@ body {
 <!-- 일정표 풀스크린 뷰 -->
 <!-- 도시별 일정표 모달 -->
 <style id="v2-wide-css">
-#ci-box.wide{max-width:min(1360px,97vw)!important;width:97vw!important;max-height:94vh!important;padding:20px 24px 24px!important}
+#ci-box.wide{max-width:min(1360px,97vw)!important;width:97vw!important;max-height:94vh!important;max-height:calc(100dvh - 24px)!important;height:calc(100dvh - 24px)!important;box-sizing:border-box!important;padding:20px 24px 24px!important}
+#city-itinerary-modal{height:100vh;height:100dvh;box-sizing:border-box}
 .v2plan{display:block}.v2mapbox{position:relative;height:260px;border-radius:12px;overflow:hidden;background:var(--bg3);margin-bottom:14px}
 .v2other{max-width:1240px;margin:0 auto}
 .v2right{container-type:inline-size}
