@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v53</title><!-- v84 -->
+<title>나의 여행 지도 · v54</title><!-- v85 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11204,9 +11204,12 @@ async function _routeFill() {
       if (Route && Route.computeRoutes) {
         try {
           const r = await Route.computeRoutes({ origin: { lat: a.lat, lng: a.lng }, destination: { lat: b.lat, lng: b.lng }, travelMode: mode, fields: ['durationMillis', 'distanceMeters'] });
-          const x = r && r.routes && r.routes[0]; if (x && x.durationMillis != null) return { m: Math.max(1, Math.round(x.durationMillis / 60000)), km: (x.distanceMeters || 0) / 1000 };
-          return { err: 'ZERO_RESULTS' };
-        } catch (e) { const msg = String(e && e.message || e); if (/not enabled|denied|PERMISSION|403|blocked|referer/i.test(msg)) return { err: 'REQUEST_DENIED' }; return { err: 'ERR' }; }
+          const x = r && r.routes && r.routes[0]; if (!x) return { err: 'ZERO_RESULTS' };
+          let ms = x.durationMillis; if (ms == null && x.duration != null) ms = parseFloat(x.duration) * 1000; if (ms == null && x.legs && x.legs[0]) ms = x.legs[0].durationMillis;
+          let dm = x.distanceMeters; if (dm == null && x.legs && x.legs[0]) dm = x.legs[0].distanceMeters;
+          if (ms == null || isNaN(ms)) { window._rtLast = 'no duration: ' + Object.keys(x).join(','); return { err: 'ERR' }; }
+          return { m: Math.max(1, Math.round(ms / 60000)), km: (dm || 0) / 1000 };
+        } catch (e) { const msg = String(e && e.message || e); window._rtLast = msg; console.warn('computeRoutes', e); if (/ZERO_RESULTS|NOT_FOUND|no route/i.test(msg)) return { err: 'ZERO_RESULTS' }; if (/not enabled|denied|PERMISSION|403|blocked|referer/i.test(msg)) return { err: 'REQUEST_DENIED' }; return { err: 'ERR' }; }
       }
       return legacy(a, b, mode);
     };
@@ -11220,7 +11223,7 @@ async function _routeFill() {
   } catch (e) { _rtDenied = String(e && e.message || e); }
   finally { _rtBusy = false; }
   if (did && _v2ctx && _v2ctx.card === card) { _v2save(); _renderV2(true); }
-  else if (_rtDenied && _v2ctx) { try { _showToast('🧭 이동시간을 불러오지 못했어요 — 구글 클라우드에서 Routes API를 사용 설정하고, 키의 API 제한에도 Routes API를 추가해야 해요 (' + _rtDenied + ')', '#f59e0b'); } catch (e) {} _renderV2(true); }
+  else if (_rtDenied && _v2ctx) { try { _showToast('🧭 이동시간을 불러오지 못했어요 (' + _rtDenied + (window._rtLast ? ': ' + String(window._rtLast).slice(0, 140) : '') + ')', '#f59e0b'); } catch (e) {} _renderV2(true); }
 }
 
 // ── 여행 도구 ──
