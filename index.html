@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v47</title><!-- v78 -->
+<title>나의 여행 지도 · v48</title><!-- v79 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -815,6 +815,17 @@ body {
   margin: 0 auto;
 }
 .gallery-page.active { display: block; }
+.stcard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;min-width:0}
+.stt{font-size:14px;font-weight:800;margin-bottom:10px}
+.stsub{font-size:11.5px;color:var(--fg2);font-weight:700}
+.tlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.tlgrid .stcard{margin-bottom:0}
+.tlph{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.tlp{background:var(--bg3);border-radius:10px;padding:9px 11px}
+.v2leg{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding:3px 12px 3px 20px;font-size:11px;color:var(--fg2);border-top:1px dashed var(--border);background:rgba(99,102,241,.05)}
+.v2leg a{color:var(--accent);text-decoration:none;font-weight:700;margin-left:auto}
+.v2legwrap{display:contents}
+
 
 .gallery-filter {
   display: flex;
@@ -1416,6 +1427,7 @@ body {
   <div class="nav-tab" onclick="showPage('plan')">Plan</div>
   <div class="nav-tab" onclick="showPage('recommend')">AI</div>
   <div class="nav-tab" onclick="showPage('tags')">Tags</div>
+  <div class="nav-tab" onclick="showPage('stats')">Stats</div>
 </div>
 
 <div class="header">
@@ -1509,6 +1521,7 @@ body {
 </div>
 
 <!-- 태그 관리 페이지 -->
+<div class="gallery-page" id="stats-page"><div style="max-width:760px;margin:0 auto;padding:16px 0 80px"><div style="font-size:20px;font-weight:800;margin-bottom:14px">📊 여행 통계 · 경비 분석</div><div id="stats-body"></div></div></div>
 <div class="gallery-page" id="tags-page">
   <div style="max-width:600px;margin:0 auto;padding:16px 0 80px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
@@ -6643,13 +6656,15 @@ let _currentPage = 'map'; // 현재 활성 탭 추적 (탭 복원용)
 function showPage(page) {
   _currentPage = page;
   document.querySelectorAll('.nav-tab').forEach((t, i) => {
-    t.classList.toggle('active', ['map','gallery','plan','recommend','tags'][i] === page);
+    t.classList.toggle('active', ['map','gallery','plan','recommend','tags','stats'][i] === page);
   });
   const mapPage = document.querySelector('.main');
   const galleryPage = document.getElementById('gallery-page');
   const planPage = document.getElementById('plan-page');
   const recPage = document.getElementById('recommend-page');
   const tagsPage = document.getElementById('tags-page');
+  const statsPage = document.getElementById('stats-page');
+  statsPage.classList.remove('active');
   mapPage.style.display = 'none';
   galleryPage.classList.remove('active');
   planPage.classList.remove('active');
@@ -6663,6 +6678,9 @@ function showPage(page) {
   } else if (page === 'plan') {
     planPage.classList.add('active');
     renderPlanPage();
+  } else if (page === 'stats') {
+    statsPage.classList.add('active');
+    renderStats();
   } else if (page === 'tags') {
     tagsPage.classList.add('active');
     renderTagManager();
@@ -7213,13 +7231,13 @@ async function loadSyncFromDB() {
         if (mapPage) mapPage.style.display = 'none';
         galleryPage.classList.add('active');
         document.querySelectorAll('.nav-tab').forEach((t, i) => {
-          t.classList.toggle('active', ['map','gallery','plan','recommend','tags'][i] === 'gallery');
+          t.classList.toggle('active', ['map','gallery','plan','recommend','tags','stats'][i] === 'gallery');
         });
       } else if (_currentPage === 'recommend' && recPage && !recPage.classList.contains('active')) {
         if (mapPage) mapPage.style.display = 'none';
         recPage.classList.add('active');
         document.querySelectorAll('.nav-tab').forEach((t, i) => {
-          t.classList.toggle('active', ['map','gallery','plan','recommend','tags'][i] === 'recommend');
+          t.classList.toggle('active', ['map','gallery','plan','recommend','tags','stats'][i] === 'recommend');
         });
       } else if (_currentPage === 'tags' && tagsPage && !tagsPage.classList.contains('active')) {
         if (mapPage) mapPage.style.display = 'none';
@@ -10401,7 +10419,7 @@ function _renderV2(keepScroll) {
   const body = document.getElementById('ci-body'); const _sq = s => { const e = body.querySelector(s); return e ? e.scrollTop : 0; }; const sc = [body.scrollTop, _sq('.v2left'), _sq('.v2right')];
   _fixLegacyFlightActual(card, v);
   const act = {}; _actualItems(card).forEach(a => { if (a.pid) act[a.pid] = a; });
-  const tabs = [['plan', '📅 일정'], ['trip', '✈️ 항공·숙소'], ['prep', '🎒 준비물']];
+  const tabs = [['plan', '📅 일정'], ['trip', '✈️ 항공·숙소'], ['prep', '🎒 준비물'], ['tools', '🧰 도구']];
   const tabsH = '<div style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto">' + tabs.map(t => '<button onclick="_v2tabSet(\'' + t[0] + '\')" style="flex:1;white-space:nowrap;padding:8px 6px;border-radius:10px;border:1px solid ' + (_v2tab === t[0] ? 'var(--accent)' : 'var(--border)') + ';background:' + (_v2tab === t[0] ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (_v2tab === t[0] ? '#fff' : 'var(--fg)') + ';font-size:12.5px;font-weight:800;cursor:pointer">' + t[1] + '</button>').join('') + '</div>';
   let h = '';
   if (_v2tab !== 'plan') h += '<div class="v2other">';
@@ -10409,6 +10427,8 @@ function _renderV2(keepScroll) {
     h += _planTabHTML(card, v, mode, act);
   } else if (_v2tab === 'budget') {
     h += _budgetHTML(card, v);
+  } else if (_v2tab === 'tools') {
+    h += _toolsHTML(card, v);
   } else if (_v2tab === 'trip') {
     h += _tripHTML(card, v, act);
   } else {
@@ -10430,6 +10450,7 @@ function _renderV2(keepScroll) {
   body.innerHTML = '<div class="v2tabsbar">' + _fs(tabsH, 1.5) + '</div>' + _fs(h, 1.155);
   if (keepScroll) { body.scrollTop = sc[0]; const l = body.querySelector('.v2left'), r = body.querySelector('.v2right'); if (l) l.scrollTop = sc[1]; if (r) r.scrollTop = sc[2]; }
   _v2FillCoords();
+  if (_v2tab === 'tools') _toolsLoad(card, v);
 }
 let _v2geoTried = {}, _v2geoBusy = false;
 async function _v2FillCoords() {
@@ -10901,7 +10922,7 @@ function _planTabHTML(card, v, mode, act) {
   v.days.forEach((d, di) => {
     if (!_v2dayAll && di !== _v2mapDay) return;
     const col = !!_v2col[di];
-    h += '<div style="border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3)"><span style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(99,102,241,.12);border-radius:5px;padding:3px 8px">Day' + d.day + '</span><span style="flex:1;font-size:13px;color:var(--fg2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + _esc2(d.title) + '</span>' +
+    h += '<div style="border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3)"><span style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(99,102,241,.12);border-radius:5px;padding:3px 8px">Day' + d.day + '</span><span style="flex:1;font-size:13px;color:var(--fg2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + _esc2(d.title) + '</span>' + _dayMoveSum(card, v, d) +
       (saved ? '<button onclick="_v2addItem(' + di + ')" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--fg2);cursor:pointer">+ 항목</button>' : '') +
       '<span onclick="_v2toggleDay(' + di + ')" style="cursor:pointer;color:var(--fg2);padding:0 4px">' + (col ? '▸' : '▾') + '</span></div>';
     const nm = _v2NumMap(d);
@@ -10919,6 +10940,7 @@ function _planTabHTML(card, v, mode, act) {
       const hasCost = x.cost || x.fx;
       const aVal = a ? (x.cur ? (a.fxcur === x.cur ? a.fxamt : '') : a.krw) : '';
       const actIn = saved && on && hasCost ? '<input type="text" inputmode="decimal" placeholder="실제(' + (x.cur ? (_CURS[x.cur] || x.cur) : '원') + ')" value="' + (aVal || '') + '" onchange="_v2actual(\'' + x.id + '\',this.value)" style="width:118px;padding:4px 7px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:11.5px;text-align:right;font-family:inherit">' : '';
+      h += _legConn(card, v, d, x);
       h += '<div class="v2item" style="opacity:' + (on ? 1 : .5) + '"><div class="v2row">' + badge +
         '<input value="' + _esc2(x.time || '') + '" placeholder="시간" onchange="_v2edit(' + di + ',' + ii + ',\'time\',this.value)" style="' + inp + 'text-align:center;width:100%"' + dis + '>' +
         '<input value="' + _esc2(x.title) + '" onchange="_v2edit(' + di + ',' + ii + ',\'title\',this.value)" style="' + inp + 'width:100%;font-weight:700"' + dis + '>' +
@@ -11042,6 +11064,249 @@ async function _cloudOut() { if (confirm('로그아웃할까요? 이 기기의 �
   const hook = () => { if (!window._tripSync) return; window._tripSync.onChange(() => { dot(); if (document.getElementById('cloud-box')) _renderCloud(); }); dot(); };
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', () => setTimeout(hook, 300)); else setTimeout(hook, 300);
 })();
+
+// ════════════════════════════════════════════════════════
+// v48: 여행 도구 탭 · 경비 분석 · 취향 통계 · 이동시간/거리
+// ════════════════════════════════════════════════════════
+// ── 공통: 도넛/막대 ──
+function _donutSVG(items, centerTop, centerBot) {
+  const tot = items.reduce((s, i) => s + i.val, 0); if (!tot) return '';
+  const R = 52, C = 2 * Math.PI * R; let off = 0, arcs = '';
+  items.forEach(i => { const len = i.val / tot * C; arcs += '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + i.color + '" stroke-width="20" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 70 70)"><title>' + _esc2(i.label) + ' ' + Math.round(i.val / tot * 100) + '%</title></circle>'; off += len; });
+  return '<svg viewBox="0 0 140 140" style="width:150px;height:150px;flex:none">' + arcs + '<text x="70" y="66" text-anchor="middle" style="font-size:10px;fill:var(--fg2)">' + _esc2(centerTop || '') + '</text><text x="70" y="82" text-anchor="middle" style="font-size:13px;font-weight:800;fill:var(--fg)">' + _esc2(centerBot || '') + '</text></svg>';
+}
+function _hbars(rows, opt) { // rows: [{label,val,color,sub}]
+  opt = opt || {}; const mx = Math.max.apply(null, rows.map(r => r.val).concat([1]));
+  return rows.map(r => '<div style="display:grid;grid-template-columns:' + (opt.lw || '92px') + ' 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:12.5px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + r.label + '</div><div style="height:10px;background:var(--bg3);border-radius:6px;overflow:hidden"><div style="height:100%;width:' + Math.max(2, r.val / mx * 100).toFixed(1) + '%;background:' + (r.color || 'var(--accent)') + ';border-radius:6px"></div></div><div style="color:var(--fg2);font-weight:700;white-space:nowrap">' + (r.sub || '') + '</div></div>').join('');
+}
+function _legend(items) {
+  const tot = items.reduce((s, i) => s + i.val, 0) || 1;
+  return '<div style="flex:1;min-width:150px">' + items.map(i => '<div style="display:flex;align-items:center;gap:7px;margin:5px 0;font-size:12.5px"><span style="width:10px;height:10px;border-radius:3px;background:' + i.color + ';flex:none"></span><span style="flex:1">' + _esc2(i.label) + '</span><b>' + Math.round(i.val / tot * 100) + '%</b><span style="color:var(--fg2);min-width:62px;text-align:right">' + (i.fmt || _wonN(i.val) + '원') + '</span></div>').join('') + '</div>';
+}
+const _stCard = (t, body) => '<div class="stcard"><div class="stt">' + t + '</div>' + body + '</div>';
+
+// ── 통계용 데이터 수집 ──
+function _tripDays(td) {
+  td = td || {};
+  if (td.start && td.end) { const a = new Date(td.start), b = new Date(td.end); if (!isNaN(a) && !isNaN(b) && b >= a) return Math.round((b - a) / 864e5) + 1; }
+  const m = String(td.nights || '').match(/(\d+)박\s*(\d+)일/); if (m) return +m[2];
+  if (/당일/.test(td.nights || '')) return 1;
+  return null;
+}
+function _countryOf(p) { const r = (p && (p.region || p.country)) || ''; const i = r.indexOf(' '); return i > 0 ? { flag: r.slice(0, i), name: r.slice(i + 1).trim() } : { flag: '', name: r.trim() }; }
+function _tripCost(name, p) {
+  const u = getUserLedger(name); const cats = {}; let tot = 0;
+  if (u && u.items) u.items.forEach(i => { const k = parseInt(i.krw) || 0; if (!k) return; const c = _normCat(i.cat); cats[c] = (cats[c] || 0) + k; tot += k; });
+  if (!tot) { const s = String((travelDates[name] || {}).cost || (p && p.cost) || ''); const m = s.match(/(\d+(?:\.\d+)?)\s*만원/); if (m) tot = Math.round(parseFloat(m[1]) * 10000); }
+  return { tot, cats, hasLedger: Object.keys(cats).length > 0 };
+}
+function _statTrips() {
+  const all = (typeof _customPlaces !== 'undefined' ? _customPlaces : []).concat(travelData || []); const seen = {}; const out = [];
+  all.forEach(p => {
+    if (!p || !p.name || seen[p.name]) return; const td = travelDates[p.name] || {};
+    const done = p.done === true || p.done === 'done' || td.done === 'done'; if (!done) return; seen[p.name] = 1;
+    const c = _countryOf(p), cost = _tripCost(p.name, p);
+    out.push({ name: p.name, country: c.name, flag: c.flag, cont: (p.contLabel || p.continent || '기타').replace(/^[^\p{L}]+/u, ''), start: td.start || '', end: td.end || '', days: _tripDays(td), cost: cost.tot, cats: cost.cats, hasLedger: cost.hasLedger, comp: td.companion || p.companion || '', tags: td.tags || p.tags || [] });
+  });
+  return out;
+}
+function renderStats() {
+  const el = document.getElementById('stats-body'); if (!el) return;
+  const T = _statTrips();
+  if (!T.length) { el.innerHTML = '<div class="stcard" style="text-align:center;color:var(--fg2)">아직 다녀온 곳이 없어요. 카드를 ✓ 완료로 바꾸면 통계가 채워져요.</div>'; return; }
+  const cnt = (arr, f) => { const m = {}; arr.forEach(x => { const k = f(x); if (k) m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const countries = cnt(T, x => x.country), conts = cnt(T, x => x.cont);
+  const withDays = T.filter(x => x.days), avgDays = withDays.length ? withDays.reduce((s, x) => s + x.days, 0) / withDays.length : 0;
+  const withCost = T.filter(x => x.cost > 0), sumCost = withCost.reduce((s, x) => s + x.cost, 0);
+  const PAL = ['#6366f1', '#f59e0b', '#ef4444', '#14b8a6', '#ec4899', '#22c55e', '#8b5cf6', '#06b6d4', '#f97316', '#84cc16'];
+  const chip = (a, b) => '<div style="flex:1;min-width:92px;background:var(--bg3);border-radius:12px;padding:10px 12px"><div style="font-size:11px;color:var(--fg2)">' + a + '</div><div style="font-size:18px;font-weight:800;margin-top:2px">' + b + '</div></div>';
+  let h = '<div class="stcard"><div style="display:flex;gap:8px;flex-wrap:wrap">' + chip('다녀온 곳', T.length + '곳') + chip('나라', countries.length + '개국') + chip('대륙', conts.length + '개') + chip('평균 체류', avgDays ? avgDays.toFixed(1) + '일' : '-') + chip('기록된 총 경비', sumCost ? _wonN(sumCost) + '원' : '-') + '</div></div>';
+  // 취향 통계
+  const flagOf = n => (T.find(x => x.country === n) || {}).flag || '';
+  h += _stCard('🌍 어디를 많이 갔나', '<div class="stsub">대륙별</div>' + _hbars(conts.map((c, i) => ({ label: _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))) + '<div class="stsub" style="margin-top:12px">나라별 TOP ' + Math.min(10, countries.length) + '</div>' + _hbars(countries.slice(0, 10).map((c, i) => ({ label: flagOf(c[0]) + ' ' + _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))));
+  const comps = cnt(T, x => x.comp), yrs = cnt(T.filter(x => x.start), x => x.start.slice(0, 4)).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  const mon = new Array(12).fill(0); T.forEach(x => { if (x.start) { const m = parseInt(x.start.slice(5, 7)); if (m) mon[m - 1]++; } });
+  let mh = ''; if (mon.some(v => v)) { const mx = Math.max.apply(null, mon); mh = '<div class="stsub" style="margin-top:12px">월별 출발 (언제 떠났나)</div><div style="display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:6px">' + mon.map((v, i) => '<div style="flex:1;text-align:center;font-size:10px;color:var(--fg2)"><div style="height:' + (v ? Math.max(4, v / mx * 48) : 2) + 'px;background:' + (v ? 'var(--accent)' : 'var(--bg3)') + ';border-radius:4px 4px 0 0;margin-bottom:2px"></div>' + (i + 1) + '</div>').join('') + '</div>'; }
+  h += _stCard('👥 누구와, 언제', (comps.length ? '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">' + _donutSVG(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length] })), '동행', T.length + '곳') + _legend(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length], fmt: c[1] + '곳' }))) + '</div>' : '<div style="color:var(--fg2);font-size:12.5px">동행 정보가 입력된 카드가 없어요.</div>') + (yrs.length ? '<div class="stsub" style="margin-top:12px">연도별 여행</div>' + _hbars(yrs.map(y => ({ label: y[0] + '년', val: y[1], sub: y[1] + '곳' })), { lw: '56px' }) : '') + mh);
+  // 경비 분석
+  const catTot = {}; let catSum = 0, daySum = 0; T.forEach(x => { if (!x.hasLedger) return; if (x.days) daySum += x.days; Object.keys(x.cats).forEach(c => { catTot[c] = (catTot[c] || 0) + x.cats[c]; catSum += x.cats[c]; }); });
+  const catItems = Object.keys(catTot).sort((a, b) => catTot[b] - catTot[a]).map(c => { const m = _CATS[c] || _CATS.etc; return { label: m[0] + ' ' + m[1], val: catTot[c], color: m[2] }; });
+  h += _stCard('💸 소비 패턴 (경비를 기록한 여행 전체)', catItems.length ? '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">' + _donutSVG(catItems, '총 경비', _wonN(catSum) + '원') + _legend(catItems) + '</div>' + (daySum ? '<div style="margin-top:10px;font-size:12.5px;color:var(--fg2)">하루 평균 <b style="color:var(--fg)">' + _wonN(catSum / daySum) + '원</b> · 가장 큰 비중은 <b style="color:var(--fg)">' + _esc2(catItems[0].label) + '</b> ' + Math.round(catItems[0].val / catSum * 100) + '%</div>' : '') : '<div style="color:var(--fg2);font-size:12.5px">경비를 기록한 여행이 아직 없어요.</div>');
+  const per = withCost.filter(x => x.days).map(x => ({ n: x.name, f: x.flag, avg: x.cost / x.days, days: x.days, cost: x.cost })).sort((a, b) => b.avg - a.avg);
+  h += _stCard('📊 여행 간 비교 · 1일 평균 경비', per.length ? _hbars(per.slice(0, 15).map((x, i) => ({ label: x.f + ' ' + _esc2(x.n), val: x.avg, color: i === 0 ? '#ef4444' : (i === per.length - 1 ? '#22c55e' : 'var(--accent)'), sub: _wonN(x.avg) + '원 <span style="font-weight:500">(' + x.days + '일 · ' + _wonN(x.cost) + ')</span>' })), { lw: '110px' }) + '<div style="font-size:11.5px;color:var(--fg2);margin-top:6px">경비와 여행일수(날짜 또는 N박M일)가 모두 있는 여행만 비교해요.</div>' : '<div style="color:var(--fg2);font-size:12.5px">경비와 여행일수가 둘 다 있는 여행이 필요해요.</div>');
+  const opts = T.filter(x => x.cost > 0).sort((a, b) => (b.hasLedger - a.hasLedger) || (b.cost - a.cost));
+  h += _stCard('🔎 여행 하나 자세히', opts.length ? '<select id="st-sel" onchange="_stDetail(this.value)" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit">' + opts.map(x => '<option value="' + _esc2(x.name) + '">' + x.flag + ' ' + _esc2(x.name) + ' · ' + _wonN(x.cost) + '원</option>').join('') + '</select><div id="st-detail" style="margin-top:12px"></div>' : '<div style="color:var(--fg2);font-size:12.5px">경비가 기록된 여행이 없어요.</div>');
+  el.innerHTML = h; if (opts.length) _stDetail(opts[0].name);
+}
+function _stDetail(name) {
+  const box = document.getElementById('st-detail'); if (!box) return; const t = _statTrips().find(x => x.name === name); if (!t) { box.innerHTML = ''; return; }
+  const items = Object.keys(t.cats).sort((a, b) => t.cats[b] - t.cats[a]).map(c => { const m = _CATS[c] || _CATS.etc; return { label: m[0] + ' ' + m[1], val: t.cats[c], color: m[2] }; });
+  let h = '<div style="font-size:12.5px;color:var(--fg2);margin-bottom:8px">' + (t.start ? t.start + (t.end ? ' ~ ' + t.end : '') + ' · ' : '') + (t.days ? t.days + '일 · 하루 평균 <b style="color:var(--fg)">' + _wonN(t.cost / t.days) + '원</b>' : '여행일수 미입력') + '</div>';
+  if (items.length) h += '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">' + _donutSVG(items, '총 경비', _wonN(t.cost) + '원') + _legend(items) + '</div>';
+  else h += '<div style="color:var(--fg2);font-size:12.5px">항목별 내역 없이 합계만 있어요.</div>';
+  const it = cityItineraries[name]; if (it && it.v2) {
+    try {
+      const B = _budgetCompare(name, it.v2); const rows = Object.keys(B.cats).filter(c => B.cats[c].max || B.cats[c].act).sort((a, b) => (B.cats[b].act + B.cats[b].max) - (B.cats[a].act + B.cats[a].max));
+      if (rows.length) {
+        const mx = Math.max.apply(null, rows.map(c => Math.max(B.cats[c].max, B.cats[c].act)).concat([1]));
+        h += '<div class="stsub" style="margin-top:14px">예산 vs 실제 (일정 카드 기준)</div>' + rows.map(c => { const o = B.cats[c], m = _CATS[c] || _CATS.etc, over = o.eMax && o.act > o.eMax + 0.5; return '<div style="margin:9px 0;font-size:12.5px"><div style="display:flex;justify-content:space-between"><span>' + m[0] + ' ' + m[1] + '</span><span style="color:var(--fg2)">예산 ' + _wonR(o.min, o.max) + ' · 실제 <b style="color:' + (over ? '#ef4444' : 'var(--fg)') + '">' + (o.act ? _wonN(o.act) + '원' : '-') + '</b></span></div>' +
+          '<div style="position:relative;height:9px;background:var(--bg3);border-radius:6px;margin-top:4px"><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.max / mx * 100).toFixed(1) + '%;background:' + m[2] + ';opacity:.35;border-radius:6px"></div><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.act / mx * 100).toFixed(1) + '%;background:' + (over ? '#ef4444' : m[2]) + ';border-radius:6px"></div></div></div>'; }).join('');
+      }
+    } catch (e) {}
+  }
+  box.innerHTML = h;
+}
+
+// ── 이동시간 · 거리 (직선거리 × 1.3 보정 추정) ──
+function _hav(a, b) { const R = 6371, r = x => x * Math.PI / 180, dl = r(b.lat - a.lat), dn = r(b.lng - a.lng); const q = Math.sin(dl / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(q)); }
+function _legEst(a, b) {
+  const km = _hav(a, b) * 1.3; const walk = km / 4.8 * 60, transit = km < 0.8 ? walk : 10 + km / 20 * 60, drive = 4 + km / 28 * 60;
+  return { km, walk: Math.round(walk), transit: Math.round(transit), drive: Math.round(drive) };
+}
+function _mmin(m) { return m >= 60 ? Math.floor(m / 60) + '시간 ' + (m % 60 ? m % 60 + '분' : '') : m + '분'; }
+function _legConn(card, v, d, x) {
+  if (!x.place || !_picked(v, d, x)) return ''; const b = _coordOf(card, x); if (!b) return '';
+  const i = d.items.indexOf(x); let prev = null;
+  for (let k = i - 1; k >= 0; k--) { const p = d.items[k]; if (p.place && _picked(v, d, p)) { const c = _coordOf(card, p); if (c) prev = { it: p, c }; break; } }
+  if (!prev) return '';
+  const e = _legEst(prev.c, b); const url = 'https://www.google.com/maps/dir/?api=1&origin=' + prev.c.lat + ',' + prev.c.lng + '&destination=' + b.lat + ',' + b.lng + '&travelmode=transit';
+  return '<div class="v2leg"><span>↓</span><span>' + (e.km < 10 ? e.km.toFixed(1) : Math.round(e.km)) + 'km</span><span>🚶 ' + _mmin(e.walk) + '</span><span>🚌 ' + _mmin(e.transit) + '</span><span>🚗 ' + _mmin(e.drive) + '</span><a href="' + url + '" target="_blank" rel="noopener" title="구글 지도에서 실제 경로 보기">실제 경로 ↗</a></div>';
+}
+function _dayMoveSum(card, v, d) {
+  let prev = null, km = 0, tr = 0, n = 0;
+  d.items.forEach(x => { if (!x.place || !_picked(v, d, x)) return; const c = _coordOf(card, x); if (!c) return; if (prev) { const e = _legEst(prev, c); km += e.km; tr += Math.min(e.transit, e.drive * 2); n++; } prev = c; });
+  return n ? '<span title="직선거리×1.3 보정 추정 (대중교통 기준)" style="font-size:11px;color:var(--fg2);font-weight:700">🧭 이동 약 ' + (km < 10 ? km.toFixed(1) : Math.round(km)) + 'km · ' + _mmin(tr) + '</span>' : '';
+}
+
+// ── 여행 도구 ──
+const _LANG = {
+  ja: ['일본어', [['안녕하세요', 'こんにちは', '곤니치와'], ['감사합니다', 'ありがとうございます', '아리가토 고자이마스'], ['얼마예요?', 'いくらですか？', '이쿠라 데스카'], ['화장실이 어디예요?', 'トイレはどこですか？', '토이레와 도코 데스카'], ['도와주세요', '助けてください', '타스케테 쿠다사이'], ['영어 할 수 있어요?', '英語は話せますか？', '에이고와 하나세마스카'], ['계산해 주세요', 'お会計お願いします', '오카이케이 오네가이시마스'], ['맛있어요', 'おいしいです', '오이시이데스']]],
+  en: ['영어', [['안녕하세요', 'Hello', '헬로'], ['감사합니다', 'Thank you', '땡큐'], ['얼마예요?', 'How much is it?', '하우 머치 이즈 잇'], ['화장실이 어디예요?', 'Where is the restroom?', '웨어 이즈 더 레스트룸'], ['도와주세요', 'Please help me', '플리즈 헬프 미'], ['영어 할 수 있어요?', 'Do you speak English?', '두 유 스픽 잉글리시'], ['계산해 주세요', 'Check, please', '체크 플리즈'], ['맛있어요', "It's delicious", '잇츠 딜리셔스']]],
+  zh: ['중국어', [['안녕하세요', '你好', '니하오'], ['감사합니다', '谢谢', '씨에씨에'], ['얼마예요?', '多少钱？', '둬샤오 치엔'], ['화장실이 어디예요?', '洗手间在哪里？', '시셔우지엔 짜이 나리'], ['도와주세요', '请帮帮我', '칭 방방 워'], ['영어 할 수 있어요?', '你会说英语吗？', '니 훼이 슈어 잉위 마'], ['계산해 주세요', '买单', '마이딴'], ['맛있어요', '好吃', '하오츠']]],
+  th: ['태국어', [['안녕하세요', 'สวัสดี', '사왓디 (카/크랍)'], ['감사합니다', 'ขอบคุณ', '컵쿤 (카/크랍)'], ['얼마예요?', 'ราคาเท่าไหร่', '라카 타오라이'], ['화장실이 어디예요?', 'ห้องน้ำอยู่ที่ไหน', '헝남 유 티나이'], ['도와주세요', 'ช่วยด้วย', '추어이 두어이'], ['영어 할 수 있어요?', 'พูดภาษาอังกฤษได้ไหม', '푸트 파사 앙끄릿 다이 마이'], ['계산해 주세요', 'เช็คบิล', '첵 빈'], ['맛있어요', 'อร่อย', '아로이']]],
+  vi: ['베트남어', [['안녕하세요', 'Xin chào', '신 짜오'], ['감사합니다', 'Cảm ơn', '깜 언'], ['얼마예요?', 'Cái này bao nhiêu tiền?', '까이 나이 바오 니에우 띠엔'], ['화장실이 어디예요?', 'Nhà vệ sinh ở đâu?', '냐 베 신 어 더우'], ['도와주세요', 'Giúp tôi với!', '줍 또이 버이'], ['영어 할 수 있어요?', 'Bạn nói được tiếng Anh không?', '반 노이 드억 띠엥 아인 콩'], ['계산해 주세요', 'Tính tiền', '띤 띠엔'], ['맛있어요', 'Ngon quá', '응온 꽈']]],
+  id: ['인도네시아어', [['안녕하세요', 'Halo', '할로'], ['감사합니다', 'Terima kasih', '뜨리마 까시'], ['얼마예요?', 'Berapa harganya?', '브라빠 하르가냐'], ['화장실이 어디예요?', 'Di mana toilet?', '디 마나 토일렛'], ['도와주세요', 'Tolong!', '똘롱'], ['영어 할 수 있어요?', 'Bisa bahasa Inggris?', '비사 바하사 잉그리스'], ['계산해 주세요', 'Minta bill', '민따 빌'], ['맛있어요', 'Enak', '에낙']]],
+  es: ['스페인어', [['안녕하세요', 'Hola', '올라'], ['감사합니다', 'Gracias', '그라시아스'], ['얼마예요?', '¿Cuánto cuesta?', '꾸안또 꾸에스따'], ['화장실이 어디예요?', '¿Dónde está el baño?', '돈데 에스따 엘 바뇨'], ['도와주세요', '¡Ayuda!', '아유다'], ['영어 할 수 있어요?', '¿Habla inglés?', '아블라 잉글레스'], ['계산해 주세요', 'La cuenta, por favor', '라 꾸엔따 뽀르 파보르'], ['맛있어요', 'Delicioso', '델리시오소']]],
+  pt: ['포르투갈어', [['안녕하세요', 'Olá', '올라'], ['감사합니다', 'Obrigado(a)', '오브리가두'], ['얼마예요?', 'Quanto custa?', '꾸안뚜 꾸스타'], ['화장실이 어디예요?', 'Onde fica o banheiro?', '온지 피카 우 반헤이루'], ['도와주세요', 'Socorro!', '소꼬후'], ['영어 할 수 있어요?', 'Você fala inglês?', '보세 팔라 잉글레스'], ['계산해 주세요', 'A conta, por favor', '아 꼰따 뽀르 파보르'], ['맛있어요', 'Delicioso', '델리시오주']]],
+  fr: ['프랑스어', [['안녕하세요', 'Bonjour', '봉주르'], ['감사합니다', 'Merci', '메르시'], ['얼마예요?', "C'est combien ?", '세 꽁비앙'], ['화장실이 어디예요?', 'Où sont les toilettes ?', '우 쏭 레 뚜알렛'], ['도와주세요', 'Au secours !', '오 스꾸르'], ['영어 할 수 있어요?', 'Parlez-vous anglais ?', '빠를레 부 앙글레'], ['계산해 주세요', "L'addition, s'il vous plaît", '라디시옹 실 부 쁠레'], ['맛있어요', "C'est délicieux", '세 델리시으']]],
+  de: ['독일어', [['안녕하세요', 'Guten Tag', '구텐 탁'], ['감사합니다', 'Danke', '당케'], ['얼마예요?', 'Wie viel kostet das?', '비 필 코스텟 다스'], ['화장실이 어디예요?', 'Wo ist die Toilette?', '보 이스트 디 토일레테'], ['도와주세요', 'Hilfe!', '힐페'], ['영어 할 수 있어요?', 'Sprechen Sie Englisch?', '슈프레헨 지 엥글리쉬'], ['계산해 주세요', 'Die Rechnung, bitte', '디 레히눙 비테'], ['맛있어요', 'Lecker', '렉커']]],
+  it: ['이탈리아어', [['안녕하세요', 'Buongiorno', '부온조르노'], ['감사합니다', 'Grazie', '그라치에'], ['얼마예요?', 'Quanto costa?', '꾸안또 코스타'], ['화장실이 어디예요?', "Dov'è il bagno?", '도베 일 바뇨'], ['도와주세요', 'Aiuto!', '아이우토'], ['영어 할 수 있어요?', 'Parla inglese?', '파를라 인글레제'], ['계산해 주세요', 'Il conto, per favore', '일 콘토 페르 파보레'], ['맛있어요', 'Buonissimo', '부오니시모']]],
+  tr: ['튀르키예어', [['안녕하세요', 'Merhaba', '메르하바'], ['감사합니다', 'Teşekkürler', '테셰퀴르레르'], ['얼마예요?', 'Ne kadar?', '네 카다르'], ['화장실이 어디예요?', 'Tuvalet nerede?', '투발렛 네레데'], ['도와주세요', 'Yardım edin!', '야르듬 에딘'], ['영어 할 수 있어요?', 'İngilizce biliyor musunuz?', '인길리즈제 빌리요르 무수누즈'], ['계산해 주세요', 'Hesap lütfen', '헤삽 뤼트펜'], ['맛있어요', 'Çok lezzetli', '촉 레즈젯리']]],
+  ru: ['러시아어', [['안녕하세요', 'Здравствуйте', '즈드라스트부이쪠'], ['감사합니다', 'Спасибо', '스파시바'], ['얼마예요?', 'Сколько стоит?', '스콜까 스또이트'], ['화장실이 어디예요?', 'Где туалет?', '그제 뚜알롓'], ['도와주세요', 'Помогите!', '빠마기쪠'], ['영어 할 수 있어요?', 'Вы говорите по-английски?', '브이 가바리쪠 빠 앙글리스끼'], ['계산해 주세요', 'Счёт, пожалуйста', '쇼트 빠잘루이스타'], ['맛있어요', 'Вкусно', '프쿠스나']]],
+  ar: ['아랍어', [['안녕하세요', 'مرحبا', '마르하반'], ['감사합니다', 'شكرا', '슈크란'], ['얼마예요?', 'بكم هذا؟', '비캄 하다'], ['화장실이 어디예요?', 'أين الحمام؟', '아이나 알 함맘'], ['도와주세요', 'ساعدني', '사이드니'], ['영어 할 수 있어요?', 'هل تتحدث الإنجليزية؟', '할 타타핫다스 알 인글리지야'], ['계산해 주세요', 'الحساب من فضلك', '알히삽 민 파들락'], ['맛있어요', 'لذيذ', '라지즈']]]
+};
+// 나라: [IANA 시간대, 전압(V), 플러그, 긴급(경찰/소방/구급 또는 통합), 언어, 수도 [lat,lng], 메모]
+const _CTRY = {
+  '대한민국': ['Asia/Seoul', 220, 'C·F', '경찰 112 · 소방/구급 119', 'en', [37.57, 126.98]],
+  '일본': ['Asia/Tokyo', 100, 'A·B', '경찰 110 · 소방/구급 119', 'ja', [35.68, 139.69]],
+  '중국': ['Asia/Shanghai', 220, 'A·C·I', '경찰 110 · 소방 119 · 구급 120', 'zh', [39.9, 116.4]],
+  '대만': ['Asia/Taipei', 110, 'A·B', '경찰 110 · 소방/구급 119', 'zh', [25.03, 121.57]],
+  '홍콩': ['Asia/Hong_Kong', 220, 'G', '경찰/소방/구급 999', 'en', [22.32, 114.17]],
+  '마카오': ['Asia/Macau', 220, 'D·G', '경찰/소방/구급 999', 'zh', [22.2, 113.54]],
+  '태국': ['Asia/Bangkok', 220, 'A·B·C·O', '경찰 191 · 소방 199 · 구급 1669 · 관광경찰 1155', 'th', [13.75, 100.5]],
+  '베트남': ['Asia/Ho_Chi_Minh', 220, 'A·C', '경찰 113 · 소방 114 · 구급 115', 'vi', [21.03, 105.85]],
+  '필리핀': ['Asia/Manila', 220, 'A·B·C', '통합 911', 'en', [14.6, 120.98]],
+  '싱가포르': ['Asia/Singapore', 230, 'G', '경찰 999 · 소방/구급 995', 'en', [1.35, 103.82]],
+  '말레이시아': ['Asia/Kuala_Lumpur', 240, 'G', '경찰/소방/구급 999', 'id', [3.14, 101.69]],
+  '인도네시아': ['Asia/Jakarta', 230, 'C·F', '경찰 110 · 소방 113 · 구급 118/119', 'id', [-6.21, 106.85]],
+  '인도': ['Asia/Kolkata', 230, 'C·D·M', '통합 112', 'en', [28.61, 77.21]],
+  '네팔': ['Asia/Kathmandu', 230, 'C·D·M', '경찰 100 · 소방 101 · 구급 102', 'en', [27.72, 85.32]],
+  '몽골': ['Asia/Ulaanbaatar', 230, 'C·E', '경찰 102 · 소방 101 · 구급 103', 'en', [47.92, 106.92]],
+  '키르기스스탄': ['Asia/Bishkek', 220, 'C·F', '통합 112 (경찰 102 · 소방 101 · 구급 103)', 'ru', [42.87, 74.59]],
+  '아랍에미리트': ['Asia/Dubai', 230, 'G', '경찰 999 · 소방 997 · 구급 998', 'ar', [25.2, 55.27]],
+  '터키': ['Europe/Istanbul', 230, 'C·F', '통합 112', 'tr', [41.01, 28.98]], '튀르키예': 0,
+  '이집트': ['Africa/Cairo', 220, 'C·F', '경찰 122 · 소방 180 · 구급 123', 'ar', [30.04, 31.24]],
+  '모로코': ['Africa/Casablanca', 220, 'C·E', '경찰 19 · 소방/구급 15', 'fr', [33.97, -6.85]],
+  '탄자니아': ['Africa/Dar_es_Salaam', 230, 'D·G', '통합 112 · 999', 'en', [-6.79, 39.21]],
+  '미국': ['America/New_York', 120, 'A·B', '통합 911', 'en', [40.71, -74.0], '미국은 도시마다 시간대가 달라요 (표시는 동부 기준)'],
+  '캐나다': ['America/Toronto', 120, 'A·B', '통합 911', 'en', [43.65, -79.38], '시간대가 여러 개예요 (표시는 토론토 기준)'],
+  '멕시코': ['America/Mexico_City', 127, 'A·B', '통합 911', 'es', [19.43, -99.13]],
+  '브라질': ['America/Sao_Paulo', 127, 'C·N', '경찰 190 · 소방 193 · 구급 192', 'pt', [-23.55, -46.63], '지역에 따라 127V/220V가 섞여 있어요'],
+  '볼리비아': ['America/La_Paz', 230, 'A·C', '경찰 110 · 소방 119 · 구급 118', 'es', [-16.5, -68.15]],
+  '호주': ['Australia/Sydney', 230, 'I', '통합 000', 'en', [-33.87, 151.21], '호주는 주마다 시간대가 달라요 (표시는 시드니 기준)'],
+  '뉴질랜드': ['Pacific/Auckland', 230, 'I', '통합 111', 'en', [-36.85, 174.76]],
+  '영국': ['Europe/London', 230, 'G', '통합 999 · 112', 'en', [51.51, -0.13]],
+  '독일': ['Europe/Berlin', 230, 'C·F', '경찰 110 · 소방/구급 112', 'de', [52.52, 13.4]],
+  '프랑스': ['Europe/Paris', 230, 'C·E', '통합 112 (경찰 17 · 소방 18 · 구급 15)', 'fr', [48.86, 2.35]],
+  '스페인': ['Europe/Madrid', 230, 'C·F', '통합 112', 'es', [40.42, -3.7]],
+  '포르투갈': ['Europe/Lisbon', 230, 'C·F', '통합 112', 'pt', [38.72, -9.14]],
+  '이탈리아': ['Europe/Rome', 230, 'C·F·L', '통합 112 (경찰 113 · 구급 118)', 'it', [41.9, 12.5]],
+  '바티칸': ['Europe/Rome', 230, 'C·F·L', '통합 112 (이탈리아와 동일)', 'it', [41.9, 12.45]],
+  '스위스': ['Europe/Zurich', 230, 'C·J', '경찰 117 · 소방 118 · 구급 144 · 통합 112', 'de', [47.38, 8.54]],
+  '오스트리아': ['Europe/Vienna', 230, 'C·F', '경찰 133 · 소방 122 · 구급 144 · 통합 112', 'de', [48.21, 16.37]],
+  '네덜란드': ['Europe/Amsterdam', 230, 'C·F', '통합 112', 'en', [52.37, 4.9], '영어가 아주 잘 통해요'],
+  '벨기에': ['Europe/Brussels', 230, 'C·E', '통합 112', 'fr', [50.85, 4.35]],
+  '덴마크': ['Europe/Copenhagen', 230, 'C·E·F·K', '통합 112', 'en', [55.68, 12.57], '영어가 아주 잘 통해요'],
+  '스웨덴': ['Europe/Stockholm', 230, 'C·F', '통합 112', 'en', [59.33, 18.07], '영어가 아주 잘 통해요'],
+  '노르웨이': ['Europe/Oslo', 230, 'C·F', '경찰 112 · 소방 110 · 구급 113', 'en', [59.91, 10.75], '영어가 아주 잘 통해요'],
+  '아이슬란드': ['Atlantic/Reykjavik', 230, 'C·F', '통합 112', 'en', [64.15, -21.94]],
+  '체코': ['Europe/Prague', 230, 'C·E', '통합 112', 'en', [50.08, 14.44]],
+  '헝가리': ['Europe/Budapest', 230, 'C·F', '통합 112', 'en', [47.5, 19.04]],
+  '크로아티아': ['Europe/Zagreb', 230, 'C·F', '통합 112', 'en', [45.81, 15.98]],
+  '그리스': ['Europe/Athens', 230, 'C·F', '통합 112', 'en', [37.98, 23.73]],
+  '러시아': ['Europe/Moscow', 230, 'C·F', '통합 112 (경찰 102 · 소방 101 · 구급 103)', 'ru', [55.76, 37.62]]
+};
+_CTRY['튀르키예'] = _CTRY['터키'];
+const _WXI = c => c === 0 ? '☀️' : c <= 2 ? '🌤️' : c === 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 57 ? '🌦️' : c <= 67 ? '🌧️' : c <= 77 ? '❄️' : c <= 82 ? '🌦️' : c <= 86 ? '🌨️' : '⛈️';
+function _tzOff(tz, d) { try { const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(d).reduce((o, x) => (o[x.type] = x.value, o), {}); return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(d.getTime() / 1000) * 1000) / 6e4); } catch (e) { return null; } }
+function _toolCountry(card) { const p = _findPlace(x => x.name === card); return p ? _countryOf(p) : { flag: '', name: '' }; }
+function _toolsHTML(card, v) {
+  const c = _toolCountry(card), D = _CTRY[c.name], cur = _curLocal(card);
+  let h = '<div style="font-size:13px;color:var(--fg2);margin-bottom:10px">' + (c.flag || '🌐') + ' <b style="color:var(--fg)">' + _esc2(c.name || card) + '</b> 여행 도구' + (D ? '' : ' · 이 나라는 날씨·환율만 지원해요') + '</div><div class="tlgrid">';
+  h += '<div class="stcard"><div class="stt">🌤️ 현지 날씨</div><div id="tl-wx" style="font-size:12.5px;color:var(--fg2)">불러오는 중…</div></div>';
+  if (D) {
+    const now = new Date(), o = _tzOff(D[0], now), diff = o == null ? null : (o - 540) / 60;
+    h += '<div class="stcard"><div class="stt">🕐 시차</div>' + (diff == null ? '-' : '<div style="font-size:22px;font-weight:800">' + (diff === 0 ? '한국과 같아요' : '한국보다 ' + Math.floor(Math.abs(o - 540) / 60) + '시간' + (Math.abs(o - 540) % 60 ? ' ' + (Math.abs(o - 540) % 60) + '분' : '') + (diff < 0 ? ' 느려요' : ' 빨라요')) + '</div><div style="font-size:12.5px;color:var(--fg2);margin-top:4px">지금 현지 ' + now.toLocaleTimeString('ko-KR', { timeZone: D[0], hour: '2-digit', minute: '2-digit', hour12: false }) + ' · ' + now.toLocaleDateString('ko-KR', { timeZone: D[0], month: 'long', day: 'numeric', weekday: 'short' }) + '</div>') + (D[6] && /시간대/.test(D[6]) ? '<div style="font-size:11.5px;color:#f59e0b;margin-top:6px">' + _esc2(D[6]) + '</div>' : '') + '<div style="font-size:11px;color:var(--fg2);margin-top:6px">서머타임이 있으면 자동 반영돼요</div></div>';
+    const same = /C|F/.test(D[2]) && D[1] >= 220, low = D[1] < 150;
+    h += '<div class="stcard"><div class="stt">🔌 전압 · 콘센트</div><div style="font-size:22px;font-weight:800">' + D[1] + 'V · ' + D[2].replace(/·/g, ' / ') + '타입</div><div style="font-size:12.5px;margin-top:6px;line-height:1.55;color:var(--fg2)">' + (same ? '한국과 같은 둥근 2핀(C/F) 형태가 맞아 대부분 그대로 써요.' : '한국 플러그와 모양이 달라 <b style="color:var(--fg)">멀티 어댑터</b>가 필요해요.') + (low ? '<br>전압이 낮아요. 충전기·노트북 어댑터에 <b style="color:var(--fg)">100-240V</b> 표기가 있으면 그대로 사용 가능, 드라이기·고데기는 주의하세요.' : '') + (D[6] && !/시간대/.test(D[6]) ? '<br>' + _esc2(D[6]) : '') + '</div></div>';
+    h += '<div class="stcard"><div class="stt">🚨 긴급 연락처</div><div style="font-size:14px;font-weight:800;line-height:1.6">' + _esc2(D[3]) + '</div><div style="font-size:12px;color:var(--fg2);margin-top:6px;line-height:1.55">해외 긴급 시 외교부 영사콜센터 <b style="color:var(--fg)">+82-2-3210-0404</b> (24시간) · 현지 번호는 출발 전 한 번 더 확인하세요.</div></div>';
+    const L = _LANG[D[4]];
+    h += '<div class="stcard" style="grid-column:1/-1"><div class="stt">💬 기본 회화 · ' + L[0] + '</div><div class="tlph">' + L[1].map(r => '<div class="tlp"><div style="font-size:11.5px;color:var(--fg2)">' + r[0] + '</div><div style="font-size:15px;font-weight:800;margin:2px 0">' + _esc2(r[1]) + '</div><div style="font-size:12px;color:var(--accent)">' + _esc2(r[2]) + '</div></div>').join('') + '</div></div>';
+  }
+  h += '<div class="stcard" style="grid-column:1/-1"><div class="stt">💱 실시간 환율 · 계산기</div><div id="tl-fx" data-cur="' + (cur || '') + '" style="font-size:12.5px;color:var(--fg2)">' + (cur ? '불러오는 중…' : '현지 통화를 찾지 못했어요') + '</div></div></div>';
+  return h;
+}
+let _fxLive = null;
+async function _toolsLoad(card, v) {
+  const wx = document.getElementById('tl-wx'), fx = document.getElementById('tl-fx');
+  if (fx && fx.dataset.cur) _fxLoad(fx, fx.dataset.cur);
+  if (!wx) return;
+  try {
+    const D = _CTRY[_toolCountry(card).name]; let lat = null, lng = null;
+    v.days.forEach(d => d.items.forEach(it => { if (lat == null) { const c = _coordOf(card, it); if (c) { lat = c.lat; lng = c.lng; } } }));
+    if (lat == null) { try { const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ko&name=' + encodeURIComponent(_baseCityName(v.city || card)))).json(); if (g.results && g.results[0]) { lat = g.results[0].latitude; lng = g.results[0].longitude; } } catch (e) {} }
+    if (lat == null && D) { lat = D[5][0]; lng = D[5][1]; }
+    if (lat == null) { wx.textContent = '위치를 찾지 못했어요'; return; }
+    const td = travelDates[card] || {}; const today = new Date().toISOString().slice(0, 10); const hz = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+    const near = !td.start || (td.start <= hz && (td.end || td.start) >= today);
+    let daily, label;
+    if (near) { const r = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lng + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7')).json(); daily = r.daily; label = '앞으로 7일 예보'; }
+    else {
+      const s = new Date(td.start), e = new Date(td.end || td.start); const lastYr = s > new Date() ? s.getFullYear() - 1 : s.getFullYear(); const sh = y => { const x = new Date(y); return x; };
+      const a = new Date(s); a.setFullYear(lastYr); const b = new Date(e); b.setFullYear(lastYr + (e.getFullYear() - s.getFullYear())); const f = d => d.toISOString().slice(0, 10);
+      const r = await (await fetch('https://archive-api.open-meteo.com/v1/archive?latitude=' + lat + '&longitude=' + lng + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&start_date=' + f(a) + '&end_date=' + f(b))).json(); daily = r.daily; label = lastYr + '년 같은 기간 실제 날씨 (예보는 출발 2주 전부터)';
+    }
+    if (!daily || !daily.time) throw 0;
+    const n = daily.time.length; const avg = k => { const a = daily[k].filter(x => x != null); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; };
+    const mx = avg('temperature_2m_max'), mn = avg('temperature_2m_min');
+    wx.innerHTML = '<div style="font-size:11.5px;margin-bottom:6px">' + label + (mx != null ? ' · 평균 <b style="color:var(--fg)">' + Math.round(mn) + '° ~ ' + Math.round(mx) + '°</b>' : '') + '</div><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px">' + daily.time.slice(0, 14).map((t, i) => '<div style="flex:none;min-width:58px;text-align:center;background:var(--bg3);border-radius:10px;padding:7px 4px"><div style="font-size:10.5px">' + t.slice(5).replace('-', '/') + '</div><div style="font-size:20px">' + _WXI(daily.weather_code[i]) + '</div><div style="font-size:12px;font-weight:800;color:var(--fg)">' + Math.round(daily.temperature_2m_max[i]) + '°<span style="color:var(--fg2);font-weight:500"> ' + Math.round(daily.temperature_2m_min[i]) + '°</span></div><div style="font-size:10.5px;color:#38bdf8">' + (daily.precipitation_probability_max ? (daily.precipitation_probability_max[i] || 0) + '%' : (daily.precipitation_sum[i] || 0).toFixed(1) + 'mm') + '</div></div>').join('') + '</div>';
+  } catch (e) { wx.textContent = '날씨를 불러오지 못했어요 (네트워크를 확인해 주세요)'; }
+}
+async function _fxLoad(box, cur) {
+  try {
+    if (!_fxLive || Date.now() - _fxLive.t > 36e5) { const r = await (await fetch('https://open.er-api.com/v6/latest/KRW')).json(); if (!r.rates) throw 0; _fxLive = { t: Date.now(), rates: r.rates, upd: r.time_last_update_utc || '' }; }
+    const rate = _fxLive.rates[cur]; if (!rate) throw 0; const won = 1 / rate; window._fxWon = won;
+    const fmt = n => n >= 100 ? Math.round(n).toLocaleString() : n.toFixed(2);
+    box.innerHTML = '<div style="font-size:20px;font-weight:800;color:var(--fg)">1 ' + cur + ' = ' + fmt(won) + '원</div><div style="font-size:11px;margin:2px 0 10px">' + (_fxLive.upd ? _esc2(_fxLive.upd.slice(0, 16)) + ' 기준 · ' : '') + '하루 1회 갱신되는 참고 환율 (카드 결제·환전 수수료 별도)</div>' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="fx-a" type="text" inputmode="decimal" placeholder="' + cur + '" oninput="_fxCalc(\'a\')" style="flex:1;min-width:110px;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;text-align:right;font-family:inherit"><span style="font-weight:800">' + cur + '</span><span>⇄</span><input id="fx-b" type="text" inputmode="decimal" placeholder="KRW" oninput="_fxCalc(\'b\')" style="flex:1;min-width:110px;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;text-align:right;font-family:inherit"><span style="font-weight:800">원</span></div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + [1, 10, 100, 1000, 10000].map(n => '<span onclick="document.getElementById(\'fx-a\').value=' + n + ';_fxCalc(\'a\')" style="cursor:pointer;font-size:11.5px;padding:3px 9px;border-radius:12px;background:var(--bg3);color:var(--fg)">' + n.toLocaleString() + ' ' + cur + ' = ' + fmt(n * won) + '원</span>').join('') + '</div>';
+  } catch (e) { box.textContent = '환율을 불러오지 못했어요 (네트워크를 확인해 주세요)'; }
+}
+function _fxCalc(side) {
+  const a = document.getElementById('fx-a'), b = document.getElementById('fx-b'), w = window._fxWon; if (!a || !b || !w) return;
+  const num = s => parseFloat(String(s).replace(/,/g, '')); const f = n => isFinite(n) ? (n >= 100 ? Math.round(n).toLocaleString() : (Math.round(n * 100) / 100).toString()) : '';
+  if (side === 'a') b.value = f(num(a.value) * w); else a.value = f(num(b.value) / w);
+}
 </script>
 
 <!-- 로딩 오버레이 -->
