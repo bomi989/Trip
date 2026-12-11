@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v35</title><!-- v66 -->
+<title>나의 여행 지도 · v36</title><!-- v67 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10054,8 +10054,8 @@ function _v2CompareLinks(kind, card, v) {
     L.map(x => '<a href="' + x[1] + '" target="_blank" rel="noopener" style="text-decoration:none;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--bg3);color:var(--fg)">' + x[0] + ' ↗</a>').join('') + '</div></div>';
 }
 // ── v16: 통화/환율, 글씨 확대, 항공·숙소/준비물 시각화 ──
-const _CURS = { KRW: '원', JPY: '¥', USD: '$', EUR: '€', CNY: '元', THB: '฿', VND: '₫', TWD: 'NT$', HKD: 'HK$', SGD: 'S$', IDR: 'Rp', MYR: 'RM', PHP: '₱', GBP: '£', AUD: 'A$', CAD: 'C$', CHF: 'CHF', CZK: 'Kč', TRY: '₺', MOP: 'MOP' };
-const _CURN = { JPY: '엔', USD: '달러', EUR: '유로', CNY: '위안', THB: '바트', VND: '동', TWD: '대만달러', HKD: '홍콩달러', SGD: '싱가포르달러', IDR: '루피아', MYR: '링깃', PHP: '페소', GBP: '파운드', AUD: '호주달러', CAD: '캐나다달러', CHF: '프랑', CZK: '코루나', TRY: '리라', MOP: '파타카' };
+const _CURS = { KRW: '원', JPY: '¥', USD: '$', EUR: '€', CNY: '元', THB: '฿', VND: '₫', TWD: 'NT$', HKD: 'HK$', SGD: 'S$', IDR: 'Rp', MYR: 'RM', PHP: '₱', GBP: '£', AUD: 'A$', CAD: 'C$', CHF: 'CHF', CZK: 'Kč', TRY: '₺', MOP: 'MOP', AED: 'AED', AFN: 'AFN', ALL: 'ALL', AMD: 'AMD', AOA: 'AOA', ARS: 'AR$', AZN: 'AZN', BAM: 'BAM', BBD: 'BBD', BDT: '৳', BHD: 'BHD', BIF: 'BIF', BND: 'BND', BOB: 'BOB', BRL: 'R$', BSD: 'BSD', BTN: 'BTN', BWP: 'BWP', BYN: 'BYN', BZD: 'BZD', CDF: 'CDF', CLP: 'CLP$', COP: 'COL$', CRC: 'CRC', CUP: 'CUP', CVE: 'CVE', DJF: 'DJF', DKK: 'kr', DOP: 'DOP', DZD: 'DZD', EGP: 'E£', ERN: 'ERN', ETB: 'ETB', FJD: 'FJD', GEL: '₾', GHS: 'GH₵', GMD: 'GMD', GNF: 'GNF', GTQ: 'GTQ', GYD: 'GYD', HNL: 'HNL', HTG: 'HTG', HUF: 'Ft', ILS: '₪', INR: '₹', IQD: 'IQD', IRR: 'IRR', ISK: 'kr', JMD: 'JMD', JOD: 'JOD', KES: 'KSh', KGS: 'KGS', KHR: '៛', KMF: 'KMF', KPW: 'KPW', KWD: 'KWD', KZT: '₸', LAK: '₭', LBP: 'LBP', LKR: 'Rs', LRD: 'LRD', LSL: 'LSL', LYD: 'LYD', MAD: 'MAD', MDL: 'MDL', MGA: 'MGA', MKD: 'MKD', MMK: 'K', MNT: '₮', MRU: 'MRU', MUR: 'MUR', MVR: 'MVR', MWK: 'MWK', MXN: 'MX$', MZN: 'MZN', NAD: 'NAD', NGN: '₦', NIO: 'NIO', NOK: 'kr', NPR: 'Rs', NZD: 'NZ$', OMR: 'OMR', PEN: 'S/', PGK: 'PGK', PKR: 'Rs', PLN: 'zł', PYG: 'PYG', QAR: 'QAR', RON: 'lei', RSD: 'RSD', RUB: '₽', RWF: 'RWF', SAR: 'SAR', SBD: 'SBD', SCR: 'SCR', SDG: 'SDG', SEK: 'kr', SLE: 'SLE', SOS: 'SOS', SRD: 'SRD', SSP: 'SSP', STN: 'STN', SYP: 'SYP', SZL: 'SZL', TJS: 'TJS', TMT: 'TMT', TND: 'TND', TOP: 'TOP', TTD: 'TTD', TZS: 'TZS', UAH: '₴', UGX: 'UGX', UYU: 'UYU', UZS: 'UZS', VES: 'VES', VUV: 'VUV', WST: 'WST', XAF: 'XAF', XCD: 'XCD', XOF: 'XOF', YER: 'YER', ZAR: 'R', ZMW: 'ZMW', ZWG: 'ZWG' };
+const _CURN = { JPY: '엔', USD: '달러', EUR: '유로', CNY: '위안', THB: '바트', VND: '동', TWD: '대만달러', HKD: '홍콩달러', SGD: '싱가포르달러', IDR: '루피아', MYR: '링깃', PHP: '페소', GBP: '파운드', AUD: '호주달러', CAD: '캐나다달러', CHF: '프랑', CZK: '코루나', TRY: '리라', MOP: '파타카', AED: '디르함', ARS: '페소', BDT: '타카', BRL: '헤알', CLP: '페소', COP: '페소', DKK: '덴마크크로네', EGP: '이집트파운드', GEL: '라리', HUF: '포린트', ILS: '셰켈', INR: '루피', ISK: '크로나', KES: '실링', KHR: '리엘', KZT: '텡게', LAK: '킵', LKR: '루피', MAD: '디르함', MMK: '짯', MNT: '투그릭', MXN: '멕시코페소', NOK: '노르웨이크로네', NPR: '루피', NZD: '뉴질랜드달러', PEN: '솔', PKR: '루피', PLN: '즈워티', RON: '레우', RUB: '루블', SAR: '리얄', SEK: '스웨덴크로나', UAH: '흐리브냐', ZAR: '랜드' };
 const _CURALIAS = { '엔': 'JPY', '円': 'JPY', '달러': 'USD', '유로': 'EUR', '위안': 'CNY', '바트': 'THB', '동': 'VND', '원': '', 'WON': '', 'RMB': 'CNY', 'NT$': 'TWD' };
 function _curCode(c) {
   c = String(c == null ? '' : c).trim().toUpperCase(); if (!c || c === 'KRW') return '';
@@ -10075,19 +10075,21 @@ function _v2Recalc(v) { (v.days || []).forEach(d => (d.items || []).forEach(it =
 function _curOpts(cur) { return Object.keys(_CURS).map(k => '<option value="' + k + '"' + ((cur || 'KRW') === k ? ' selected' : '') + '>' + k + (k === 'KRW' ? ' (원)' : '') + '</option>').join(''); }
 function _fs(h, k) { k = k || 1.05; return h.replace(/font-size:\s*(\d+(?:\.\d+)?)px/g, (m, n) => 'font-size:' + Math.min(22, Math.round(parseFloat(n) * k * 10) / 10) + 'px'); }
 
-const _FX_NAMEMAP = { '타이베이': '대만', '칭다오': '중국', '브뤼셀·암스테르담': '네덜란드', '빈·부다페스트·프라하': '오스트리아', '싱가포르·발리·호치민': '싱가포르' };
-function _curGuess(card) {
-  const d = _findPlace(x => x.name === card); const c = (d && (d.country || d.region)) || _FX_NAMEMAP[card] || '';
-  const m = { 일본: 'JPY', 미국: 'USD', 중국: 'CNY', 태국: 'THB', 베트남: 'VND', 대만: 'TWD', 홍콩: 'HKD', 싱가포르: 'SGD', 인도네시아: 'IDR', 말레이시아: 'MYR', 필리핀: 'PHP', 영국: 'GBP', 호주: 'AUD', 캐나다: 'CAD', 스위스: 'CHF', 체코: 'CZK', 튀르키예: 'TRY', 마카오: 'MOP' };
-  for (const k in m) if (c.includes(k)) return m[k];
-  if (/프랑스|독일|이탈리아|스페인|포르투갈|네덜란드|오스트리아|그리스|벨기에|핀란드|아일랜드/.test(c)) return 'EUR';
-  return 'JPY';
+const _COUNTRY_CUR = { '그리스': 'EUR', '네덜란드': 'EUR', '독일': 'EUR', '라트비아': 'EUR', '룩셈부르크': 'EUR', '리투아니아': 'EUR', '모나코': 'EUR', '몬테네그로': 'EUR', '몰타': 'EUR', '바티칸': 'EUR', '벨기에': 'EUR', '산마리노': 'EUR', '슬로바키아': 'EUR', '슬로베니아': 'EUR', '스페인': 'EUR', '아일랜드': 'EUR', '안도라': 'EUR', '에스토니아': 'EUR', '오스트리아': 'EUR', '이탈리아': 'EUR', '키프로스': 'EUR', '포르투갈': 'EUR', '프랑스': 'EUR', '핀란드': 'EUR', '크로아티아': 'EUR', '불가리아': 'EUR', '가나': 'GHS', '가봉': 'XAF', '감비아': 'GMD', '기니': 'GNF', '기니비사우': 'XOF', '나미비아': 'NAD', '나이지리아': 'NGN', '남수단': 'SSP', '남아프리카공화국': 'ZAR', '니제르': 'XOF', '라이베리아': 'LRD', '레소토': 'LSL', '르완다': 'RWF', '리비아': 'LYD', '마다가스카르': 'MGA', '말라위': 'MWK', '말리': 'XOF', '모로코': 'MAD', '모리셔스': 'MUR', '모리타니': 'MRU', '모잠비크': 'MZN', '베냉': 'XOF', '보츠와나': 'BWP', '부룬디': 'BIF', '부르키나파소': 'XOF', '상투메 프린시페': 'STN', '세네갈': 'XOF', '세이셸': 'SCR', '소말리아': 'SOS', '수단': 'SDG', '시에라리온': 'SLE', '알제리': 'DZD', '앙골라': 'AOA', '에리트레아': 'ERN', '에스와티니': 'SZL', '에티오피아': 'ETB', '우간다': 'UGX', '이집트': 'EGP', '잠비아': 'ZMW', '적도 기니': 'XAF', '중앙아프리카공화국': 'XAF', '지부티': 'DJF', '짐바브웨': 'ZWG', '차드': 'XAF', '카메룬': 'XAF', '카보베르데': 'CVE', '케냐': 'KES', '코모로': 'KMF', '코트디부아르': 'XOF', '콩고공화국': 'XAF', '콩고민주공화국': 'CDF', '탄자니아': 'TZS', '토고': 'XOF', '튀니지': 'TND', '네팔': 'NPR', '대한민국': 'KRW', '동티모르': 'USD', '라오스': 'LAK', '레바논': 'LBP', '말레이시아': 'MYR', '몰디브': 'MVR', '몽골': 'MNT', '미얀마': 'MMK', '바레인': 'BHD', '방글라데시': 'BDT', '베트남': 'VND', '부탄': 'BTN', '브루나이': 'BND', '사우디아라비아': 'SAR', '스리랑카': 'LKR', '시리아': 'SYP', '싱가포르': 'SGD', '아랍에미리트': 'AED', '아르메니아': 'AMD', '아제르바이잔': 'AZN', '아프가니스탄': 'AFN', '예멘': 'YER', '오만': 'OMR', '요르단': 'JOD', '우즈베키스탄': 'UZS', '이라크': 'IQD', '이란': 'IRR', '이스라엘': 'ILS', '인도': 'INR', '인도네시아': 'IDR', '일본': 'JPY', '조지아': 'GEL', '중국': 'CNY', '카자흐스탄': 'KZT', '카타르': 'QAR', '캄보디아': 'KHR', '쿠웨이트': 'KWD', '키르기스스탄': 'KGS', '타지키스탄': 'TJS', '태국': 'THB', '투르크메니스탄': 'TMT', '튀르키예': 'TRY', '파키스탄': 'PKR', '필리핀': 'PHP', '북한': 'KPW', '대만': 'TWD', '홍콩': 'HKD', '마카오': 'MOP', '노르웨이': 'NOK', '덴마크': 'DKK', '러시아': 'RUB', '루마니아': 'RON', '리히텐슈타인': 'CHF', '몰도바': 'MDL', '벨라루스': 'BYN', '보스니아 헤르체고비나': 'BAM', '북마케도니아': 'MKD', '세르비아': 'RSD', '스웨덴': 'SEK', '스위스': 'CHF', '아이슬란드': 'ISK', '알바니아': 'ALL', '영국': 'GBP', '우크라이나': 'UAH', '체코': 'CZK', '폴란드': 'PLN', '헝가리': 'HUF', '과테말라': 'GTQ', '그레나다': 'XCD', '니카라과': 'NIO', '도미니카공화국': 'DOP', '도미니카연방': 'XCD', '멕시코': 'MXN', '미국': 'USD', '바베이도스': 'BBD', '바하마': 'BSD', '벨리즈': 'BZD', '세인트루시아': 'XCD', '세인트빈센트 그레나딘': 'XCD', '세인트키츠 네비스': 'XCD', '아이티': 'HTG', '앤티가 바부다': 'XCD', '엘살바도르': 'USD', '온두라스': 'HNL', '자메이카': 'JMD', '캐나다': 'CAD', '코스타리카': 'CRC', '쿠바': 'CUP', '트리니다드 토바고': 'TTD', '파나마': 'USD', '나우루': 'AUD', '뉴질랜드': 'NZD', '마셜 제도': 'USD', '미크로네시아 연방': 'USD', '바누아투': 'VUV', '사모아': 'WST', '솔로몬 제도': 'SBD', '호주': 'AUD', '키리바시': 'AUD', '통가': 'TOP', '투발루': 'AUD', '파푸아뉴기니': 'PGK', '팔라우': 'USD', '피지': 'FJD', '가이아나': 'GYD', '베네수엘라': 'VES', '볼리비아': 'BOB', '브라질': 'BRL', '수리남': 'SRD', '아르헨티나': 'ARS', '에콰도르': 'USD', '우루과이': 'UYU', '칠레': 'CLP', '콜롬비아': 'COP', '파라과이': 'PYG', '페루': 'PEN', '하와이': 'USD', '괌': 'USD', '사이판': 'USD', '푸에르토리코': 'USD', '코소보': 'EUR' };
+const _FX_NAMEMAP = { '타이베이': '대만', '칭다오': '중국', '브뤼셀·암스테르담': '네덜란드', '싱가포르·발리·호치민': '싱가포르' };
+function _curOfRegion(c) {
+  c = String(c || '').replace(/^[^\uAC00-\uD7A3A-Za-z]+/, '').trim(); if (!c) return null;
+  if (_COUNTRY_CUR[c]) return _COUNTRY_CUR[c];
+  const ks = Object.keys(_COUNTRY_CUR).sort((x, y) => y.length - x.length);
+  for (const k of ks) if (c.includes(k)) return _COUNTRY_CUR[k];
+  return null;
 }
 function _curLocal(card) {
-  const d = _findPlace(x => x.name === card); const c = (d && (d.country || d.region)) || _FX_NAMEMAP[card] || '';
-  if (!c || /한국|대한민국/.test(c) || /^제주|가평|양평/.test(card)) return null;
-  const g = _curGuess(card); return (g === 'JPY' && !/일본/.test(c)) ? null : g;
+  const d = _findPlace(x => x.name === card);
+  const c = (d && (d.country || d.region)) || _FX_NAMEMAP[card] || '';
+  const cur = _curOfRegion(c); return (!cur || cur === 'KRW') ? null : cur;
 }
+function _curGuess(card) { return _curLocal(card) || 'JPY'; }
 const _FX_AUTO_CATS = ['food', 'transport', 'activity', 'shopping', 'etc'];
 function _v2autoCur(card, v) {
   const cur = _curLocal(card); if (!cur || v.fxAuto) return false;
