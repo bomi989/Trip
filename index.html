@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v62</title><!-- v93 -->
+<title>나의 여행 지도 · v63</title><!-- v94 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10320,8 +10320,8 @@ function _tripViewHTML(card, v, act) {
   const selStays = (v.stays || []).map((st, i) => (st.options || [])[pk['s' + i] || 0]).filter(Boolean).map(o => { const ci = _ci(o.date) || _ci(o.feat) || _ci(o.memo) || infoCI; return [o.name || '', ci || o.date || ''].filter(Boolean).join(' · '); }).filter(Boolean);
   const box = 'flex:1;min-width:200px;background:var(--bg3);border-radius:14px;padding:12px 15px';
   if (lines.length || (v.stays || []).length) h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">' +
-    '<div style="' + box + '"><div style="font-size:12px;color:var(--fg2);font-weight:700">✈️ 항공편 (1인)</div><div style="font-size:11px;color:var(--fg2);margin-top:6px">1) 비용 합계</div><div style="font-size:15px;font-weight:800;color:var(--accent)">' + (selA[1] ? _wonR(selA[0], selA[1]) : '-') + '</div><div style="font-size:11px;color:var(--fg2);margin-top:6px">2) 경로 요약</div>' + (selLegs.length ? selLegs.map(x => '<div style="font-size:12.5px;font-weight:800;margin-top:2px">' + _esc2(x) + '</div>').join('') : '<div style="font-size:13px;font-weight:800">-</div>') + '</div>' +
-    '<div style="' + box + '"><div style="font-size:12px;color:var(--fg2);font-weight:700">🏨 숙소 (1인)</div><div style="font-size:11px;color:var(--fg2);margin-top:6px">1) 비용 합계</div><div style="font-size:15px;font-weight:800;color:var(--accent)">' + (smx ? _wonR(smn, smx) : '-') + '</div>' + (smx ? '<div style="font-size:11.5px;color:var(--fg2)">' + ppl + '명 합계 ' + _wonR(smn * ppl, smx * ppl) + '</div>' : '') + '<div style="font-size:11px;color:var(--fg2);margin-top:6px">2) 숙소 요약</div>' + (selStays.length ? selStays.map(x => '<div style="font-size:12.5px;font-weight:800;margin-top:2px">' + _esc2(x) + '</div>').join('') : '<div style="font-size:13px;font-weight:800">-</div>') + '</div></div>';
+    '<div style="' + box + '"><div style="font-size:12px;color:var(--fg2);font-weight:700">✈️ 항공 (1인)</div><div style="font-size:15px;font-weight:800;color:var(--accent)">' + (selA[1] ? _wonR(selA[0], selA[1]) : '-') + '</div>' + (selLegs.length ? selLegs.map(x => '<div style="font-size:12.5px;font-weight:800;margin-top:2px">' + _esc2(x) + '</div>').join('') : '<div style="font-size:13px;font-weight:800">-</div>') + '</div>' +
+    '<div style="' + box + '"><div style="font-size:12px;color:var(--fg2);font-weight:700">🏨 숙소 (1인)</div><div style="font-size:15px;font-weight:800;color:var(--accent)">' + (smx ? _wonR(smn, smx) : '-') + '</div>' + (smx ? '<div style="font-size:11.5px;color:var(--fg2)">' + ppl + '명 합계 ' + _wonR(smn * ppl, smx * ppl) + '</div>' : '') + '' + (selStays.length ? selStays.map(x => '<div style="font-size:12.5px;font-weight:800;margin-top:2px">' + _esc2(x) + '</div>').join('') : '<div style="font-size:13px;font-weight:800">-</div>') + '</div></div>';
   if ((v.info || []).length || ed) h += '<div class="v2tiles">' + (v.info || []).map((t, i) => _infoTile(t, i)).join('') + '</div>' + (ed ? '<div style="margin:-6px 0 16px">' + _eBtn('＋ 안내 카드 추가', '_v2infoAdd()') + '</div>' : '');
   // ── 항공
   h += '<div class="v2cols"><div><div style="font-size:15px;font-weight:800;margin-bottom:10px">✈️ 항공권 <span style="font-size:12px;color:var(--fg2);font-weight:600">(1인 · 편도별)</span></div>';
