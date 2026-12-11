@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v51</title><!-- v82 -->
+<title>나의 여행 지도 · v52</title><!-- v83 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11074,7 +11074,7 @@ function _donutSVG(items, centerTop, centerBot) {
   const tot = items.reduce((s, i) => s + i.val, 0); if (!tot) return '';
   const R = 52, C = 2 * Math.PI * R; let off = 0, arcs = '';
   items.forEach(i => { const len = i.val / tot * C; arcs += '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + i.color + '" stroke-width="20" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 70 70)"><title>' + _esc2(i.label) + ' ' + Math.round(i.val / tot * 100) + '%</title></circle>'; off += len; });
-  return '<svg viewBox="0 0 140 140" style="width:150px;height:150px;flex:none">' + arcs + '<text x="70" y="66" text-anchor="middle" style="font-size:10px;fill:var(--fg2)">' + _esc2(centerTop || '') + '</text><text x="70" y="82" text-anchor="middle" style="font-size:13px;font-weight:800;fill:var(--fg)">' + _esc2(centerBot || '') + '</text></svg>';
+  return '<svg viewBox="0 0 140 140" style="width:200px;height:200px;flex:none">' + arcs + '<text x="70" y="66" text-anchor="middle" style="font-size:10px;fill:var(--fg2)">' + _esc2(centerTop || '') + '</text><text x="70" y="82" text-anchor="middle" style="font-size:13px;font-weight:800;fill:var(--fg)">' + _esc2(centerBot || '') + '</text></svg>';
 }
 function _hbars(rows, opt) { // rows: [{label,val,color,sub}]
   opt = opt || {}; const mx = Math.max.apply(null, rows.map(r => r.val).concat([1]));
