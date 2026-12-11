@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v68</title><!-- v99 -->
+<title>나의 여행 지도 · v69</title><!-- v100 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10543,35 +10543,60 @@ function _renderV2(keepScroll) {
   if (_v2tab === 'tools') _toolsLoad(card, v);
   _routeFill();
 }
-let _v2geoTried = {}, _v2geoBusy = false;
+let _v2geoTried = {}, _v2geoBusy = false, _v2geoChecked = {};
+function _hav(a, b) { const R = 6371, r = x => x * Math.PI / 180, dl = r(b.lat - a.lat), dn = r(b.lng - a.lng); const q = Math.sin(dl / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(q)); }
+async function _v2CardCenter(card, v) {
+  const it0 = cityItineraries[card] = cityItineraries[card] || {};
+  const pc = it0.planCenter; if (pc && (pc.lat || pc.lng)) return pc;
+  if (/[·,\/]/.test(card)) return null; // 여러 도시 카드는 기준점을 잡지 않음
+  const ctry = _toolCountry(card).name; const q = _baseCityName(v.city || card) + (ctry ? ' ' + ctry : '');
+  try { const r = await _placesSearch(q, null); if (r[0]) { it0.planCenter = { lat: r[0].lat, lng: r[0].lng }; return it0.planCenter; } } catch (e) {}
+  return null;
+}
 async function _v2FillCoords() {
   if (_v2geoBusy || !_v2ctx || _v2tab !== 'plan') return;
-  const { card, v } = _v2ctx; const need = []; let _auto = 0;
+  const { card, v } = _v2ctx; let need = []; let _auto = 0;
   // 야놀자 가져오기 등: 장소 칸은 비어 있고 메모에 '📍 위치'만 있는 항목은 제목을 장소로 지정
   v.days.forEach(d => d.items.forEach(it => { if (!it.place && /^\s*📍/.test(it.memo || '') && it.title) { it.place = String(it.title).replace(/^\s*[\[(][^\])]*[\])]\s*/, '').trim(); if (it.place) _auto++; } }));
   if (_auto) { _v2save(); _renderV2(true); return; }
-  v.days.forEach(d => d.items.forEach(it => { if (it.place && !_coordOf(card, it) && (_v2geoTried[card + '|' + it.place] || 0) < 2) need.push(it); }));
-  if (!need.length) return;
+  const calcNeed = () => { const o = []; v.days.forEach(d => d.items.forEach(it => { if (it.place && !_coordOf(card, it) && (_v2geoTried[card + '|' + it.place] || 0) < 2) o.push(it); })); return o; };
+  need = calcNeed();
+  if (!need.length && _v2geoChecked[card]) return;
   _v2geoBusy = true;
   try {
     if (_gmState === 'idle') _gmLoad();
     if (_gmState === 'loading') await _gmPromise;
     if (_gmState !== 'ready' || !window.google || !google.maps) return;
-    const c = (cityItineraries[card] && cityItineraries[card].planCenter) || (_planCurrentCity ? { lat: _planCurrentCity.lat, lng: _planCurrentCity.lng } : null);
+    const c = await _v2CardCenter(card, v);
+    let purged = 0;
+    if (c && !_v2geoChecked[card]) {
+      // 다른 도시로 잘못 잡힌 좌표(기준점에서 150km 초과)는 지우고 다시 찾는다
+      const bad = (la, ln) => la != null && ln != null && _hav(c, { lat: la, lng: ln }) > 150;
+      v.days.forEach(d => d.items.forEach(it => { if (it.place && bad(it.lat, it.lng)) { it.lat = null; it.lng = null; it.address = ''; purged++; } }));
+      const it0 = cityItineraries[card]; if (it0 && it0.planSpots) it0.planSpots.forEach(d => { d.spots = (d.spots || []).filter(sp => { if (bad(sp.lat, sp.lng)) { purged++; return false; } return true; }); });
+      if (purged) { Object.keys(_v2geoTried).forEach(k => { if (k.indexOf(card + '|') === 0) delete _v2geoTried[k]; }); const rc = v.routeCache; v.routeCache = {}; }
+    }
+    _v2geoChecked[card] = 1; need = calcNeed();
     const city = _baseCityName(v.city || card); let got = 0; const done = {};
     for (const it of need) {
       const key = card + '|' + it.place; if (done[key]) continue; done[key] = 1;
       _v2geoTried[key] = (_v2geoTried[key] || 0) + 1;
-      let r = [];
+      let hit = null;
       for (const q of [city + ' ' + it.place, it.place, city + ' ' + String(it.title || '').replace(/^[^-]*-\s*/, '')]) {
-        try { r = await _placesSearch(q, c); } catch (e) { r = []; window._placesErr = (e && e.message) || String(e); }
-        if (r[0]) break;
+        let r = []; try { r = await _placesSearch(q, c); } catch (e) { r = []; window._placesErr = (e && e.message) || String(e); }
+        hit = c ? r.find(x => _hav(c, x) <= 150) : r[0]; if (hit) break;
       }
-      if (r[0]) v.days.forEach(d => d.items.forEach(x => { if (x.place === it.place && x.lat == null) { x.lat = r[0].lat; x.lng = r[0].lng; x.address = r[0].address || ''; got++; } }));
+      if (hit) v.days.forEach(d => d.items.forEach(x => { if (x.place === it.place && x.lat == null) { x.lat = hit.lat; x.lng = hit.lng; x.address = hit.address || ''; got++; } }));
     }
-    if (got && _v2ctx && _v2ctx.card === card) { _v2save(); _renderV2(true); }
+    if ((got || purged) && _v2ctx && _v2ctx.card === card) { _v2save(); _renderV2(true); }
     else if (!got && need.length) { try { _showToast('📍 장소 좌표를 찾지 못했어요 — 구글 키에 Places API(New)가 허용돼 있는지 확인해 주세요' + (window._placesErr ? ' (' + window._placesErr + ')' : ''), '#f59e0b'); } catch (e) {} }
   } finally { _v2geoBusy = false; }
+}
+function _v2delDay(di) {
+  if (!_v2ctx || _v2ctx.mode !== 'saved') return; const v = _v2ctx.v; if (di !== v.days.length - 1 || v.days.length < 2) return;
+  const n = v.days[di].items.length;
+  if (window._delDayArm !== di) { window._delDayArm = di; _showToast('DAY ' + v.days[di].day + ' (' + n + '개 항목)을 삭제하려면 한 번 더 누르세요', '#f59e0b'); setTimeout(() => { if (window._delDayArm === di) window._delDayArm = null; }, 4000); return; }
+  window._delDayArm = null; v.days.pop(); _v2mapDay = Math.min(_v2mapDay, v.days.length - 1); _v2save(); _renderV2(true);
 }
 function _v2editInPlan() {
   const { card } = _v2ctx; const it = cityItineraries[card];
@@ -11018,6 +11043,7 @@ function _planTabHTML(card, v, mode, act) {
     if (!_v2dayAll && di !== _v2mapDay) return;
     const col = !!_v2col[di];
     h += '<div style="border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3)"><span style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(99,102,241,.12);border-radius:5px;padding:3px 8px">Day' + d.day + '</span><span style="flex:1;font-size:13px;color:var(--fg2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + _esc2(d.title) + '</span>' + _dayMoveSum(card, v, d) +
+      (saved && di === v.days.length - 1 && v.days.length > 1 ? '<button onclick="_v2delDay(' + di + ')" title="마지막 날 삭제" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid #ef4444;background:var(--bg2);color:#ef4444;cursor:pointer">DAY 삭제</button>' : '') +
       (saved ? '<button onclick="_v2addItem(' + di + ')" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--fg2);cursor:pointer">+ 항목</button>' : '') +
       '<span onclick="_v2toggleDay(' + di + ')" style="cursor:pointer;color:var(--fg2);padding:0 4px">' + (col ? '▸' : '▾') + '</span></div>';
     const nm = _v2NumMap(d);
