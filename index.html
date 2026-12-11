@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v69</title><!-- v100 -->
+<title>나의 여행 지도 · v71</title><!-- v102 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1783,6 +1783,8 @@ body {
 .v2row{display:grid;grid-template-columns:30px 98px 1fr 128px;gap:8px;align-items:center}
 .tsel{display:inline-flex;align-items:center;gap:2px;justify-content:center}
 .tsel select{padding:7px 2px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit;min-width:0;width:46px;text-align:center;text-align-last:center;appearance:auto}
+.v2h{cursor:grab;touch-action:none;padding:2px 8px;border-radius:6px;background:var(--bg3);color:var(--fg2);font-size:15px;line-height:1;user-select:none;-webkit-user-select:none}
+.v2drag{opacity:.35}.v2dropb{box-shadow:0 -3px 0 var(--accent)}.v2dropa{box-shadow:0 3px 0 var(--accent)}
 .v2mv{display:inline-flex;gap:2px}.v2mv span{cursor:pointer;padding:0 5px;border-radius:5px;background:var(--bg3);color:var(--fg2);font-size:11px}
 .v2sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 0 120px}
 @container (max-width:640px){.v2row{grid-template-columns:28px 98px 1fr 108px}.v2sub{margin-left:0}}
@@ -10588,10 +10590,29 @@ async function _v2FillCoords() {
       }
       if (hit) v.days.forEach(d => d.items.forEach(x => { if (x.place === it.place && x.lat == null) { x.lat = hit.lat; x.lng = hit.lng; x.address = hit.address || ''; got++; } }));
     }
+    try { if (need.length) _showToast('📍 장소 좌표 ' + got + '/' + need.length + '곳 찾음' + (c ? '' : ' (도시 기준점을 못 찾았어요)') + (got < need.length && window._placesErr ? ' · ' + String(window._placesErr).slice(0, 80) : ''), got ? '#34d399' : '#f59e0b'); } catch (e) {}
     if ((got || purged) && _v2ctx && _v2ctx.card === card) { _v2save(); _renderV2(true); }
     else if (!got && need.length) { try { _showToast('📍 장소 좌표를 찾지 못했어요 — 구글 키에 Places API(New)가 허용돼 있는지 확인해 주세요' + (window._placesErr ? ' (' + window._placesErr + ')' : ''), '#f59e0b'); } catch (e) {} }
   } finally { _v2geoBusy = false; }
 }
+
+function _v2moveTo(sd, si, td, ti, pos) {
+  if (!_v2ctx || _v2ctx.mode !== 'saved') return; const D = _v2ctx.v.days; const it = D[sd].items.splice(si, 1)[0]; if (!it) return;
+  if (sd === td && si < ti) ti--; D[td].items.splice(pos === 'before' ? ti : ti + 1, 0, it); _v2save(); _renderV2(true);
+}
+function _v2dayTitle(di, val) { if (!_v2ctx || _v2ctx.mode !== 'saved') return; _v2ctx.v.days[di].title = String(val || '').trim(); _v2save(); }
+document.addEventListener('pointerdown', function (e) {
+  const h = e.target.closest && e.target.closest('.v2h'); if (!h) return; e.preventDefault();
+  const di = +h.dataset.di, ii = +h.dataset.ii, el = h.closest('.v2item'); if (!el) return; el.classList.add('v2drag'); let tgt = null, pos = 'before';
+  const clr = () => document.querySelectorAll('.v2dropb,.v2dropa').forEach(x => x.classList.remove('v2dropb', 'v2dropa'));
+  const mv = ev => {
+    const t = document.elementFromPoint(ev.clientX, ev.clientY), it = t && t.closest ? t.closest('.v2item') : null; clr();
+    if (it && it !== el) { const r = it.getBoundingClientRect(); pos = ev.clientY < r.top + r.height / 2 ? 'before' : 'after'; it.classList.add(pos === 'before' ? 'v2dropb' : 'v2dropa'); tgt = it; } else tgt = null;
+    const sc = el.closest('.v2right'); if (sc) { const r = sc.getBoundingClientRect(); if (ev.clientY < r.top + 50) sc.scrollTop -= 14; else if (ev.clientY > r.bottom - 50) sc.scrollTop += 14; }
+  };
+  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); el.classList.remove('v2drag'); clr(); if (tgt) _v2moveTo(di, ii, +tgt.dataset.di, +tgt.dataset.ii, pos); };
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+});
 function _v2delDay(di) {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return; const v = _v2ctx.v; if (di !== v.days.length - 1 || v.days.length < 2) return;
   const n = v.days[di].items.length;
@@ -11042,7 +11063,7 @@ function _planTabHTML(card, v, mode, act) {
   v.days.forEach((d, di) => {
     if (!_v2dayAll && di !== _v2mapDay) return;
     const col = !!_v2col[di];
-    h += '<div style="border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3)"><span style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(99,102,241,.12);border-radius:5px;padding:3px 8px">Day' + d.day + '</span><span style="flex:1;font-size:13px;color:var(--fg2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + _esc2(d.title) + '</span>' + _dayMoveSum(card, v, d) +
+    h += '<div style="border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3)"><span style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(99,102,241,.12);border-radius:5px;padding:3px 8px">Day' + d.day + '</span>' + (saved ? '<input value="' + _esc2(d.title) + '" placeholder="제목 (예: 마쓰야마 도착)" onchange="_v2dayTitle(' + di + ',this.value)" style="flex:1;font-size:13px;color:var(--fg);min-width:0;padding:4px 7px;border-radius:7px;border:1px solid transparent;background:transparent;font-family:inherit" onfocus="this.style.borderColor=\'var(--border)\'" onblur="this.style.borderColor=\'transparent\'">' : '<span style="flex:1;font-size:13px;color:var(--fg2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + _esc2(d.title) + '</span>') + _dayMoveSum(card, v, d) +
       (saved && di === v.days.length - 1 && v.days.length > 1 ? '<button onclick="_v2delDay(' + di + ')" title="마지막 날 삭제" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid #ef4444;background:var(--bg2);color:#ef4444;cursor:pointer">DAY 삭제</button>' : '') +
       (saved ? '<button onclick="_v2addItem(' + di + ')" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--fg2);cursor:pointer">+ 항목</button>' : '') +
       '<span onclick="_v2toggleDay(' + di + ')" style="cursor:pointer;color:var(--fg2);padding:0 4px">' + (col ? '▸' : '▾') + '</span></div>';
@@ -11062,11 +11083,11 @@ function _planTabHTML(card, v, mode, act) {
       const aVal = a ? (x.cur ? (a.fxcur === x.cur ? a.fxamt : '') : a.krw) : '';
       const actIn = saved && on && hasCost ? '<input type="text" inputmode="decimal" placeholder="실제(' + (x.cur ? (_CURS[x.cur] || x.cur) : '원') + ')" value="' + (aVal || '') + '" onchange="_v2actual(\'' + x.id + '\',this.value)" style="width:118px;padding:4px 7px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:11.5px;text-align:right;font-family:inherit">' : '';
       h += _legConn(card, v, d, x);
-      h += '<div class="v2item" style="opacity:' + (on ? 1 : .5) + '"><div class="v2row">' + badge +
+      h += '<div class="v2item" data-di="' + di + '" data-ii="' + ii + '" style="opacity:' + (on ? 1 : .5) + '"><div class="v2row">' + badge +
         (saved ? _timeSel('_v2edit(' + di + ',' + ii + ',\'time\',_tsv(this))', x.time) : '<span style="text-align:center;font-size:13px">' + _esc2(x.time || '') + '</span>') +
         '<input value="' + _esc2(x.title) + '" onchange="_v2edit(' + di + ',' + ii + ',\'title\',this.value)" style="' + inp + 'width:100%;font-weight:700"' + dis + '>' +
         (_lk[x.id] && !x.cost ? '<div class="v2cost"><input value="' + _esc2(_wonF(_lk[x.id][0], _lk[x.id][1])) + '" readonly title="항공·숙소 탭에서 선택한 카드 금액과 연동돼요" style="' + inp + 'text-align:right;width:100%;color:var(--accent);font-weight:800;border-style:dashed"></div></div>' : '<div class="v2cost"><input value="' + _esc2(costStr) + '" placeholder="-" onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)" style="' + inp + 'text-align:right;width:100%"' + dis + '></div></div>') +
-        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)">' + alt + '<span style="color:' + c[2] + '">' + c[0] + '</span>' + mapLink + prep + curSel + conv + (saved ? '<input value="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span style="flex:1">' + _esc2(x.memo || '') + '</span>') + actIn + (saved ? '<span class="v2mv"><span onclick="_v2move(' + di + ',' + ii + ',-1)" title="위로">▲</span><span onclick="_v2move(' + di + ',' + ii + ',1)" title="아래로">▼</span></span><span onclick="_v2delItem(' + di + ',' + ii + ')" style="cursor:pointer;padding:0 4px">✕</span>' : '') + '</div></div>';
+        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)">' + alt + '<span style="color:' + c[2] + '">' + c[0] + '</span>' + mapLink + prep + curSel + conv + (saved ? '<input value="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span style="flex:1">' + _esc2(x.memo || '') + '</span>') + actIn + (saved ? '<span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span><span onclick="_v2delItem(' + di + ',' + ii + ')" style="cursor:pointer;padding:0 4px">✕</span>' : '') + '</div></div>';
     });
     h += '</div>';
   });
