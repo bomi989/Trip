@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v49</title><!-- v80 -->
+<title>나의 여행 지도 · v50</title><!-- v81 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11082,7 +11082,7 @@ function _hbars(rows, opt) { // rows: [{label,val,color,sub}]
 }
 function _legend(items) {
   const tot = items.reduce((s, i) => s + i.val, 0) || 1;
-  return '<div style="flex:1;min-width:150px">' + items.map(i => '<div style="display:flex;align-items:center;gap:7px;margin:5px 0;font-size:12.5px"><span style="width:10px;height:10px;border-radius:3px;background:' + i.color + ';flex:none"></span><span style="flex:1">' + _esc2(i.label) + '</span><b>' + Math.round(i.val / tot * 100) + '%</b><span style="color:var(--fg2);min-width:62px;text-align:right">' + (i.fmt || _wonN(i.val) + '원') + '</span></div>').join('') + '</div>';
+  return '<div style="flex:0 1 220px;min-width:150px">' + items.map(i => '<div style="display:flex;align-items:center;gap:7px;margin:6px 0;font-size:13px"><span style="width:10px;height:10px;border-radius:3px;background:' + i.color + ';flex:none"></span><span style="flex:1">' + _esc2(i.label) + '</span><b>' + Math.round(i.val / tot * 100) + '%</b>' + (i.fmt ? '<span style="color:var(--fg2);min-width:40px;text-align:right">' + i.fmt + '</span>' : '') + '</div>').join('') + '</div>';
 }
 const _stCard = (t, body) => '<div class="stcard"><div class="stt">' + t + '</div>' + body + '</div>';
 
@@ -11128,11 +11128,11 @@ function renderStats() {
   const comps = cnt(T, x => x.comp), yrs = cnt(T.filter(x => x.start), x => x.start.slice(0, 4)).sort((a, b) => a[0] < b[0] ? -1 : 1);
   const mon = new Array(12).fill(0); T.forEach(x => { if (x.start) { const m = parseInt(x.start.slice(5, 7)); if (m) mon[m - 1]++; } });
   let mh = ''; if (mon.some(v => v)) { const mx = Math.max.apply(null, mon); mh = '<div class="stsub" style="margin-top:12px">월별 출발 (언제 떠났나)</div><div style="display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:6px">' + mon.map((v, i) => '<div style="flex:1;text-align:center;font-size:10px;color:var(--fg2)"><div style="height:' + (v ? Math.max(4, v / mx * 48) : 2) + 'px;background:' + (v ? 'var(--accent)' : 'var(--bg3)') + ';border-radius:4px 4px 0 0;margin-bottom:2px"></div>' + (i + 1) + '</div>').join('') + '</div>'; }
-  h += _stCard('👥 누구와, 언제', (comps.length ? '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">' + _donutSVG(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length] })), '동행', T.length + '곳') + _legend(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length], fmt: c[1] + '곳' }))) + '</div>' : '<div style="color:var(--fg2);font-size:12.5px">동행 정보가 입력된 카드가 없어요.</div>') + (yrs.length ? '<div class="stsub" style="margin-top:12px">연도별 여행</div>' + _hbars(yrs.map(y => ({ label: y[0] + '년', val: y[1], sub: y[1] + '곳' })), { lw: '56px' }) : '') + mh);
+  h += _stCard('👥 누구와, 언제', (comps.length ? '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center">' + _donutSVG(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length] })), '동행', T.length + '곳') + _legend(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length], fmt: c[1] + '곳' }))) + '</div>' : '<div style="color:var(--fg2);font-size:12.5px">동행 정보가 입력된 카드가 없어요.</div>') + (yrs.length ? '<div class="stsub" style="margin-top:12px">연도별 여행</div>' + _hbars(yrs.map(y => ({ label: y[0] + '년', val: y[1], sub: y[1] + '곳' })), { lw: '56px' }) : '') + mh);
   // 경비 분석
   const catTot = {}; let catSum = 0, daySum = 0; T.forEach(x => { if (!x.hasLedger) return; if (x.days) daySum += x.days; Object.keys(x.cats).forEach(c => { catTot[c] = (catTot[c] || 0) + x.cats[c]; catSum += x.cats[c]; }); });
   const catItems = Object.keys(catTot).sort((a, b) => catTot[b] - catTot[a]).map(c => { const m = _CATS[c] || _CATS.etc; return { label: m[0] + ' ' + m[1], val: catTot[c], color: m[2] }; });
-  h += _stCard('💸 소비 패턴 (경비를 기록한 여행 전체)', catItems.length ? '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">' + _donutSVG(catItems, '총 경비', _wonN(catSum) + '원') + _legend(catItems) + '</div>' + (daySum ? '<div style="margin-top:10px;font-size:12.5px;color:var(--fg2)">하루 평균 <b style="color:var(--fg)">' + _wonN(catSum / daySum) + '원</b> · 가장 큰 비중은 <b style="color:var(--fg)">' + _esc2(catItems[0].label) + '</b> ' + Math.round(catItems[0].val / catSum * 100) + '%</div>' : '') : '<div style="color:var(--fg2);font-size:12.5px">경비를 기록한 여행이 아직 없어요.</div>');
+  h += _stCard('💸 소비 패턴 (경비를 기록한 여행 전체)', catItems.length ? '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center">' + _donutSVG(catItems, '총 경비', _wonN(catSum) + '원') + _legend(catItems) + '</div>' + (daySum ? '<div style="margin-top:10px;font-size:12.5px;color:var(--fg2)">하루 평균 <b style="color:var(--fg)">' + _wonN(catSum / daySum) + '원</b> · 가장 큰 비중은 <b style="color:var(--fg)">' + _esc2(catItems[0].label) + '</b> ' + Math.round(catItems[0].val / catSum * 100) + '%</div>' : '') : '<div style="color:var(--fg2);font-size:12.5px">경비를 기록한 여행이 아직 없어요.</div>');
   const per = withCost.filter(x => x.days).map(x => ({ n: x.name, f: x.flag, avg: x.cost / x.days, days: x.days, cost: x.cost })).sort((a, b) => b.avg - a.avg);
   h += _stCard('📊 여행 간 비교 · 1일 평균 경비', per.length ? _hbars(per.slice(0, 15).map((x, i) => ({ label: x.f + ' ' + _esc2(x.n), val: x.avg, color: i === 0 ? '#ef4444' : (i === per.length - 1 ? '#22c55e' : 'var(--accent)'), sub: _wonN(x.avg) + '원 <span style="font-weight:500">(' + x.days + '일 · ' + _wonN(x.cost) + ')</span>' })), { lw: '110px' }) + '<div style="font-size:11.5px;color:var(--fg2);margin-top:6px">경비와 여행일수(날짜 또는 N박M일)가 모두 있는 여행만 비교해요.</div>' : '<div style="color:var(--fg2);font-size:12.5px">경비와 여행일수가 둘 다 있는 여행이 필요해요.</div>');
   const opts = T.filter(x => x.cost > 0).sort((a, b) => (b.hasLedger - a.hasLedger) || (b.cost - a.cost));
@@ -11143,7 +11143,7 @@ function _stDetail(name) {
   const box = document.getElementById('st-detail'); if (!box) return; const t = _statTrips().find(x => x.name === name); if (!t) { box.innerHTML = ''; return; }
   const items = Object.keys(t.cats).sort((a, b) => t.cats[b] - t.cats[a]).map(c => { const m = _CATS[c] || _CATS.etc; return { label: m[0] + ' ' + m[1], val: t.cats[c], color: m[2] }; });
   let h = '<div style="font-size:12.5px;color:var(--fg2);margin-bottom:8px">' + (t.start ? t.start + (t.end ? ' ~ ' + t.end : '') + ' · ' : '') + (t.days ? t.days + '일 · 하루 평균 <b style="color:var(--fg)">' + _wonN(t.cost / t.days) + '원</b>' : '여행일수 미입력') + '</div>';
-  if (items.length) h += '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">' + _donutSVG(items, '총 경비', _wonN(t.cost) + '원') + _legend(items) + '</div>';
+  if (items.length) h += '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center">' + _donutSVG(items, '총 경비', _wonN(t.cost) + '원') + _legend(items) + '</div>';
   else h += '<div style="color:var(--fg2);font-size:12.5px">항목별 내역 없이 합계만 있어요.</div>';
   const it = cityItineraries[name]; if (it && it.v2) {
     try {
