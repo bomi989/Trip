@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v45</title><!-- v76 -->
+<title>나의 여행 지도 · v46</title><!-- v77 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -9673,13 +9673,11 @@ function _ensurePlanActions() {
   bar.style.cssText = 'padding:8px 14px;border-top:1px solid var(--border);';
   const b = 'width:100%;box-sizing:border-box;padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-weight:700;cursor:pointer;text-align:center;white-space:nowrap;';
   bar.innerHTML = '<div id="plan-link-status" style="font-size:12px;color:var(--fg2);margin-bottom:8px;line-height:1.5"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
-    '<button style="' + b + '" onclick="openAIRecommend()">✨ AI 추천</button>' +
-    '<button style="' + b + 'background:var(--accent);color:#fff;border-color:var(--accent)" onclick="savePlanToCard()">💾 카드에 저장</button>' +
-    '<button style="' + b + '" onclick="loadPlanFromCard()">📂 카드에서 불러오기</button>' +
-    '<button style="' + b + '" onclick="previewPlanDetail()">📋 상세 일정 보기</button>' +
-    '<button style="' + b + '" onclick="openTimeBudgetAI()">⏱️ AI 시간·예산</button>' +
-    '<button style="' + b + '" onclick="openPlanInGoogleMaps()">🗺️ 구글지도로 열기</button>' +
-    '<button style="' + b + 'grid-column:1 / -1" onclick="openExportMenu()">📤 내 지도용 파일</button></div>';
+    '<button style="' + b + 'grid-column:1 / -1" onclick="openAIRecommend()">✨ AI 추천</button>' +
+    '<button style="' + b + 'background:var(--accent);color:#fff;border-color:var(--accent)" onclick="previewPlanDetail()">💾 카드 저장</button>' +
+    '<button style="' + b + '" onclick="loadPlanFromCard()">📂 카드 불러오기</button>' +
+    '<button style="' + b + '" onclick="openPlanInGoogleMaps()">🗺️ 구글 지도</button>' +
+    '<button style="' + b + '" onclick="openExportMenu()">📤 지도용 파일</button></div>';
   list.parentNode.insertBefore(bar, list);
   _updatePlanLinkStatus();
 }
@@ -9816,6 +9814,7 @@ function _prompt2(x) {
     '여행지: ' + x.city + '\n일수: ' + x.nights + '박 ' + days + '일\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n예산 수준: ' + x.level + '\n\n' +
     '[작성 규칙]\n' +
     '- DAY별로 시간대(HH:MM)를 포함해 이동·식사·관광·휴식을 빠짐없이 촘촘히 (하루 10~16개 항목). 첫날은 도착·입국·이동, 마지막날은 체크아웃·공항 이동까지 포함.\n' +
+    '- 각 항목의 방문 시각은 영업시간·휴무일·식사 시간대·체류 소요시간·대중교통 이동시간을 반영해 현실적으로 정하고, 앞뒤 항목 시간이 겹치지 않게. 같은 날 안에서는 이동 동선이 가장 효율적인 순서로 배치해줘.\n' +
     '- 식사·카페·마사지·야경 등 선택지가 있는 곳은 같은 group에 alt "A","B","C"안으로 2~3개씩 제시 (A가 1순위 추천).\n' +
     '- 항목마다 1인 기준 예상 비용 cost:[최소,최대]와 결제 통화 cur을 적어줘. 항공·숙소처럼 한국에서 원화로 미리 결제하는 것은 cur "KRW"(원화 정수), 현지에서 현지 통화로 내는 식비·교통·입장료·쇼핑 등은 현지 통화코드(예: "JPY")와 그 통화 기준 금액으로 (무료/불필요하면 cost null). 환율 환산은 하지 말고 그 통화 금액 그대로.\n' +
     '- memo에 예약 필요 여부·영업시간·소요시간·교통편·꿀팁을 짧게.\n' +
@@ -9845,28 +9844,27 @@ function openAIRecommend() {
   m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px;';
   const inp = 'width:100%;box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit;';
   const btn = 'padding:8px 12px;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;';
-  const lab = 'font-size:11px;color:var(--fg2);margin:0 0 3px;display:block';
-  const hd = 'font-size:14px;font-weight:800;margin:14px 0 6px;';
+  const lab = 'font-size:22px;color:var(--fg2);margin:0 0 4px;display:block';
+  const hd = 'font-size:16px;font-weight:800;margin:16px 0 6px;';
   const links = '<a href="https://claude.ai/new" target="_blank" rel="noopener" style="' + btn + 'background:#d97757;color:#fff">Claude 열기</a> <a href="https://gemini.google.com/app" target="_blank" rel="noopener" style="' + btn + 'background:#4285f4;color:#fff">Gemini 열기</a>';
   m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:94vh;overflow:auto;padding:16px;">' +
     '<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:16px;font-weight:800">✨ ' + _esc2(_baseCityName(c.name)) + ' AI 일정 추천</div><button onclick="document.getElementById(\'ai-rec-modal\').remove()" style="background:none;border:none;color:var(--fg2);font-size:22px;cursor:pointer">×</button></div>' +
-    '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin-top:4px">API 키 없이, 인터넷 검색이 되는 Claude/Gemini에 프롬프트를 붙여넣어 쓰는 방식이에요. (검색 기능을 켠 상태로 사용하세요)</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
     '<div><span style="' + lab + '">출발지</span><input id="air-origin" value="서울(인천공항)" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">인원</span><input id="air-people" type="number" min="1" value="2" style="' + inp + '"></div>' +
-    '<div><span style="' + lab + '">시기 (예: 2027년 2월 / 미정)</span><input id="air-when" placeholder="미정" style="' + inp + '"></div>' +
+    '<div><span style="' + lab + '">시기</span><input id="air-when" placeholder="예: 2027년 2월 / 미정" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">취향</span><input id="air-style" placeholder="미식, 온천, 쇼핑…" style="' + inp + '"></div></div>' +
-    '<div style="' + hd + '">① 몇 박이 좋을지 물어보기</div>' +
+    '<div style="' + hd + '">1) 여행일수 추천</div>' +
     '<textarea id="air-p1" readonly rows="4" style="' + inp + '"></textarea>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'air-p1\')" style="' + btn + 'background:var(--accent);color:#fff">📋 ① 복사</button>' + links + '</div>' +
-    '<div style="' + hd + '">② 원하는 일수로 상세 일정 만들기</div>' +
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><span style="' + lab + '">박 수 (AI 추천 일수 중 선택)</span><input id="air-nights" type="number" min="0" max="20" value="3" style="' + inp + '"></div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'air-p1\')" style="' + btn + 'background:var(--accent);color:#fff">📋 복사</button>' + links + '</div>' +
+    '<div style="' + hd + '">2) 상세 일정</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><span style="' + lab + '">박 수</span><input id="air-nights" type="number" min="0" max="20" value="3" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">예산 수준</span><select id="air-level" style="' + inp + '"><option>가성비</option><option selected>보통</option><option>여유로움</option><option>럭셔리</option></select></div></div>' +
     '<textarea id="air-p2" readonly rows="5" style="' + inp + ';margin-top:8px"></textarea>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'air-p2\')" style="' + btn + 'background:var(--accent);color:#fff">📋 ② 복사</button>' + links + '</div>' +
-    '<div style="' + hd + '">③ AI 답변(JSON) 붙여넣고 적용</div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'air-p2\')" style="' + btn + 'background:var(--accent);color:#fff">📋 복사</button>' + links + '</div>' +
+    '<div style="' + hd + '">3) AI 답변(JSON)</div>' +
     '<textarea id="air-result" rows="6" placeholder="AI가 준 ```json … ``` 전체를 붙여넣으세요" style="' + inp + '"></textarea>' +
-    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button onclick="_airApply()" style="' + btn + 'background:#22c55e;color:#fff">✅ 플랜에 적용</button><span id="air-status" style="font-size:12px;color:var(--fg2)"></span></div></div>';
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button onclick="_airApply()" style="' + btn + 'background:#22c55e;color:#fff">✅ AI 적용</button><span id="air-status" style="font-size:12px;color:var(--fg2)"></span></div></div>';
   document.body.appendChild(m);
   const upd = () => { const x = _aiCtx(); document.getElementById('air-p1').value = _prompt1(x); document.getElementById('air-p2').value = _prompt2(x); };
   ['air-origin', 'air-people', 'air-when', 'air-style', 'air-nights', 'air-level'].forEach(id => { const e = document.getElementById(id); e.oninput = upd; e.onchange = upd; });
@@ -10419,9 +10417,9 @@ function _renderV2(keepScroll) {
   if (_v2tab !== 'plan') h += '</div>';
   const mainH = h; h = '<div style="display:flex;gap:8px;flex-wrap:wrap">';
   const bs = 'padding:10px 14px;border-radius:10px;border:none;font-size:13px;font-weight:800;cursor:pointer;';
-  if (mode === 'preview') h += '<button style="' + bs + 'background:var(--accent);color:#fff" onclick="document.getElementById(\'city-itinerary-modal\').style.display=\'none\';savePlanToCard()">💾 카드에 저장</button><button style="' + bs + 'background:var(--bg3);color:var(--fg)" onclick="openTimeBudgetAI()">⏱️ AI 일정</button>';
+  if (mode === 'preview') h += '<button style="' + bs + 'background:var(--accent);color:#fff" onclick="document.getElementById(\'city-itinerary-modal\').style.display=\'none\';savePlanToCard()">💾 카드에 저장</button><button style="' + bs + 'background:var(--bg3);color:var(--fg)" onclick="openTimeBudgetAI()">💰 AI 예산</button>';
   else h += '</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
-    '<button style="' + bs + 'background:#fff;color:#111" onclick="openTimeBudgetAI()">⏱️ AI 일정</button>' +
+    '<button style="' + bs + 'background:#fff;color:#111" onclick="openTimeBudgetAI()">💰 AI 예산</button>' +
     '<button style="' + bs + 'background:#fff;color:#111" onclick="_v2editInPlan()">🗺️ PLAN</button>' +
     '<button style="' + bs + 'background:#fff;color:#111" onclick="openActualAI()">✨ 경비 등록</button>' +
     '<button style="' + bs + 'background:#fff;color:#111" onclick="document.getElementById(\'city-itinerary-modal\').style.display=\'none\';openLedger(_v2ctx.card);switchLedgerTab(\'budget\')">💰 경비 정리</button></div><div style="display:flex;gap:10px;margin-top:12px"><button onclick="_v2SaveAll()" style="flex:1;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer">저장</button><button onclick="document.getElementById(\'city-itinerary-modal\').style.display=\'none\'" style="padding:13px 20px;background:var(--bg2);color:var(--fg2);border:1px solid var(--border);border-radius:12px;font-size:14px;cursor:pointer">닫기</button>';
@@ -10941,14 +10939,13 @@ function _tbSource() {
 function _tbPrompt(src, o) {
   const v = src.v; const city = _baseCityName(v.city || src.card);
   const list = v.days.map(d => 'DAY ' + d.day + (d.title ? ' (' + d.title + ')' : '') + '\n' + d.items.map(it => it.id + ' | ' + (it.alt ? '[' + it.alt + '안] ' : '') + it.title + (it.place ? ' @' + it.place : '') + ' | 시간:' + (it.time || '-') + ' | 예산:' + (it.cost ? _wonR(it.cost[0], it.cost[1]) : '-')).join('\n')).join('\n\n');
-  return '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보(영업시간·휴무일·입장료/메뉴 가격·소요시간·대중교통 이동시간)를 검색해서, 내가 정한 아래 장소 목록에 방문 시간과 1인 예산을 가장 현실적이고 효율적으로 채워줘.\n\n' +
+  return '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보(영업시간·휴무일·입장료/메뉴 가격·소요시간·대중교통 이동시간)를 검색해서, 내가 정한 아래 장소 목록에 1인 예산을 가장 현실적으로 채워줘.\n\n' +
     '여행지: ' + city + '\n인원: ' + o.people + '명\n시기: ' + (o.when || '미정') + '\n요청: ' + (o.note || '무리하지 않는 일정') + '\n\n' +
-    '[규칙]\n- 각 항목 id마다 방문 시각 time("HH:MM")과 1인 기준 예상 비용 cost:[최소,최대]와 결제 통화 cur(한국에서 원화로 선결제하는 항목은 "KRW", 현지에서 현지 통화로 내는 항목은 현지 통화코드 예 "JPY")를 채워줘. cost는 그 통화 기준 정수 금액이고(무료면 null) 환율 환산은 하지 마. 영업시간·식사시간·이동시간을 고려해서 앞뒤 항목 시간이 겹치지 않게.\n' +
-    '- memo에는 영업시간/예약 필요/체류 소요 등을 한 줄로. 없으면 빈 문자열.\n' +
-    (o.reorder ? '- 같은 날 안에서 이동 동선이 가장 효율적이 되도록 방문 순서를 다시 정해서 order에 id 순서로 적어줘 (날짜 간 이동은 하지 말 것).\n' : '- 방문 순서는 바꾸지 말고 order에는 원래 순서 그대로 적어줘.\n') +
-    (o.add ? '- 점심·저녁·카페·이동(공항↔숙소 등)처럼 빠진 일정은 add로 추가해줘 (time, title, place(구글지도 검색명 또는 null), cat(flight/hotel/food/transport/activity/shopping/etc), cost, cur, memo).\n' : '- 새 항목은 추가하지 말고 add는 빈 배열로.\n') +
-    '- [A안]/[B안] 같은 대안 항목도 각각 time과 cost를 채워줘.\n- 비용이 없는 항목(도보 이동·휴식·숙소 체크인·무료 입장 등)은 cost를 [0,0]으로 줘. 화면에는 엑셀처럼 0이 "-"로 표시돼. 금액을 모르겠으면 지어내지 말고 null로 줘 (이것도 "-"로 표시돼).\n\n' +
-    '[출력] 설명 없이 JSON 하나만 코드블록으로:\n```json\n{"days":[{"day":1,"order":["d1-0","d1-1"],"items":[{"id":"d1-0","time":"09:30","cost":[0,0],"cur":"JPY","memo":"10~17시, 소요 60분"}],"add":[{"time":"12:30","title":"점심 - 식당명","place":"식당명","cat":"food","cost":[10000,15000],"memo":""}]}]}\n```\n\n[내 장소 목록]\n' + list;
+    '[규칙]\n- 각 항목 id마다 1인 기준 예상 비용 cost:[최소,최대]와 결제 통화 cur(한국에서 원화로 선결제하는 항목은 "KRW", 현지에서 현지 통화로 내는 항목은 현지 통화코드 예 "JPY")를 채워줘. cost는 그 통화 기준 정수 금액이고 환율 환산은 하지 마.\n' +
+    '- 방문 시간·순서는 건드리지 말고 예산만 채워줘. 새 항목도 추가하지 마.\n' +
+    '- memo에는 입장료·메뉴 가격대·예약 필요 등 비용 관련 정보를 한 줄로. 없으면 빈 문자열.\n' +
+    '- [A안]/[B안] 같은 대안 항목도 각각 cost를 채워줘.\n- 비용이 없는 항목(도보 이동·휴식·숙소 체크인·무료 입장 등)은 cost를 [0,0]으로 줘. 화면에는 엑셀처럼 0이 "-"로 표시돼. 금액을 모르겠으면 지어내지 말고 null로 줘 (이것도 "-"로 표시돼).\n\n' +
+    '[출력] 설명 없이 JSON 하나만 코드블록으로:\n```json\n{"days":[{"day":1,"items":[{"id":"d1-0","cost":[0,0],"cur":"JPY","memo":"입장료 무료"}]}]}\n```\n\n[내 장소 목록]\n' + list;
 }
 function openTimeBudgetAI() {
   const src = _tbSource();
@@ -10961,19 +10958,17 @@ function openTimeBudgetAI() {
   const btn = 'padding:8px 12px;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;';
   const lab = 'font-size:11px;color:var(--fg2);margin:0 0 3px;display:block';
   m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:94vh;overflow:auto;padding:16px;">' +
-    '<div style="display:flex;justify-content:space-between"><b style="font-size:16px">⏱️ AI로 시간·예산 채우기</b><button onclick="document.getElementById(\'tb-ai-modal\').remove()" style="background:none;border:none;color:var(--fg2);font-size:22px;cursor:pointer">×</button></div>' +
-    '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin:6px 0 10px">내가 고른 장소 목록은 그대로 두고, 방문 시간과 1인 예산(범위)을 AI가 최적으로 추천해요. ① 프롬프트 복사 → ② Claude/Gemini(검색 켜기)에 붙여넣기 → ③ 답변 JSON을 붙여넣고 적용.</div>' +
+    '<div style="display:flex;justify-content:space-between"><b style="font-size:16px">💰 AI 예산</b><button onclick="document.getElementById(\'tb-ai-modal\').remove()" style="background:none;border:none;color:var(--fg2);font-size:22px;cursor:pointer">×</button></div>' +
+    '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin:6px 0 10px">내가 고른 장소·시간은 그대로 두고, 1인 예산(범위)만 AI가 채워줘요.</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><span style="' + lab + '">인원</span><input id="tb-people" type="number" min="1" value="' + (src.v.people || 2) + '" style="' + inp + '"></div><div><span style="' + lab + '">시기</span><input id="tb-when" placeholder="예: 2027년 2월 중순" style="' + inp + '"></div></div>' +
     '<div style="margin-top:8px"><span style="' + lab + '">요청사항</span><input id="tb-note" placeholder="예: 여유롭게, 온천 위주, 아이 동반" style="' + inp + '"></div>' +
-    '<label style="display:block;font-size:13px;margin-top:10px"><input type="checkbox" id="tb-reorder" checked> 같은 날 방문 순서도 동선에 맞게 최적화</label>' +
-    '<label style="display:block;font-size:13px;margin-top:4px"><input type="checkbox" id="tb-add" checked> 빠진 식사·이동 항목도 추가</label>' +
     '<textarea id="tb-prompt" readonly rows="5" style="' + inp + ';margin-top:10px"></textarea>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'tb-prompt\')" style="' + btn + 'background:var(--accent);color:#fff">📋 프롬프트 복사</button><a href="https://claude.ai/new" target="_blank" rel="noopener" style="' + btn + 'background:#d97757;color:#fff">Claude 열기</a> <a href="https://gemini.google.com/app" target="_blank" rel="noopener" style="' + btn + 'background:#4285f4;color:#fff">Gemini 열기</a></div>' +
-    '<div style="font-size:14px;font-weight:800;margin:14px 0 6px">③ AI 답변(JSON)</div><textarea id="tb-result" rows="6" placeholder="AI가 준 ```json … ``` 를 붙여넣기" style="' + inp + '"></textarea>' +
-    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button onclick="_tbApply()" style="' + btn + 'background:#22c55e;color:#fff">✅ 적용</button><span id="tb-status" style="font-size:12px;color:var(--fg2)"></span></div></div>';
+    '<div style="font-size:14px;font-weight:800;margin:14px 0 6px">3) AI 답변(JSON)</div><textarea id="tb-result" rows="6" placeholder="AI가 준 ```json … ``` 를 붙여넣기" style="' + inp + '"></textarea>' +
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button onclick="_tbApply()" style="' + btn + 'background:#22c55e;color:#fff">✅ AI 적용</button><span id="tb-status" style="font-size:12px;color:var(--fg2)"></span></div></div>';
   document.body.appendChild(m);
-  const upd = () => { const g = id => document.getElementById(id); g('tb-prompt').value = _tbPrompt(src, { people: g('tb-people').value || 2, when: g('tb-when').value.trim(), note: g('tb-note').value.trim(), reorder: g('tb-reorder').checked, add: g('tb-add').checked }); };
-  ['tb-people', 'tb-when', 'tb-note'].forEach(id => document.getElementById(id).oninput = upd); ['tb-reorder', 'tb-add'].forEach(id => document.getElementById(id).onchange = upd); upd();
+  const upd = () => { const g = id => document.getElementById(id); g('tb-prompt').value = _tbPrompt(src, { people: g('tb-people').value || 2, when: g('tb-when').value.trim(), note: g('tb-note').value.trim() }); };
+  ['tb-people', 'tb-when', 'tb-note'].forEach(id => document.getElementById(id).oninput = upd); upd();
 }
 async function _tbApply() {
   const st = document.getElementById('tb-status');
@@ -11000,7 +10995,7 @@ async function _tbApply() {
     _openV2(src.card, _buildV2(), 'preview');
   }
   st.textContent = '적용 완료: ' + upd + '개 항목 + 추가 ' + added + '개';
-  _showToast('시간·예산 반영 ✅', '#34d399');
+  _showToast('예산 반영 ✅', '#34d399');
   setTimeout(() => { const mm = document.getElementById('tb-ai-modal'); if (mm) mm.remove(); }, 700);
 }
 
