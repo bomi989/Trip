@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v50</title><!-- v81 -->
+<title>나의 여행 지도 · v51</title><!-- v82 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11195,19 +11195,29 @@ async function _routeFill() {
   try {
     if (_gmState === 'idle') _gmLoad(); if (_gmState === 'loading') await _gmPromise;
     if (_gmState !== 'ready' || !window.google || !google.maps) { _rtDenied = 'maps'; return; }
-    await google.maps.importLibrary('routes'); const svc = new google.maps.DirectionsService();
-    const one = (a, b, mode) => new Promise(res => svc.route({ origin: { lat: a.lat, lng: a.lng }, destination: { lat: b.lat, lng: b.lng }, travelMode: google.maps.TravelMode[mode] }, (r, st) => { if (st === 'OK' && r && r.routes[0]) { const l = r.routes[0].legs[0]; res({ m: Math.max(1, Math.round(l.duration.value / 60)), km: l.distance.value / 1000 }); } else res({ err: st }); }));
+    const lib = await google.maps.importLibrary('routes'); let svc = null; const Route = lib && lib.Route;
+    const legacy = (a, b, mode) => new Promise(res => { try { svc = svc || new google.maps.DirectionsService(); svc.route({ origin: { lat: a.lat, lng: a.lng }, destination: { lat: b.lat, lng: b.lng }, travelMode: google.maps.TravelMode[mode] }, (r, st) => { if (st === 'OK' && r && r.routes[0]) { const l = r.routes[0].legs[0]; res({ m: Math.max(1, Math.round(l.duration.value / 60)), km: l.distance.value / 1000 }); } else res({ err: st }); }); } catch (e) { res({ err: 'LEGACY_UNAVAILABLE' }); } });
+    const one = async (a, b, mode) => {
+      if (Route && Route.computeRoutes) {
+        try {
+          const r = await Route.computeRoutes({ origin: { lat: a.lat, lng: a.lng }, destination: { lat: b.lat, lng: b.lng }, travelMode: mode, fields: ['durationMillis', 'distanceMeters'] });
+          const x = r && r.routes && r.routes[0]; if (x && x.durationMillis != null) return { m: Math.max(1, Math.round(x.durationMillis / 60000)), km: (x.distanceMeters || 0) / 1000 };
+          return { err: 'ZERO_RESULTS' };
+        } catch (e) { const msg = String(e && e.message || e); if (/not enabled|denied|PERMISSION|403|blocked|referer/i.test(msg)) return { err: 'REQUEST_DENIED' }; return { err: 'ERR' }; }
+      }
+      return legacy(a, b, mode);
+    };
     for (const t of todo) {
-      const w = await one(t.a, t.b, 'WALKING'), tr = await one(t.a, t.b, 'TRANSIT'), dr = await one(t.a, t.b, 'DRIVING');
+      const w = await one(t.a, t.b, 'WALK'), tr = await one(t.a, t.b, 'TRANSIT'), dr = await one(t.a, t.b, 'DRIVE');
       const errs = [w, tr, dr].map(x => x.err).filter(Boolean);
-      if (errs.length === 3 && errs.some(e => /DENIED|OVER_|UNKNOWN/.test(e))) { _rtDenied = errs[0]; break; }
+      if (errs.length === 3 && errs.some(e => /DENIED|OVER_|UNKNOWN|ERR|LEGACY/.test(e))) { _rtDenied = errs[0]; break; }
       v.routeCache[t.k] = { walk: w.m || -1, transit: tr.m || -1, drive: dr.m || -1, km: (dr.km || w.km || tr.km || 0) }; did++; _rtDenied = '';
       await new Promise(r => setTimeout(r, 120));
     }
   } catch (e) { _rtDenied = String(e && e.message || e); }
   finally { _rtBusy = false; }
   if (did && _v2ctx && _v2ctx.card === card) { _v2save(); _renderV2(true); }
-  else if (_rtDenied && _v2ctx) { try { _showToast('🧭 이동시간을 불러오지 못했어요 — 구글 키에 Directions API(Routes)가 허용돼 있어야 해요 (' + _rtDenied + ')', '#f59e0b'); } catch (e) {} _renderV2(true); }
+  else if (_rtDenied && _v2ctx) { try { _showToast('🧭 이동시간을 불러오지 못했어요 — 구글 클라우드에서 Routes API를 사용 설정하고, 키의 API 제한에도 Routes API를 추가해야 해요 (' + _rtDenied + ')', '#f59e0b'); } catch (e) {} _renderV2(true); }
 }
 
 // ── 여행 도구 ──
