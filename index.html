@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v43</title><!-- v74 -->
+<title>나의 여행 지도 · v44</title><!-- v75 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -9971,7 +9971,22 @@ function _costLines(v) {
   return L;
 }
 function _actualItems(card) { const u = getUserLedger(card); return (u && u.items) || []; }
+function _fixLegacyFlightActual(card, v) {
+  try {
+    const legs = _v2legs(v); if (!legs || !legs.length) return;
+    const u = getUserLedger(card); if (!u || !u.items) return;
+    const idx = u.items.findIndex(i => i.pid === 'flight'); if (idx < 0) return;
+    const a = u.items[idx], n = parseInt(a.krw) || 0; u.items.splice(idx, 1);
+    if (n > 0) {
+      const sel = legs.map((l, i) => { const o = (l.options || [])[(v.picks || {})['l' + i] || 0]; return o && o.cost ? (o.cost[0] + o.cost[1]) / 2 : 0; });
+      const tot = sel.reduce((x, y) => x + y, 0); let left = n;
+      legs.forEach((l, i) => { const part = i === legs.length - 1 ? left : Math.round(n * (tot ? sel[i] / tot : 1 / legs.length)); left -= part; if (part > 0) u.items.push(Object.assign({}, a, { pid: 'flight' + i, krw: part, name: '항공권 ' + (l.title || ''), cat: 'flight', day: '준비' })); });
+    }
+    saveUserLedger(card, u);
+  } catch (e) {}
+}
 function _budgetCompare(card, v) {
+  _fixLegacyFlightActual(card, v);
   const lines = _costLines(v), act = _actualItems(card);
   const byPid = {}; act.forEach(a => { if (a.pid) byPid[a.pid] = a; });
   const cats = {}, days = {};
@@ -9991,6 +10006,7 @@ function _budgetCompare(card, v) {
 }
 function _status(o) {
   if (!o.act) return ['미입력', 'var(--fg2)'];
+  if (!o.eMax && !o.eMin) return ['예산 없음', 'var(--fg2)'];
   if (o.act > o.eMax * 1.0 + 0.5) return ['초과 +' + _wonN(o.act - o.eMax) + '원', '#ef4444'];
   if (o.act < o.eMin) return ['절약 −' + _wonN(o.eMin - o.act) + '원', '#22c55e'];
   return ['범위 내', '#38bdf8'];
@@ -10385,6 +10401,7 @@ function _prepHTML(v) {
 function _renderV2(keepScroll) {
   const { card, v, mode } = _v2ctx;
   const body = document.getElementById('ci-body'); const _sq = s => { const e = body.querySelector(s); return e ? e.scrollTop : 0; }; const sc = [body.scrollTop, _sq('.v2left'), _sq('.v2right')];
+  _fixLegacyFlightActual(card, v);
   const act = {}; _actualItems(card).forEach(a => { if (a.pid) act[a.pid] = a; });
   const tabs = [['plan', '📅 일정'], ['trip', '✈️ 항공·숙소'], ['prep', '🎒 준비물']];
   const tabsH = '<div style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto">' + tabs.map(t => '<button onclick="_v2tabSet(\'' + t[0] + '\')" style="flex:1;white-space:nowrap;padding:8px 6px;border-radius:10px;border:1px solid ' + (_v2tab === t[0] ? 'var(--accent)' : 'var(--border)') + ';background:' + (_v2tab === t[0] ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (_v2tab === t[0] ? '#fff' : 'var(--fg)') + ';font-size:12.5px;font-weight:800;cursor:pointer">' + t[1] + '</button>').join('') + '</div>';
