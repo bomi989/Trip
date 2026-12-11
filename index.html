@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v56</title><!-- v87 -->
+<title>나의 여행 지도 · v57</title><!-- v88 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -815,7 +815,7 @@ body {
   margin: 0 auto;
 }
 .gallery-page.active { display: block; }
-.cmprow{display:grid;grid-template-columns:78px 1fr 70px 92px;gap:10px;align-items:center;padding:5px 0;font-size:12.5px}
+.cmprow{display:grid;grid-template-columns:78px 1fr 70px;gap:10px;align-items:center;padding:5px 0;font-size:12.5px}
 .cmprow .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .cmprow .cb{position:relative;height:10px;background:var(--bg3);border-radius:6px}
 .cmprow .cb i{position:absolute;left:0;top:0;height:100%;border-radius:6px}
@@ -11146,7 +11146,7 @@ function renderStats() {
   h += _stCard('💸 소비 패턴 (경비를 기록한 여행 전체)', catItems.length ? '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center">' + _donutSVG(catItems, '총 경비', _wonN(catSum) + '원') + _legend(catItems) + '</div>' + (daySum ? '<div style="margin-top:10px;font-size:12.5px;color:var(--fg2)">하루 평균 <b style="color:var(--fg)">' + _wonN(catSum / daySum) + '원</b> · 가장 큰 비중은 <b style="color:var(--fg)">' + _esc2(catItems[0].label) + '</b> ' + Math.round(catItems[0].val / catSum * 100) + '%</div>' : '') : '<div style="color:var(--fg2);font-size:12.5px">경비를 기록한 여행이 아직 없어요.</div>');
   const per = withCost.filter(x => x.days).map(x => ({ n: x.name, f: x.flag, avg: x.cost / x.days, days: x.days, cost: x.cost })).sort((a, b) => b.avg - a.avg);
   const avgAll = per.length ? per.reduce((q, x) => q + x.avg, 0) / per.length : 0, pmx = per.length ? per[0].avg : 1;
-  h += _stCard('📊 여행 간 비교 · 1일 평균 경비', per.length ? '<div style="font-size:12px;color:var(--fg2);margin:-4px 0 10px">전체 평균 <b style="color:var(--fg)">' + _wonN(avgAll) + '원</b> / 일 · 점선이 평균이에요</div><div style="position:relative">' + per.slice(0, 15).map((x, i) => '<div class="cmprow"><div class="cn" title="' + _esc2(x.n) + '">' + _esc2(x.n) + '</div><div class="cb"><i style="width:' + Math.max(2, x.avg / pmx * 100).toFixed(1) + '%;background:' + (x.avg > avgAll ? 'var(--accent)' : '#64748b') + '"></i><u style="left:' + (avgAll / pmx * 100).toFixed(1) + '%"></u></div><div class="cv">' + _wonN(x.avg) + '원</div><div class="cs">' + x.days + '일 · ' + _wonN(x.cost) + '</div></div>').join('') + '</div><div style="font-size:11.5px;color:var(--fg2);margin-top:8px">파란색은 평균보다 많이, 회색은 적게 쓴 여행이에요. 경비와 여행일수가 모두 있는 여행만 비교해요.</div>' : '<div style="color:var(--fg2);font-size:12.5px">경비와 여행일수가 둘 다 있는 여행이 필요해요.</div>');
+  h += _stCard('📊 여행 간 비교 · 1일 평균 경비', per.length ? '<div style="font-size:12px;color:var(--fg2);margin:-4px 0 10px">전체 평균 <b style="color:var(--fg)">' + _wonN(avgAll) + '원</b> / 일 · 점선이 평균이에요</div><div style="position:relative">' + per.slice(0, 15).map((x, i) => '<div class="cmprow"><div class="cn" title="' + _esc2(x.n) + '">' + _esc2(x.n) + '</div><div class="cb"><i style="width:' + Math.max(2, x.avg / pmx * 100).toFixed(1) + '%;background:' + (x.avg > avgAll ? 'var(--accent)' : '#64748b') + '"></i><u style="left:' + (avgAll / pmx * 100).toFixed(1) + '%"></u></div><div class="cv">' + _wonN(x.avg) + '원</div></div>').join('') + '</div><div style="font-size:11.5px;color:var(--fg2);margin-top:8px">파란색은 평균보다 많이, 회색은 적게 쓴 여행이에요. 경비와 여행일수가 모두 있는 여행만 비교해요.</div>' : '<div style="color:var(--fg2);font-size:12.5px">경비와 여행일수가 둘 다 있는 여행이 필요해요.</div>');
   const opts = T.filter(x => x.cost > 0).sort((a, b) => (b.hasLedger - a.hasLedger) || (b.cost - a.cost));
   h += _stCard('🔎 여행 하나 자세히', opts.length ? '<select id="st-sel" onchange="_stDetail(this.value)" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit">' + opts.map(x => '<option value="' + _esc2(x.name) + '">' + x.flag + ' ' + _esc2(x.name) + ' · ' + _wonN(x.cost) + '원</option>').join('') + '</select><div id="st-detail" style="margin-top:12px"></div>' : '<div style="color:var(--fg2);font-size:12.5px">경비가 기록된 여행이 없어요.</div>');
   el.innerHTML = h; if (opts.length) _stDetail(opts[0].name);
