@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v67</title><!-- v98 -->
+<title>나의 여행 지도 · v68</title><!-- v99 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1780,10 +1780,14 @@ body {
 .v2other{max-width:1240px;margin:0 auto}
 .v2right{container-type:inline-size}
 .v2item{padding:9px 12px;border-top:1px solid var(--border)}
-.v2row{display:grid;grid-template-columns:32px 72px 1fr 156px;gap:8px;align-items:center}
+.v2row{display:grid;grid-template-columns:30px 98px 1fr 128px;gap:8px;align-items:center}
+.tsel{display:inline-flex;align-items:center;gap:2px;justify-content:center}
+.tsel select{padding:7px 2px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit;min-width:0;width:46px;text-align:center;text-align-last:center;appearance:auto}
+.v2mv{display:inline-flex;gap:2px}.v2mv span{cursor:pointer;padding:0 5px;border-radius:5px;background:var(--bg3);color:var(--fg2);font-size:11px}
 .v2sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 0 120px}
-@container (max-width:640px){.v2row{grid-template-columns:34px 80px 1fr}.v2row .v2cost{grid-column:2/-1}.v2sub{margin-left:0}.v2head{display:none!important}}
-@media(max-width:760px){.v2row{grid-template-columns:34px 80px 1fr}.v2row .v2cost{grid-column:2/-1}.v2sub{margin-left:0}.v2head{display:none!important}}
+@container (max-width:640px){.v2row{grid-template-columns:28px 98px 1fr 108px}.v2sub{margin-left:0}}
+@container (max-width:470px){.v2row{grid-template-columns:34px 98px 1fr}.v2row .v2cost{grid-column:2/-1}.v2head{display:none!important}}
+@media(max-width:520px){.v2row{grid-template-columns:34px 98px 1fr}.v2row .v2cost{grid-column:2/-1}.v2sub{margin-left:0}.v2head{display:none!important}}
 .v2cols{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
 @media(min-width:1000px){.v2cols{grid-template-columns:1fr 1fr}}
 .v2autog{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
@@ -10250,7 +10254,7 @@ function _v2viaOff(i, j) { const o = _v2ctx.v.legs[i].options[j]; const f = (o.s
 function _v2segAdd(i, j) { const o = _v2ctx.v.legs[i].options[j]; const last = o.segs[o.segs.length - 1]; o.segs.push({ airline: '', from: last.to || '', to: '', depart: '', arrive: '' }); _v2save(); _renderV2(true); }
 function _v2segDel(i, j, k) { const o = _v2ctx.v.legs[i].options[j]; if (o.segs.length <= 2) return _v2viaOff(i, j); o.segs.splice(k, 1); _viaSync(o); _v2save(); _renderV2(true); }
 function _segHTML(i, j, o) {
-  const g = o.segs, ed = _ED(); const tm = (txt, ap, k, kt, ka) => '<div style="text-align:center;min-width:56px"><div style="font-size:16px;font-weight:800">' + (ed ? _ce('LS', i, j * 100 + k, kt, txt, '00:00') : _esc2(txt || '--:--')) + '</div><div style="font-size:11px;color:var(--fg2);font-weight:700">' + (ed ? _ce('LS', i, j * 100 + k, ka, ap, '공항') : _esc2(ap || '')) + '</div></div>';
+  const g = o.segs, ed = _ED(); const tm = (txt, ap, k, kt, ka) => '<div style="text-align:center;min-width:56px"><div style="font-size:16px;font-weight:800">' + (ed ? _timeSel('_v2ce(\'LS\',' + i + ',' + (j * 100 + k) + ',\'' + kt + '\',_tsv(this))', txt) : _esc2(txt || '--:--')) + '</div><div style="font-size:11px;color:var(--fg2);font-weight:700">' + (ed ? _ce('LS', i, j * 100 + k, ka, ap, '공항') : _esc2(ap || '')) + '</div></div>';
   let h = '<div style="margin:10px 0 4px"><div style="font-size:12.5px;font-weight:800;color:var(--fg);margin-bottom:6px">총 ' + (_durTxt(_viaTotal(o)) || '-') + ' · 경유 ' + (g.length - 1) + '회</div>';
   g.forEach((x, k) => {
     const sd = _durTxt(_durMin(x.depart, x.arrive));
@@ -10259,6 +10263,34 @@ function _segHTML(i, j, o) {
     if (k < g.length - 1) { const lay = _durMin(x.arrive, g[k + 1].depart); h += '<div style="text-align:center;font-size:11.5px;color:#f59e0b;font-weight:700;margin:5px 0">⏱ ' + (lay ? _durTxt(lay) : '-') + ' 공항 내 경유' + (x.to ? ' · ' + _esc2(x.to) : '') + '</div>'; }
   });
   return h + (ed ? '<div style="margin-top:6px">' + _eBtn('＋ 경유 구간 추가', '_v2segAdd(' + i + ',' + j + ')') + '</div>' : '') + '</div>';
+}
+
+function _timeSel(oc, val) {
+  const m = String(val || '').match(/(\d{1,2}):(\d{2})/); const h = m ? +m[1] : null, mi = m ? +m[2] : null;
+  let ho = '<option value="">시</option>'; for (let i = 0; i < 24; i++) ho += '<option value="' + i + '"' + (h === i ? ' selected' : '') + '>' + String(i).padStart(2, '0') + '</option>';
+  const mins = []; for (let i = 0; i < 60; i += 5) mins.push(i); if (mi != null && mins.indexOf(mi) < 0) { mins.push(mi); mins.sort((a, b) => a - b); }
+  let mo = '<option value="">분</option>'; mins.forEach(i => { mo += '<option value="' + i + '"' + (mi === i ? ' selected' : '') + '>' + String(i).padStart(2, '0') + '</option>'; });
+  return '<span class="tsel" onclick="event.stopPropagation()"><select onchange="' + oc + '">' + ho + '</select><b>:</b><select onchange="' + oc + '">' + mo + '</select></span>';
+}
+function _tsv(el) { const q = el.parentNode.querySelectorAll('select'); if (q[0].value === '') return ''; return String(q[0].value).padStart(2, '0') + ':' + String(q[1].value === '' ? 0 : q[1].value).padStart(2, '0'); }
+function _v2move(di, ii, dir) {
+  if (!_v2ctx || _v2ctx.mode !== 'saved') return; const a = _v2ctx.v.days[di].items, j = ii + dir; if (j < 0 || j >= a.length) return;
+  const t = a[ii]; a[ii] = a[j]; a[j] = t; _v2save(); _renderV2(true);
+}
+function _v2Links(v) {
+  const out = {}, pk = v.picks || {}, ppl = v.people || 1, used = {}; const fl = [];
+  (v.days || []).forEach(d => d.items.forEach(it => { if (it.cat === 'flight' && !it.cost) fl.push(it); }));
+  (v.legs || []).forEach((l, i) => {
+    const o = (l.options || [])[pk['l' + i] || 0]; if (!o || !o.cost) return; const rm = String(l.route || '').match(/([A-Z]{3})/), org = rm ? rm[1] : '';
+    let best = null, bs = 0; fl.forEach(it => { if (used[it.id]) return; const t = it.title || ''; let sc = 0; if (org && t.indexOf(org) >= 0) sc += 2; if (/출발|체크인|→/.test(t)) sc += 2; if (sc > bs) { bs = sc; best = it; } });
+    if (!best && !org) best = fl.find(it => !used[it.id]); if (best && (bs >= 2 || !org)) { used[best.id] = 1; out[best.id] = [o.cost[0], o.cost[1]]; }
+  });
+  let st = 0; (v.stays || []).forEach((s2, i) => {
+    const o = (s2.options || [])[pk['s' + i] || 0], n = s2.nights || 1;
+    if (o && o.cost) { const r = o.rooms || 1, per = [o.cost[0] * r / ppl, o.cost[1] * r / ppl]; for (let k = 0; k < n; k++) { const d = (v.days || [])[st + k]; if (!d) break; const hs = d.items.filter(it => it.cat === 'hotel' && !it.cost); if (!hs.length) continue; const p = hs.find(it => /체크인/.test(it.title || '')) || hs[0]; out[p.id] = per; } }
+    st += n;
+  });
+  return out;
 }
 
 // ── 항공·숙소 ──
@@ -10335,7 +10367,7 @@ const _pill = (on, t) => '<span style="font-size:11.5px;font-weight:800;padding:
 function _rowTxt(icon, kind, i, j, key, text, ph, color) { if (!text && !_ED()) return ''; return '<div style="font-size:12px;color:' + (color || 'var(--fg2)') + ';margin-top:7px;line-height:1.5">' + icon + ' ' + _ce(kind, i, j, key, text, ph) + '</div>'; }
 function _legCard(l, i, o, j, on, act) {
   const rm = String(l.route || '').match(/([A-Z]{3})\s*[→>\-–]+\s*([A-Z]{3})/); const from = rm ? rm[1] : '출발', to = rm ? rm[2] : '도착';
-  const t = (tm, ap, key) => '<div style="text-align:center;min-width:62px"><div style="font-size:17px;font-weight:800">' + (_ED() ? _ce('L', i, j, key, tm, '00:00') : _esc2(tm || '--:--')) + '</div><div style="font-size:11.5px;color:var(--fg2);font-weight:700">' + ap + '</div></div>';
+  const t = (tm, ap, key) => '<div style="text-align:center;min-width:62px"><div style="font-size:17px;font-weight:800">' + (_ED() ? _timeSel('_v2ce(\'L\',' + i + ',' + j + ',\'' + key + '\',_tsv(this))', tm) : _esc2(tm || '--:--')) + '</div><div style="font-size:11.5px;color:var(--fg2);font-weight:700">' + ap + '</div></div>';
   const dur = _optDur(o);
   return '<div ' + (_ED() ? '' : 'onclick="_v2pick(\'l' + i + '\',' + j + ')"') + ' style="' + _cardBox(on) + '">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:13.5px;font-weight:800">🛫 ' + (o.segs && o.segs.length > 1 ? _esc2(o.airline || '') : _ce('L', i, j, 'airline', o.airline, '항공사·편명')) + ' ' + (_ED() ? (o.segs && o.segs.length > 1 ? _eBtn('직항으로', '_v2viaOff(' + i + ',' + j + ')') : _eBtn('경유로 바꾸기', '_v2viaOn(' + i + ',' + j + ')')) : '<span style="font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:' + (o.segs && o.segs.length > 1 ? 'rgba(245,158,11,.18);color:#f59e0b' : 'rgba(34,197,94,.15);color:#22c55e') + '">' + (o.segs && o.segs.length > 1 ? '경유 ' + (o.segs.length - 1) + '회' : '직항') + '</span>') + '</span>' + (_ED() ? _eBtn('🗑', '_v2lOptDel(' + i + ',' + j + ')', true) : _pill(on, on ? '✔ 선택됨' : '선택')) + '</div>' +
@@ -10981,6 +11013,7 @@ function _planTabHTML(card, v, mode, act) {
   h += '</div><div class="v2right"><div class="v2rhead"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<button onclick="openSnapshotImport(\'' + String(card).replace(/'/g, "\\'") + '\')" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">📥 JSON 가져오기</button>' : '') + '</div>' +
     '<div class="v2daytabs">' + v.days.map((d, i) => '<span onclick="_v2dayTab(' + i + ')" class="v2dt' + (!_v2dayAll && i === _v2mapDay ? ' on' : '') + '">DAY ' + d.day + '<small>' + d.items.filter(x => _picked(v, d, x)).length + '</small></span>').join('') + '<span onclick="_v2dayTab(-1)" class="v2dt' + (_v2dayAll ? ' on' : '') + '">전체</span></div>' +
     '<div class="v2row v2head" style="padding:8px 12px;background:var(--bg3);border-radius:10px;font-size:12px;color:var(--fg2);font-weight:700;margin-bottom:6px"><span>#</span><span>시간</span><span>내용</span><span style="text-align:right">예산(1인)</span></div></div>';
+  const _lk = _v2Links(v);
   v.days.forEach((d, di) => {
     if (!_v2dayAll && di !== _v2mapDay) return;
     const col = !!_v2col[di];
@@ -11004,10 +11037,10 @@ function _planTabHTML(card, v, mode, act) {
       const actIn = saved && on && hasCost ? '<input type="text" inputmode="decimal" placeholder="실제(' + (x.cur ? (_CURS[x.cur] || x.cur) : '원') + ')" value="' + (aVal || '') + '" onchange="_v2actual(\'' + x.id + '\',this.value)" style="width:118px;padding:4px 7px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:11.5px;text-align:right;font-family:inherit">' : '';
       h += _legConn(card, v, d, x);
       h += '<div class="v2item" style="opacity:' + (on ? 1 : .5) + '"><div class="v2row">' + badge +
-        '<input value="' + _esc2(x.time || '') + '" placeholder="시간" onchange="_v2edit(' + di + ',' + ii + ',\'time\',this.value)" style="' + inp + 'text-align:center;width:100%"' + dis + '>' +
+        (saved ? _timeSel('_v2edit(' + di + ',' + ii + ',\'time\',_tsv(this))', x.time) : '<span style="text-align:center;font-size:13px">' + _esc2(x.time || '') + '</span>') +
         '<input value="' + _esc2(x.title) + '" onchange="_v2edit(' + di + ',' + ii + ',\'title\',this.value)" style="' + inp + 'width:100%;font-weight:700"' + dis + '>' +
-        '<div class="v2cost"><input value="' + _esc2(costStr) + '" placeholder="-" onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)" style="' + inp + 'text-align:right;width:100%"' + dis + '></div></div>' +
-        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)">' + alt + '<span style="color:' + c[2] + '">' + c[0] + '</span>' + mapLink + prep + curSel + conv + (saved ? '<input value="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span style="flex:1">' + _esc2(x.memo || '') + '</span>') + actIn + (saved ? '<span onclick="_v2delItem(' + di + ',' + ii + ')" style="cursor:pointer;padding:0 4px">✕</span>' : '') + '</div></div>';
+        (_lk[x.id] && !x.cost ? '<div class="v2cost"><input value="' + _esc2(_wonF(_lk[x.id][0], _lk[x.id][1])) + '" readonly title="항공·숙소 탭에서 선택한 카드 금액과 연동돼요" style="' + inp + 'text-align:right;width:100%;color:var(--accent);font-weight:800;border-style:dashed"></div></div>' : '<div class="v2cost"><input value="' + _esc2(costStr) + '" placeholder="-" onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)" style="' + inp + 'text-align:right;width:100%"' + dis + '></div></div>') +
+        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)">' + alt + '<span style="color:' + c[2] + '">' + c[0] + '</span>' + mapLink + prep + curSel + conv + (saved ? '<input value="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span style="flex:1">' + _esc2(x.memo || '') + '</span>') + actIn + (saved ? '<span class="v2mv"><span onclick="_v2move(' + di + ',' + ii + ',-1)" title="위로">▲</span><span onclick="_v2move(' + di + ',' + ii + ',1)" title="아래로">▼</span></span><span onclick="_v2delItem(' + di + ',' + ii + ')" style="cursor:pointer;padding:0 4px">✕</span>' : '') + '</div></div>';
     });
     h += '</div>';
   });
