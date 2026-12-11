@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v48</title><!-- v79 -->
+<title>나의 여행 지도 · v49</title><!-- v80 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10451,6 +10451,7 @@ function _renderV2(keepScroll) {
   if (keepScroll) { body.scrollTop = sc[0]; const l = body.querySelector('.v2left'), r = body.querySelector('.v2right'); if (l) l.scrollTop = sc[1]; if (r) r.scrollTop = sc[2]; }
   _v2FillCoords();
   if (_v2tab === 'tools') _toolsLoad(card, v);
+  _routeFill();
 }
 let _v2geoTried = {}, _v2geoBusy = false;
 async function _v2FillCoords() {
@@ -11157,25 +11158,56 @@ function _stDetail(name) {
   box.innerHTML = h;
 }
 
-// ── 이동시간 · 거리 (직선거리 × 1.3 보정 추정) ──
-function _hav(a, b) { const R = 6371, r = x => x * Math.PI / 180, dl = r(b.lat - a.lat), dn = r(b.lng - a.lng); const q = Math.sin(dl / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(q)); }
-function _legEst(a, b) {
-  const km = _hav(a, b) * 1.3; const walk = km / 4.8 * 60, transit = km < 0.8 ? walk : 10 + km / 20 * 60, drive = 4 + km / 28 * 60;
-  return { km, walk: Math.round(walk), transit: Math.round(transit), drive: Math.round(drive) };
-}
+// ── 이동시간 · 거리 (구글 Directions 실제 경로) ──
+let _rtBusy = false, _rtDenied = '';
+function _rtKey(a, b) { return [a.lat, a.lng, b.lat, b.lng].map(x => (+x).toFixed(5)).join(','); }
 function _mmin(m) { return m >= 60 ? Math.floor(m / 60) + '시간 ' + (m % 60 ? m % 60 + '분' : '') : m + '분'; }
+function _dayPairs(card, v, d) {
+  const out = []; let prev = null;
+  d.items.forEach(x => { if (!x.place || !_picked(v, d, x)) return; const c = _coordOf(card, x); if (!c) return; if (prev) out.push([prev, c]); prev = c; });
+  return out;
+}
 function _legConn(card, v, d, x) {
   if (!x.place || !_picked(v, d, x)) return ''; const b = _coordOf(card, x); if (!b) return '';
   const i = d.items.indexOf(x); let prev = null;
-  for (let k = i - 1; k >= 0; k--) { const p = d.items[k]; if (p.place && _picked(v, d, p)) { const c = _coordOf(card, p); if (c) prev = { it: p, c }; break; } }
+  for (let k = i - 1; k >= 0; k--) { const p = d.items[k]; if (p.place && _picked(v, d, p)) { prev = _coordOf(card, p); break; } }
   if (!prev) return '';
-  const e = _legEst(prev.c, b); const url = 'https://www.google.com/maps/dir/?api=1&origin=' + prev.c.lat + ',' + prev.c.lng + '&destination=' + b.lat + ',' + b.lng + '&travelmode=transit';
-  return '<div class="v2leg"><span>↓</span><span>' + (e.km < 10 ? e.km.toFixed(1) : Math.round(e.km)) + 'km</span><span>🚶 ' + _mmin(e.walk) + '</span><span>🚌 ' + _mmin(e.transit) + '</span><span>🚗 ' + _mmin(e.drive) + '</span><a href="' + url + '" target="_blank" rel="noopener" title="구글 지도에서 실제 경로 보기">실제 경로 ↗</a></div>';
+  const url = 'https://www.google.com/maps/dir/?api=1&origin=' + prev.lat + ',' + prev.lng + '&destination=' + b.lat + ',' + b.lng + '&travelmode=transit';
+  const e = (v.routeCache || {})[_rtKey(prev, b)]; const link = '<a href="' + url + '" target="_blank" rel="noopener">구글 지도 ↗</a>';
+  if (!e) return '<div class="v2leg"><span>↓</span><span>' + (_rtDenied ? '경로를 불러오지 못했어요' : '이동시간 계산 중…') + '</span>' + link + '</div>';
+  const t = m => m > 0 ? _mmin(m) : '—';
+  return '<div class="v2leg"><span>↓</span><span>' + (e.km ? (e.km < 10 ? e.km.toFixed(1) : Math.round(e.km)) + 'km' : '') + '</span><span>🚶 ' + t(e.walk) + '</span><span>🚌 ' + t(e.transit) + '</span><span>🚗 ' + t(e.drive) + '</span>' + link + '</div>';
 }
 function _dayMoveSum(card, v, d) {
-  let prev = null, km = 0, tr = 0, n = 0;
-  d.items.forEach(x => { if (!x.place || !_picked(v, d, x)) return; const c = _coordOf(card, x); if (!c) return; if (prev) { const e = _legEst(prev, c); km += e.km; tr += Math.min(e.transit, e.drive * 2); n++; } prev = c; });
-  return n ? '<span title="직선거리×1.3 보정 추정 (대중교통 기준)" style="font-size:11px;color:var(--fg2);font-weight:700">🧭 이동 약 ' + (km < 10 ? km.toFixed(1) : Math.round(km)) + 'km · ' + _mmin(tr) + '</span>' : '';
+  const P = _dayPairs(card, v, d); let km = 0, tr = 0, n = 0, miss = 0;
+  P.forEach(p => { const e = (v.routeCache || {})[_rtKey(p[0], p[1])]; if (!e) { miss++; return; } km += e.km || 0; tr += e.transit > 0 ? e.transit : (e.drive > 0 ? e.drive : e.walk > 0 ? e.walk : 0); n++; });
+  const noC = d.items.filter(x => x.place && _picked(v, d, x) && !_coordOf(card, x)).length;
+  return (n ? '<span style="font-size:11px;color:var(--fg2);font-weight:700">🧭 이동 ' + (km < 10 ? km.toFixed(1) : Math.round(km)) + 'km · ' + _mmin(tr) + (miss ? ' (일부 계산 중)' : '') + '</span>' : '') +
+    (noC ? '<span onclick="_v2retryCoords()" title="좌표가 없는 장소는 이동시간을 계산할 수 없어요" style="cursor:pointer;font-size:11px;color:#f59e0b;font-weight:800">📍 좌표 없음 ' + noC + '곳 · 다시 찾기</span>' : '');
+}
+function _v2retryCoords() { if (!_v2ctx) return; _rtDenied = ''; Object.keys(_v2geoTried).forEach(k => { if (k.indexOf(_v2ctx.card + '|') === 0) delete _v2geoTried[k]; }); _v2FillCoords(); }
+async function _routeFill() {
+  if (_rtBusy || _rtDenied || !_v2ctx || _v2tab !== 'plan') return;
+  const { card, v } = _v2ctx; v.routeCache = v.routeCache || {};
+  const days = _v2dayAll ? v.days : [v.days[_v2mapDay]].filter(Boolean); const todo = [];
+  days.forEach(d => _dayPairs(card, v, d).forEach(p => { const k = _rtKey(p[0], p[1]); if (!v.routeCache[k] && !todo.some(t => t.k === k)) todo.push({ k, a: p[0], b: p[1] }); }));
+  if (!todo.length) return; _rtBusy = true; let did = 0;
+  try {
+    if (_gmState === 'idle') _gmLoad(); if (_gmState === 'loading') await _gmPromise;
+    if (_gmState !== 'ready' || !window.google || !google.maps) { _rtDenied = 'maps'; return; }
+    await google.maps.importLibrary('routes'); const svc = new google.maps.DirectionsService();
+    const one = (a, b, mode) => new Promise(res => svc.route({ origin: { lat: a.lat, lng: a.lng }, destination: { lat: b.lat, lng: b.lng }, travelMode: google.maps.TravelMode[mode] }, (r, st) => { if (st === 'OK' && r && r.routes[0]) { const l = r.routes[0].legs[0]; res({ m: Math.max(1, Math.round(l.duration.value / 60)), km: l.distance.value / 1000 }); } else res({ err: st }); }));
+    for (const t of todo) {
+      const w = await one(t.a, t.b, 'WALKING'), tr = await one(t.a, t.b, 'TRANSIT'), dr = await one(t.a, t.b, 'DRIVING');
+      const errs = [w, tr, dr].map(x => x.err).filter(Boolean);
+      if (errs.length === 3 && errs.some(e => /DENIED|OVER_|UNKNOWN/.test(e))) { _rtDenied = errs[0]; break; }
+      v.routeCache[t.k] = { walk: w.m || -1, transit: tr.m || -1, drive: dr.m || -1, km: (dr.km || w.km || tr.km || 0) }; did++; _rtDenied = '';
+      await new Promise(r => setTimeout(r, 120));
+    }
+  } catch (e) { _rtDenied = String(e && e.message || e); }
+  finally { _rtBusy = false; }
+  if (did && _v2ctx && _v2ctx.card === card) { _v2save(); _renderV2(true); }
+  else if (_rtDenied && _v2ctx) { try { _showToast('🧭 이동시간을 불러오지 못했어요 — 구글 키에 Directions API(Routes)가 허용돼 있어야 해요 (' + _rtDenied + ')', '#f59e0b'); } catch (e) {} _renderV2(true); }
 }
 
 // ── 여행 도구 ──
