@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v57</title><!-- v88 -->
+<title>나의 여행 지도 · v58</title><!-- v89 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10240,7 +10240,7 @@ function _ce(kind, i, j, key, text, ph, style) {
 }
 function _durMin(a, b) { const p = x => { const m = String(x || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; }; const x = p(a), y = p(b); if (x == null || y == null) return null; let d = y - x; if (d <= 0) d += 1440; return d; }
 function _durTxt(m) { return m ? (m >= 60 ? Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '') : m + '분') : ''; }
-function _optDur(o) { return o.dur || _durTxt(_durMin(o.depart, o.arrive)); }
+function _optDur(o) { return _durTxt(_durMin(o.depart, o.arrive)) || o.dur || ''; }
 function _optMid(o) { return o && o.cost ? (o.cost[0] + o.cost[1]) / 2 : null; }
 function _avgOf(a) { a = a.filter(x => x != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
 function _won1(n) { return n == null ? '-' : _wonN(Math.round(n)) + '원'; }
@@ -10285,7 +10285,7 @@ function _legCard(l, i, o, j, on, act) {
   const dur = _optDur(o);
   return '<div ' + (_ED() ? '' : 'onclick="_v2pick(\'l' + i + '\',' + j + ')"') + ' style="' + _cardBox(on) + '">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:13.5px;font-weight:800">🛫 ' + _ce('L', i, j, 'airline', o.airline, '항공사·편명') + '</span>' + (_ED() ? _eBtn('🗑', '_v2lOptDel(' + i + ',' + j + ')', true) : _pill(on, on ? '✔ 선택됨' : '선택')) + '</div>' +
-    '<div style="display:flex;align-items:center;gap:10px;margin:12px 0 8px">' + t(o.depart, from, 'depart') + '<div style="flex:1;position:relative;height:2px;background:var(--border)"><span style="position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--bg2);padding:0 6px;font-size:13px">✈️</span>' + ((dur || _ED()) ? '<span style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:10.5px;color:var(--fg2);white-space:nowrap">' + (_ED() ? _ce('L', i, j, 'dur', o.dur || dur, '소요') : '~' + _esc2(dur)) + '</span>' : '') + '</div>' + t(o.arrive, to, 'arrive') + '</div>' +
+    '<div style="display:flex;align-items:center;gap:10px;margin:12px 0 8px">' + t(o.depart, from, 'depart') + '<div style="flex:1;position:relative;height:2px;background:var(--border)"><span style="position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--bg2);padding:0 6px;font-size:13px">✈️</span>' + (dur ? '<span style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:10.5px;color:var(--fg2);white-space:nowrap">' + _esc2(dur) + '</span>' : '') + '</div>' + t(o.arrive, to, 'arrive') + '</div>' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px"><span style="font-size:11px;color:var(--fg2);font-weight:700">1인 편도</span><span style="font-size:15px;font-weight:800;color:var(--accent)">' + (_ED() ? _ce('L', i, j, 'cost', o.cost ? (o.cost[0] === o.cost[1] ? o.cost[0] : o.cost[0] + '~' + o.cost[1]) : '', '금액(원)') : (o.cost ? _wonR(o.cost[0], o.cost[1]) : '금액 미입력')) + '</span></div>' +
     _rowTxt('📅', 'L', i, j, 'date', o.date, '일자 (예: 12/19(토))', 'var(--fg)') + _rowTxt('💬', 'L', i, j, 'memo', o.memo, '메모') + (on ? _actInput('flight' + i, (act || {})['flight' + i]) : '') + '</div>';
 }
@@ -10320,7 +10320,7 @@ function _tripViewHTML(card, v, act) {
   h += '<div class="v2cols"><div><div style="font-size:15px;font-weight:800;margin-bottom:10px">✈️ 항공권 <span style="font-size:12px;color:var(--fg2);font-weight:600">(1인 · 편도별)</span></div>';
   legs.forEach((l, i) => {
     const sel = (l.options || [])[pk['l' + i] || 0]; const d = sel ? _optDur(sel) : '';
-    h += '<div style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:800;color:var(--accent)">📍 ' + _ce('LH', i, 0, 'title', l.title, '구간') + '</span>' + ((l.route || ed) ? '<span style="font-size:11.5px;color:var(--fg2);font-weight:700">' + _ce('LH', i, 0, 'route', l.route, 'ICN→XXX') + '</span>' : '') + ((d) ? '<span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(99,102,241,.15);color:var(--accent)">편도 ~' + _esc2(d) + '</span>' : '') + ((l.date || ed) ? '<span style="font-size:11.5px;color:var(--fg2)">📅 ' + _ce('LH', i, 0, 'date', l.date, '일자') + '</span>' : '') + (ed ? '<span style="flex:1"></span>' + _eBtn('구간 삭제', '_v2legDel(' + i + ')', true) : '') + '</div>';
+    h += '<div style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:800;color:var(--accent)">📍 ' + _ce('LH', i, 0, 'title', l.title, '구간') + '</span>' + ((l.route || ed) ? '<span style="font-size:11.5px;color:var(--fg2);font-weight:700">' + _ce('LH', i, 0, 'route', l.route, 'ICN→XXX') + '</span>' : '') + ((d) ? '<span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(99,102,241,.15);color:var(--accent)">편도 ' + _esc2(d) + '</span>' : '') + ((l.date || ed) ? '<span style="font-size:11.5px;color:var(--fg2)">📅 ' + _ce('LH', i, 0, 'date', l.date, '일자') + '</span>' : '') + (ed ? '<span style="flex:1"></span>' + _eBtn('구간 삭제', '_v2legDel(' + i + ')', true) : '') + '</div>';
     (l.options || []).forEach((o, j) => { h += _legCard(l, i, o, j, (pk['l' + i] || 0) === j, act); });
     if (ed) h += '<div style="margin-bottom:12px">' + _eBtn('＋ 항공편 후보 추가', '_v2lOptAdd(' + i + ')') + '</div>';
   });
