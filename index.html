@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v54</title><!-- v85 -->
+<title>나의 여행 지도 · v55</title><!-- v86 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11108,7 +11108,7 @@ function _statTrips() {
   const all = (typeof _customPlaces !== 'undefined' ? _customPlaces : []).concat(travelData || []); const seen = {}; const out = [];
   all.forEach(p => {
     if (!p || !p.name || seen[p.name]) return; const td = travelDates[p.name] || {};
-    const done = p.done === true || p.done === 'done' || td.done === 'done'; if (!done) return; seen[p.name] = 1;
+    const done = (td.done !== undefined) ? (td.done === 'done' || td.done === true) : !!p.done; if (!done) return; seen[p.name] = 1;
     const c = _countryOf(p), cost = _tripCost(p.name, p);
     out.push({ name: p.name, country: c.name, flag: c.flag, cont: (p.contLabel || p.continent || '기타').replace(/^[^\p{L}]+/u, ''), start: td.start || '', end: td.end || '', days: _tripDays(td), cost: cost.tot, cats: cost.cats, hasLedger: cost.hasLedger, comp: td.companion || p.companion || '', tags: td.tags || p.tags || [] });
   });
