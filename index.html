@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v39</title><!-- v70 -->
+<title>나의 여행 지도 · v40</title><!-- v71 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -4996,7 +4996,7 @@ function openCityItinerary(cityName) {
   if (td?.start) {
     autoDate = td.end && td.end !== td.start ? `${td.start} ~ ${td.end}` : td.start;
   }
-  const dateVal = itin?.dates || autoDate;
+  const dateVal = autoDate || itin?.dates;
 
   // 박수 계산
   let nights = itin?.totalNights || parseInt(d?.nights) || 3;
@@ -10856,7 +10856,7 @@ function _planTabHTML(card, v, mode, act) {
   let h = '<div class="v2plan"><div class="v2left">';
   if (saved) {
     const td = travelDates[card]; let auto = ''; if (td && td.start) auto = td.end && td.end !== td.start ? td.start + ' ~ ' + td.end : td.start;
-    h += '<div style="margin-bottom:12px"><div class="v2lab" style="margin-bottom:5px">📅 여행 기간</div><input type="text" id="ci-dates" placeholder="예: 2027-03-15 ~ 2027-03-18" value="' + _esc2(it.dates || auto) + '" style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:16px;box-sizing:border-box">' +
+    h += '<div style="margin-bottom:12px"><div class="v2lab" style="margin-bottom:5px">📅 여행 기간' + (auto ? ' <span style="font-weight:600;opacity:.7">(카드 날짜 자동)</span>' : '') + '</div><input type="text" id="ci-dates" placeholder="예: 2027-03-15 ~ 2027-03-18" value="' + _esc2(auto || it.dates || '') + '"' + (auto ? ' readonly title="카드의 출발일·귀국일을 따라가요"' : '') + ' style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:16px;box-sizing:border-box">' +
       '<div class="v2lab" style="margin:10px 0 5px">🗺️ 구글 지도 링크</div><input type="url" id="ci-map-link" placeholder="https://maps.google.com/..." value="' + _esc2(it.mapLink || '') + '" style="width:100%;padding:9px 12px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:15px;box-sizing:border-box"></div>';
   }
   h += _fxBoxHTML(v, saved);
