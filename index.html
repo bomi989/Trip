@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v58</title><!-- v89 -->
+<title>나의 여행 지도 · v59</title><!-- v90 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10286,8 +10286,8 @@ function _legCard(l, i, o, j, on, act) {
   return '<div ' + (_ED() ? '' : 'onclick="_v2pick(\'l' + i + '\',' + j + ')"') + ' style="' + _cardBox(on) + '">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:13.5px;font-weight:800">🛫 ' + _ce('L', i, j, 'airline', o.airline, '항공사·편명') + '</span>' + (_ED() ? _eBtn('🗑', '_v2lOptDel(' + i + ',' + j + ')', true) : _pill(on, on ? '✔ 선택됨' : '선택')) + '</div>' +
     '<div style="display:flex;align-items:center;gap:10px;margin:12px 0 8px">' + t(o.depart, from, 'depart') + '<div style="flex:1;position:relative;height:2px;background:var(--border)"><span style="position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--bg2);padding:0 6px;font-size:13px">✈️</span>' + (dur ? '<span style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:10.5px;color:var(--fg2);white-space:nowrap">' + _esc2(dur) + '</span>' : '') + '</div>' + t(o.arrive, to, 'arrive') + '</div>' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px"><span style="font-size:11px;color:var(--fg2);font-weight:700">1인 편도</span><span style="font-size:15px;font-weight:800;color:var(--accent)">' + (_ED() ? _ce('L', i, j, 'cost', o.cost ? (o.cost[0] === o.cost[1] ? o.cost[0] : o.cost[0] + '~' + o.cost[1]) : '', '금액(원)') : (o.cost ? _wonR(o.cost[0], o.cost[1]) : '금액 미입력')) + '</span></div>' +
-    _rowTxt('📅', 'L', i, j, 'date', o.date, '일자 (예: 12/19(토))', 'var(--fg)') + _rowTxt('💬', 'L', i, j, 'memo', o.memo, '메모') + (on ? _actInput('flight' + i, (act || {})['flight' + i]) : '') + '</div>';
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-top:14px"><span style="font-size:11px;color:var(--fg2);font-weight:700;padding-top:3px">1인 편도</span><div style="display:flex;flex-direction:column;align-items:flex-end"><span style="font-size:15px;font-weight:800;color:var(--accent)">' + (_ED() ? _ce('L', i, j, 'cost', o.cost ? (o.cost[0] === o.cost[1] ? o.cost[0] : o.cost[0] + '~' + o.cost[1]) : '', '금액(원)') : (o.cost ? _wonR(o.cost[0], o.cost[1]) : '금액 미입력')) + '</span>' + (on ? _actInput('flight' + i, (act || {})['flight' + i]) : '') + '</div></div>' +
+    _rowTxt('💬', 'L', i, j, 'memo', o.memo, '메모') + '</div>';
 }
 function _stayCard(s, i, o, j, on, act, ppl) {
   const n = s.nights || 1, rooms = o.rooms || 1;
@@ -10312,15 +10312,16 @@ function _tripViewHTML(card, v, act) {
   const lines = _costLines(v).filter(l => /^(flight|stay)/.test(String(l.pid)));
   const mn = lines.reduce((a, l) => a + l.min, 0), mx = lines.reduce((a, l) => a + l.max, 0);
   const selLegs = legs.map((l, i) => (l.options || [])[pk['l' + i] || 0]).map((o, i) => o ? (legs[i].title || '') + ' ' + [o.depart && o.arrive ? o.depart + '→' + o.arrive : '', o.airline].filter(Boolean).join(' · ') : '').filter(Boolean);
+  const selA = legs.reduce((q, l, i) => { const o = (l.options || [])[pk['l' + i] || 0]; return o && o.cost ? [q[0] + o.cost[0], q[1] + o.cost[1]] : q; }, [0, 0]);
   let h = '';
   if (lines.length) h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px"><div style="flex:1;min-width:200px;background:linear-gradient(135deg,rgba(99,102,241,.22),rgba(99,102,241,.06));border:1px solid rgba(99,102,241,.4);border-radius:14px;padding:12px 15px"><div style="font-size:12px;color:var(--fg2);font-weight:700">✈️🏨 선택한 항공+숙소 (1인)</div><div style="font-size:20px;font-weight:800;margin-top:2px">' + _wonR(mn, mx) + '</div><div style="font-size:11.5px;color:var(--fg2);margin-top:2px">' + ppl + '명 합계 ' + _wonR(mn * ppl, mx * ppl) + '</div></div>' +
-    '<div style="flex:1;min-width:200px;background:var(--bg3);border-radius:14px;padding:12px 15px"><div style="font-size:12px;color:var(--fg2);font-weight:700">선택한 항공</div>' + (selLegs.length ? selLegs.map(x => '<div style="font-size:13px;font-weight:800;margin-top:3px">' + _esc2(x) + '</div>').join('') : '<div style="font-size:14px;font-weight:800;margin-top:2px">-</div>') + '</div></div>';
+    '<div style="flex:1;min-width:200px;background:var(--bg3);border-radius:14px;padding:12px 15px"><div style="font-size:12px;color:var(--fg2);font-weight:700">✈️ 선택한 항공 (1인)</div><div style="font-size:11px;color:var(--fg2);margin-top:6px">1) 비용 합계</div><div style="font-size:15px;font-weight:800;color:var(--accent)">' + (selA[1] ? _wonR(selA[0], selA[1]) : '-') + '</div><div style="font-size:11px;color:var(--fg2);margin-top:6px">2) 경로 요약</div>' + (selLegs.length ? selLegs.map(x => '<div style="font-size:12.5px;font-weight:800;margin-top:2px">' + _esc2(x) + '</div>').join('') : '<div style="font-size:13px;font-weight:800">-</div>') + '</div></div>';
   if ((v.info || []).length || ed) h += '<div class="v2tiles">' + (v.info || []).map((t, i) => _infoTile(t, i)).join('') + '</div>' + (ed ? '<div style="margin:-6px 0 16px">' + _eBtn('＋ 안내 카드 추가', '_v2infoAdd()') + '</div>' : '');
   // ── 항공
   h += '<div class="v2cols"><div><div style="font-size:15px;font-weight:800;margin-bottom:10px">✈️ 항공권 <span style="font-size:12px;color:var(--fg2);font-weight:600">(1인 · 편도별)</span></div>';
   legs.forEach((l, i) => {
     const sel = (l.options || [])[pk['l' + i] || 0]; const d = sel ? _optDur(sel) : '';
-    h += '<div style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:800;color:var(--accent)">📍 ' + _ce('LH', i, 0, 'title', l.title, '구간') + '</span>' + ((l.route || ed) ? '<span style="font-size:11.5px;color:var(--fg2);font-weight:700">' + _ce('LH', i, 0, 'route', l.route, 'ICN→XXX') + '</span>' : '') + ((d) ? '<span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(99,102,241,.15);color:var(--accent)">편도 ' + _esc2(d) + '</span>' : '') + ((l.date || ed) ? '<span style="font-size:11.5px;color:var(--fg2)">📅 ' + _ce('LH', i, 0, 'date', l.date, '일자') + '</span>' : '') + (ed ? '<span style="flex:1"></span>' + _eBtn('구간 삭제', '_v2legDel(' + i + ')', true) : '') + '</div>';
+    h += '<div style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:800;color:var(--accent)">📍 ' + _ce('LH', i, 0, 'title', l.title, '구간') + '</span>' + ((l.route || ed) ? '<span style="font-size:11.5px;color:var(--fg2);font-weight:700">' + _ce('LH', i, 0, 'route', l.route, 'ICN→XXX') + '</span>' : '') + ((d) ? '<span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(99,102,241,.15);color:var(--accent)">편도 ' + _esc2(d) + '</span>' : '') + ((l.date || (sel && sel.date) || ed) ? '<span style="font-size:11.5px;color:var(--fg2)">📅 ' + _ce('LH', i, 0, 'date', l.date || (sel && sel.date) || '', '일자') + '</span>' : '') + (ed ? '<span style="flex:1"></span>' + _eBtn('구간 삭제', '_v2legDel(' + i + ')', true) : '') + '</div>';
     (l.options || []).forEach((o, j) => { h += _legCard(l, i, o, j, (pk['l' + i] || 0) === j, act); });
     if (ed) h += '<div style="margin-bottom:12px">' + _eBtn('＋ 항공편 후보 추가', '_v2lOptAdd(' + i + ')') + '</div>';
   });
@@ -10331,7 +10332,6 @@ function _tripViewHTML(card, v, act) {
     const selA = legs.reduce((a, l, i) => { const o = (l.options || [])[pk['l' + i] || 0]; return o && o.cost ? [a[0] + o.cost[0], a[1] + o.cost[1]] : a; }, [0, 0]);
     const avgT = legs.reduce((a, l) => { const m = _avgOf((l.options || []).map(_optMid)); return m == null ? a : a + m; }, 0);
     const parts = legs.map((l, i) => { const o = (l.options || [])[pk['l' + i] || 0]; return (l.title || '구간') + ' ' + (o && o.cost ? _wonR(o.cost[0], o.cost[1]) : '-'); }).join(' + ');
-    h += '<div style="background:var(--bg3);border-radius:12px;padding:10px 13px;margin-bottom:10px;font-size:12.5px;line-height:1.7"><div style="font-weight:800">💰 항공 지출 (1인 기준)</div><div>선택 합계 <b style="color:var(--accent)">' + (selA[1] ? _wonR(selA[0], selA[1]) : '-') + '</b></div><div style="color:var(--fg2);font-size:11.5px">' + _esc2(parts) + '</div>' + (avgT ? '<div style="color:var(--fg2);font-size:11.5px">후보 평균 왕복 약 ' + _won1(avgT) + '</div>' : '') + '</div>';
   }
   h += _v2CompareLinks('flight', card, v) + '</div>';
   // ── 숙소
