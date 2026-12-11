@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v40</title><!-- v71 -->
+<title>나의 여행 지도 · v41</title><!-- v72 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -9948,7 +9948,7 @@ function _picked(v, d, it) { return !(it.group && it.alt) || ((v.picks || {})[d.
 function _costLines(v) {
   const L = [], ppl = v.people || 1;
   const legs = _v2legs(v);
-  if (legs && legs.length) { let a = 0, b = 0, any = false; const tt = []; legs.forEach((l, i) => { const o = (l.options || [])[(v.picks || {})['l' + i] || 0]; if (o && o.cost) { a += o.cost[0]; b += o.cost[1]; any = true; tt.push(l.title || ''); } }); if (any) L.push({ pid: 'flight', cat: 'flight', day: '준비', title: '항공권 ' + tt.join('+'), min: a, max: b }); }
+  if (legs && legs.length) { legs.forEach((l, i) => { const o = (l.options || [])[(v.picks || {})['l' + i] || 0]; if (o && o.cost) L.push({ pid: 'flight' + i, cat: 'flight', day: '준비', title: '항공권 ' + (l.title || '구간' + (i + 1)) + ' ' + (o.airline || ''), min: o.cost[0], max: o.cost[1] }); }); }
   else { const fp = (v.picks || {}).f || 0, f = (v.flights || [])[fp]; if (f && f.cost) L.push({ pid: 'flight', cat: 'flight', day: '준비', title: '항공권 ' + (f.label || f.route || ''), min: f.cost[0], max: f.cost[1] }); }
   (v.stays || []).forEach((s, i) => {
     const o = (s.options || [])[(v.picks || {})['s' + i] || 0];
@@ -10228,20 +10228,20 @@ function _v2infoAdd() { const v = _v2ctx.v; v.info = v.info || []; v.info.push('
 const _cardBox = on => 'cursor:' + (_ED() ? 'default' : 'pointer') + ';border:' + (on ? '2px solid var(--accent)' : '1px solid var(--border)') + ';background:' + (on ? 'rgba(99,102,241,.08)' : 'var(--bg2)') + ';border-radius:14px;padding:13px 15px;margin-bottom:10px';
 const _pill = (on, t) => '<span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:' + (on ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (on ? '#fff' : 'var(--fg2)') + ';white-space:nowrap">' + t + '</span>';
 function _rowTxt(icon, kind, i, j, key, text, ph, color) { if (!text && !_ED()) return ''; return '<div style="font-size:12px;color:' + (color || 'var(--fg2)') + ';margin-top:7px;line-height:1.5">' + icon + ' ' + _ce(kind, i, j, key, text, ph) + '</div>'; }
-function _legCard(l, i, o, j, on) {
+function _legCard(l, i, o, j, on, act) {
   const rm = String(l.route || '').match(/([A-Z]{3})\s*[→>\-–]+\s*([A-Z]{3})/); const from = rm ? rm[1] : '출발', to = rm ? rm[2] : '도착';
   const t = (tm, ap, key) => '<div style="text-align:center;min-width:62px"><div style="font-size:17px;font-weight:800">' + (_ED() ? _ce('L', i, j, key, tm, '00:00') : _esc2(tm || '--:--')) + '</div><div style="font-size:11.5px;color:var(--fg2);font-weight:700">' + ap + '</div></div>';
   const dur = _optDur(o);
   return '<div ' + (_ED() ? '' : 'onclick="_v2pick(\'l' + i + '\',' + j + ')"') + ' style="' + _cardBox(on) + '">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:13.5px;font-weight:800">🛫 ' + _ce('L', i, j, 'airline', o.airline, '항공사·편명') + '</span>' + (_ED() ? _eBtn('🗑', '_v2lOptDel(' + i + ',' + j + ')', true) : _pill(on, on ? '✔ 선택됨' : '선택')) + '</div>' +
     '<div style="display:flex;align-items:center;gap:10px;margin:12px 0 8px">' + t(o.depart, from, 'depart') + '<div style="flex:1;position:relative;height:2px;background:var(--border)"><span style="position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--bg2);padding:0 6px;font-size:13px">✈️</span>' + ((dur || _ED()) ? '<span style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:10.5px;color:var(--fg2);white-space:nowrap">' + (_ED() ? _ce('L', i, j, 'dur', o.dur || dur, '소요') : '~' + _esc2(dur)) + '</span>' : '') + '</div>' + t(o.arrive, to, 'arrive') + '</div>' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px"><span style="font-size:11px;color:var(--fg2);font-weight:700">1인 편도</span><span style="font-size:15px;font-weight:800;color:var(--accent)">' + (_ED() ? _ce('L', i, j, 'cost', o.cost ? (o.cost[0] === o.cost[1] ? o.cost[0] : o.cost[0] + '~' + o.cost[1]) : '', '금액(원)') : (o.cost ? _wonR(o.cost[0], o.cost[1]) : '가격 미정')) + '</span></div>' +
-    _rowTxt('📅', 'L', i, j, 'date', o.date, '일자 (예: 12/19(토))', 'var(--fg)') + _rowTxt('💬', 'L', i, j, 'memo', o.memo, '메모') + '</div>';
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px"><span style="font-size:11px;color:var(--fg2);font-weight:700">1인 편도</span><span style="font-size:15px;font-weight:800;color:var(--accent)">' + (_ED() ? _ce('L', i, j, 'cost', o.cost ? (o.cost[0] === o.cost[1] ? o.cost[0] : o.cost[0] + '~' + o.cost[1]) : '', '금액(원)') : (o.cost ? _wonR(o.cost[0], o.cost[1]) : '금액 미입력')) + '</span></div>' +
+    _rowTxt('📅', 'L', i, j, 'date', o.date, '일자 (예: 12/19(토))', 'var(--fg)') + _rowTxt('💬', 'L', i, j, 'memo', o.memo, '메모') + (on ? _actInput('flight' + i, (act || {})['flight' + i]) : '') + '</div>';
 }
 function _stayCard(s, i, o, j, on, act, ppl) {
   const n = s.nights || 1, rooms = o.rooms || 1;
   const cost = o.cost ? [o.cost[0] * rooms, o.cost[1] * rooms] : null;
-  const costTxt = _ED() ? _ce('S', i, j, 'cost', o.cost ? (o.cost[0] === o.cost[1] ? o.cost[0] : o.cost[0] + '~' + o.cost[1]) : '', '금액(원)') : (cost ? _wonR(cost[0], cost[1]) : '가격 미정');
+  const costTxt = _ED() ? _ce('S', i, j, 'cost', o.cost ? (o.cost[0] === o.cost[1] ? o.cost[0] : o.cost[0] + '~' + o.cost[1]) : '', '금액(원)') : (cost ? _wonR(cost[0], cost[1]) : '금액 미입력');
   return '<div ' + (_ED() ? '' : 'onclick="_v2pick(\'s' + i + '\',' + j + ')"') + ' style="' + _cardBox(on) + '">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:14px;font-weight:800">🏨 ' + _ce('S', i, j, 'name', o.name, '숙소 이름') + '</span>' + (_ED() ? _eBtn('🗑', '_v2oDel(' + i + ',' + j + ')', true) : _pill(on, on ? '✔ 선택됨' : '선택')) + '</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><div style="background:var(--bg3);border-radius:10px;padding:8px 10px"><div style="font-size:11px;color:var(--fg2);font-weight:700">1박 · 방 ' + (_ED() ? _ce('S', i, j, 'rooms', rooms, '1', 'min-width:1em') : rooms) + '개</div><div style="font-size:14px;font-weight:800">' + costTxt + '</div></div>' +
@@ -10258,7 +10258,7 @@ function _tripHTML(card, v, act) {
 }
 function _tripViewHTML(card, v, act) {
   const ppl = v.people || 1, pk = v.picks || {}; const legs = v.legs || []; const ed = _ED();
-  const lines = _costLines(v).filter(l => l.pid === 'flight' || String(l.pid).startsWith('stay'));
+  const lines = _costLines(v).filter(l => /^(flight|stay)/.test(String(l.pid)));
   const mn = lines.reduce((a, l) => a + l.min, 0), mx = lines.reduce((a, l) => a + l.max, 0);
   const selLegs = legs.map((l, i) => (l.options || [])[pk['l' + i] || 0]).map((o, i) => o ? (legs[i].title || '') + ' ' + [o.depart && o.arrive ? o.depart + '→' + o.arrive : '', o.airline].filter(Boolean).join(' · ') : '').filter(Boolean);
   let h = '';
@@ -10270,7 +10270,7 @@ function _tripViewHTML(card, v, act) {
   legs.forEach((l, i) => {
     const sel = (l.options || [])[pk['l' + i] || 0]; const d = sel ? _optDur(sel) : '';
     h += '<div style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:800;color:var(--accent)">📍 ' + _ce('LH', i, 0, 'title', l.title, '구간') + '</span>' + ((l.route || ed) ? '<span style="font-size:11.5px;color:var(--fg2);font-weight:700">' + _ce('LH', i, 0, 'route', l.route, 'ICN→XXX') + '</span>' : '') + ((d) ? '<span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(99,102,241,.15);color:var(--accent)">편도 ~' + _esc2(d) + '</span>' : '') + ((l.date || ed) ? '<span style="font-size:11.5px;color:var(--fg2)">📅 ' + _ce('LH', i, 0, 'date', l.date, '일자') + '</span>' : '') + (ed ? '<span style="flex:1"></span>' + _eBtn('구간 삭제', '_v2legDel(' + i + ')', true) : '') + '</div>';
-    (l.options || []).forEach((o, j) => { h += _legCard(l, i, o, j, (pk['l' + i] || 0) === j); });
+    (l.options || []).forEach((o, j) => { h += _legCard(l, i, o, j, (pk['l' + i] || 0) === j, act); });
     if (ed) h += '<div style="margin-bottom:12px">' + _eBtn('＋ 항공편 후보 추가', '_v2lOptAdd(' + i + ')') + '</div>';
   });
   if (!legs.length) h += '<div style="font-size:12px;color:var(--fg2);margin-bottom:8px">항공 정보가 없어요</div>';
@@ -10280,7 +10280,7 @@ function _tripViewHTML(card, v, act) {
     const selA = legs.reduce((a, l, i) => { const o = (l.options || [])[pk['l' + i] || 0]; return o && o.cost ? [a[0] + o.cost[0], a[1] + o.cost[1]] : a; }, [0, 0]);
     const avgT = legs.reduce((a, l) => { const m = _avgOf((l.options || []).map(_optMid)); return m == null ? a : a + m; }, 0);
     const parts = legs.map((l, i) => { const o = (l.options || [])[pk['l' + i] || 0]; return (l.title || '구간') + ' ' + (o && o.cost ? _wonR(o.cost[0], o.cost[1]) : '-'); }).join(' + ');
-    h += '<div style="background:var(--bg3);border-radius:12px;padding:10px 13px;margin-bottom:10px;font-size:12.5px;line-height:1.7"><div style="font-weight:800">💰 항공 지출 (1인 기준)</div><div>선택 합계 <b style="color:var(--accent)">' + (selA[1] ? _wonR(selA[0], selA[1]) : '-') + '</b></div><div style="color:var(--fg2);font-size:11.5px">' + _esc2(parts) + '</div>' + (avgT ? '<div style="color:var(--fg2);font-size:11.5px">후보 평균 왕복 약 ' + _won1(avgT) + '</div>' : '') + (_v2ctx.mode === 'saved' ? _actInput('flight', act.flight) : '') + '</div>';
+    h += '<div style="background:var(--bg3);border-radius:12px;padding:10px 13px;margin-bottom:10px;font-size:12.5px;line-height:1.7"><div style="font-weight:800">💰 항공 지출 (1인 기준)</div><div>선택 합계 <b style="color:var(--accent)">' + (selA[1] ? _wonR(selA[0], selA[1]) : '-') + '</b></div><div style="color:var(--fg2);font-size:11.5px">' + _esc2(parts) + '</div>' + (avgT ? '<div style="color:var(--fg2);font-size:11.5px">후보 평균 왕복 약 ' + _won1(avgT) + '</div>' : '') + '</div>';
   }
   h += _v2CompareLinks('flight', card, v) + '</div>';
   // ── 숙소
@@ -10470,7 +10470,7 @@ function _v2actual(pid, val) {
   _renderV2(true);
 }
 function _allLines(v) {
-  const L = _costLines(v).filter(l => l.pid === 'flight' || /^stay/.test(l.pid));
+  const L = _costLines(v).filter(l => /^(flight|stay)/.test(l.pid));
   v.days.forEach(d => d.items.forEach(it => { if (it.cost) L.push({ pid: it.id, cat: it.cat || 'etc', day: 'DAY' + d.day, title: (it.alt ? '[' + it.alt + '안] ' : '') + it.title, min: it.cost[0], max: it.cost[1] }); }));
   return L;
 }
