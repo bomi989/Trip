@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v73</title><!-- v104 -->
+<title>나의 여행 지도 · v74</title><!-- v105 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -319,6 +319,11 @@
     }
     photoMsg = '사진 ' + names.length + '개를 비공개 클라우드로 옮겼어요'; emit();
   }
+  async function photoSave(name, data) {
+    if (!client || !session) throw new Error('로그인이 필요해요');
+    var u = await client.from('photos').upsert([{ user_id: session.user.id, name: name, data: data, updated_at: new Date().toISOString() }], { onConflict: 'user_id,name' });
+    if (u.error) throw u.error;
+  }
   async function stats() {
     if (!client || !session) return null;
     var d = await client.from('kv').select('coll', { count: 'exact', head: true }).eq('deleted', false);
@@ -433,7 +438,7 @@
   window._tripSync = {
     configured: configured, state: function () { return { state: state, msg: lastMsg, email: session && session.user && session.user.email, lastOk: lastOk, dirty: dirtyCount(), signedIn: !!session, photoMsg: photoMsg }; },
     onChange: function (f) { listeners.push(f); }, signIn: signIn, signUp: signUp, signOut: signOut, syncNow: syncNow, saveCfg: saveCfg, cfg: function () { return cfg; }, init: init,
-    ready: function () { return readyP; }, photosLoad: photosLoad, stats: stats, migratePhotos: migratePhotos
+    ready: function () { return readyP; }, photosLoad: photosLoad, photoSave: photoSave, stats: stats, migratePhotos: migratePhotos
   };
   window.addEventListener('beforeunload', function () { if (session && dirtyCount()) { try { push(); } catch (e) {} } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
@@ -7448,10 +7453,10 @@ function _plmShrink(file) {
     try {
       const url = URL.createObjectURL(file); const im = new Image();
       im.onload = () => {
-        const k = Math.min(1, 1280 / Math.max(im.width, im.height));
+        const k = Math.min(1, 1000 / Math.max(im.width, im.height));
         const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-        try { res(c.toDataURL('image/jpeg', 0.82)); } catch(e) { raw(); }
+        try { res(c.toDataURL('image/jpeg', 0.75)); } catch(e) { raw(); }
       };
       im.onerror = () => { URL.revokeObjectURL(url); raw(); };
       im.src = url;
@@ -7491,7 +7496,9 @@ async function plmSave(cityName) {
       } else {
         // assets 없으면 base64 fallback
         photoUrl = await _plmShrink(_plmPasteFile);
-        if (_dbRef) {
+        let _cloudOk = false;
+        try { if (window._tripSync && window._tripSync.state().signedIn) { await window._tripSync.photoSave(cityName, photoUrl); excelPhotoMap[cityName] = photoUrl; _cloudOk = true; } } catch(e) { console.warn('사진 클라우드 저장 실패:', e); }
+        if (_dbRef && !_cloudOk) {
           try {
             const existDoc = await _dbRef.collection('customPlaces').doc(_safeDocId(cityName)).get().catch(() => null);
             if (existDoc?.exists) {
