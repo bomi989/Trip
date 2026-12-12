@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v75</title><!-- v106 -->
+<title>나의 여행 지도 · v76</title><!-- v107 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -794,6 +794,8 @@ body {
   max-width: 1400px;
   margin: 0 auto;
 }
+.sort-btn,.gf-btn{white-space:nowrap}
+@media (max-width:640px){.sort-btn{padding:5px 9px!important;font-size:13px!important;gap:3px!important}#sort-btn-date,#sort-btn-name,#sort-btn-star{flex:0 0 auto}}
 .nav-tabs::-webkit-scrollbar{display:none}
 @media (max-width:640px){.nav-tab{padding:8px 13px!important;font-size:16px!important}.nav-tabs{padding-left:10px!important;padding-right:10px!important}}
 .nav-tab {
@@ -1582,8 +1584,8 @@ body {
   <!-- 나라 서브필터 (대륙 선택시 표시) -->
   <div class="gallery-filter gf-sub" id="gf-sub" style="display:none; margin-top:-8px; margin-bottom:12px;"></div>
   <!-- 정렬 옵션 -->
-  <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px; font-size:16px; color:var(--fg2)">
-    <span>정렬:</span>
+  <div style="display:flex; align-items:center; gap:6px; margin-bottom:14px; font-size:15px; color:var(--fg2); flex-wrap:nowrap; white-space:nowrap">
+    <span style="flex:0 0 auto">정렬:</span>
     <div class="gf-btn sort-btn active" id="sort-btn-date" onclick="setSort('date')" style="padding:5px 14px; font-size:14px; display:flex; align-items:center; gap:5px">여행일 순 <span id="sort-dir-date" style="font-size:13px">↓</span></div>
     <div class="gf-btn sort-btn" id="sort-btn-name" onclick="setSort('name')" style="padding:5px 14px; font-size:14px; display:flex; align-items:center; gap:5px">이름 순 <span id="sort-dir-name" style="font-size:13px">↑</span></div>
     <div class="gf-btn sort-btn" id="sort-btn-star" onclick="setSort('star')" style="padding:5px 14px; font-size:14px; display:flex; align-items:center; gap:5px">별점 순 <span id="sort-dir-star" style="font-size:13px">↓</span></div>
