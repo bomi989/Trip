@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v83</title><!-- v114 -->
+<title>나의 여행 지도 · v84</title><!-- v115 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -4810,33 +4810,46 @@ function _toggleRelatedCity(cityName) {
 }
 
 let _relReq = '';
+async function _wikiPhoto(name, el) {
+  const cands = [name, name.replace(/\s*\(.*?\)\s*/g, ''), (name.match(/\(([^)]+)\)/) || [])[1]].filter(Boolean);
+  for (const n of [...new Set(cands)]) {
+    try {
+      const r = await fetch('https://ko.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(n.replace(/ /g, '_')));
+      if (!r.ok) continue;
+      const j = await r.json();
+      const src = j.originalimage && j.originalimage.source ? (j.thumbnail ? j.thumbnail.source.replace(/\/\d+px-/, '/800px-') : j.originalimage.source) : (j.thumbnail && j.thumbnail.source);
+      if (src) { el.innerHTML = '<img src="' + src + '" alt="' + _esc2(name) + '" style="width:100%; height:180px; object-fit:cover; display:block" onerror="this.parentElement.style.display=\'none\'">'; el.style.display = 'block'; return; }
+    } catch (e) {}
+  }
+}
 function _itinAIPrompt(req) {
   const { cities, cityNights, startDate } = itinState;
   const total = cities.reduce((s, c) => s + (cityNights[c] || 3), 0);
   const route = cities.map(c => c + '(' + (cityNights[c] || 3) + '박)').join(' → ');
   const moves = cities.slice(1).map((c, i) => cities[i] + '→' + c + ': ' + getMoveInfo(cities[i], c)).join('\n');
   const ex = {
-    bestMonths: '추천 시기와 피해야 할 시기 (예: 4~6월, 9~11월 최적 — 7~8월 폭염)',
-    themes: ['역사', '미식'],
-    budget: { flight: '항공 1인 왕복 N~M만원 (첫 도시만. 이후 도시는 도시 간 이동비 N~M만원)', hotel: 'N~M만원/박', food: 'N~M만원/일', transport: '교통 요약 (패스·공항 이동 요금 등)', misc: '입장료·투어 등 (항목: 금액)' },
-    mustSee: ['실제 명소 이름 (한 줄 팁)'],
-    mustEat: ['실제 음식·식당 (가격대)'],
-    dailyPlan: ['장소A→장소B→장소C (이동·예약 팁)'],
-    tips: '예약·교통·안전 등 꼭 알아둘 점'
+    themes: ['테마1', '테마2'],
+    budget: { flight: '왕복 N~M만원', hotel: 'N~M만원/박', food: 'N~M만원/일', transport: '핵심 교통 한 줄', misc: '입장료 등 한 줄' },
+    mustSee: ['장소명'],
+    mustEat: ['음식명'],
+    dailyPlan: ['장소→장소→장소'],
+    tips: '한 문장'
   };
-  return '당신은 현지 사정에 밝은 여행 플래너입니다. 아래 조건으로 도시별 상세 일정을 만들어 주세요.\n\n' +
+  return '당신은 현지 사정에 밝은 여행 플래너입니다. 아래 조건으로 상세 일정을 만들어 주세요.\n\n' +
     '[여행 구성] ' + route + ' (총 ' + total + '박 ' + (total + 1) + '일, 한국 출발)\n' +
     '[출발일] ' + (startDate || '미정') + '\n' +
     (moves ? '[도시 간 이동 대략치 — 틀리면 바로잡아 주세요]\n' + moves + '\n' : '') +
     '[요청·참고자료] ' + (req || '없음 (일반 여행자, 균형 잡힌 일정)') + '\n\n' +
     '규칙:\n' +
-    '1) 도시마다 그 도시에만 있는 실제 명소·식당·동선으로 쓰세요. 어느 도시에나 붙는 일반적인 문구는 금지입니다. 참고자료(패키지 일정 등)가 있으면 그 내용을 우선 반영하세요.\n' +
-    '2) 장소·식당은 실제로 있는 곳만 쓰고, 가격·영업시간·휴무일이 확실하지 않으면 "확인 필요"라고 적으세요.\n' +
-    '3) dailyPlan은 도시별로 정확히 그 도시의 박수만큼(' + cities.map(c => c + ' ' + (cityNights[c] || 3) + '개').join(', ') + ') 쓰고, 한 항목에 하루 일정을 "장소→장소→장소 (팁)" 형태로 가까운 곳끼리 묶어 쓰세요. 도시 이동이 있는 날은 이동수단·소요시간을 포함하세요.\n' +
-    '4) budget의 flight·hotel·food에는 반드시 "최소~최대" 숫자 범위를 만원 단위로 넣으세요 (예: "100~150만원", "10~18만원/박", "6~9만원/일"). 숫자 범위는 문장에 한 번만 쓰세요.\n' +
-    '5) 짧고 핵심만 쓰세요(가독성 최우선): bestMonths는 30자 이내, themes는 3~4개, mustSee·mustEat는 각 3~4개이며 이름 위주(괄호 설명은 10자 이내), dailyPlan은 하루 60자 이내로 "장소→장소→장소" 위주, transport·misc는 30자 이내, tips는 한 문장 50자 이내. 긴 설명·중복·수식어는 모두 빼세요.\n' +
-    '6) 한국어로, 설명 없이 아래 형식의 JSON 하나만 ```json 코드블록으로 출력하세요. cities의 city 값은 위 도시 이름과 정확히 같아야 합니다.\n\n' +
-    '```json\n' + JSON.stringify({ format: 'trip-ai-1', cities: cities.map(c => Object.assign({ city: c }, ex)) }, null, 1) + '\n```\n' +
+    '1) 항공비 최소화: 한국에서 각 도시로 가는 항공 최저가(직항·경유 포함)를 비교해, 가장 싼 도시로 입국하고 나머지는 육상·국내선 이동으로 잇도록 도시 순서를 직접 정하세요. 입국 도시와 출국 도시가 달라도 됩니다(오픈조). 순서는 route에 쓰고 이유는 routeReason에 한 문장으로 쓰세요. dailyPlan·budget은 바꾼 순서 기준입니다.\n' +
+    '2) 도시마다 그 도시에만 있는 실제 명소·식당·동선으로 쓰세요. 일반적인 문구는 금지입니다. 참고자료(패키지 일정 등)가 있으면 우선 반영하세요.\n' +
+    '3) 실제로 있는 곳만 쓰고, 가격·영업시간이 불확실하면 "확인 필요"라고 적으세요.\n' +
+    '4) dailyPlan은 도시별로 그 도시의 박수만큼(' + cities.map(c => c + ' ' + (cityNights[c] || 3) + '개').join(', ') + ') 쓰고, 하루를 "장소→장소→장소" 형태로 가까운 곳끼리 묶으세요. 도시 이동일은 이동수단·시간을 포함하세요.\n' +
+    '5) bestMonths는 전체 여행을 하나로 보고 가장 적절한 달을 1~2개 범위로만 쓰세요 (예: "4~5월, 10월"). 도시별로 따로 쓰지 마세요.\n' +
+    '6) budget의 flight·hotel·food에는 "최소~최대" 숫자 범위를 만원 단위로 넣으세요 (예: "40~75만원", "10~18만원/박", "6~9만원/일"). flight는 한국 입국 도시에만 왕복 항공비를, 나머지 도시는 도시 간 이동비를 쓰세요.\n' +
+    '7) 짧고 핵심만 쓰세요: themes 3~4개, mustSee·mustEat 각 3~4개(이름만), dailyPlan 하루 50자 이내, transport·misc 30자 이내, tips 한 문장 40자 이내. 괄호 ( ) 와 부연 설명은 절대 쓰지 마세요.\n' +
+    '8) 한국어로, 설명 없이 아래 형식의 JSON 하나만 ```json 코드블록으로 출력하세요. cities의 city 값은 위 도시 이름과 정확히 같아야 합니다.\n\n' +
+    '```json\n' + JSON.stringify({ format: 'trip-ai-1', route: cities, routeReason: '입국 도시를 고른 이유 한 문장', bestMonths: '전체 기준 1~2개 월 범위', cities: cities.map(c => Object.assign({ city: c }, ex)) }, null, 1) + '\n```\n' +
     '(예시 문구는 형식 안내용이니 실제 내용으로 모두 바꿔 주세요.)';
 }
 function openItinAI() {
@@ -4865,27 +4878,35 @@ function openItinAI() {
   document.getElementById('iai-req').addEventListener('input', upd);
   upd();
 }
-function _itinAIBasic() { itinState.aiData = null; const m = document.getElementById('itin-ai-modal'); if (m) m.remove(); generateAIPlan(); }
+function _itinAIBasic() { itinState.aiData = null; itinState.aiBest = null; itinState.aiRoute = null; const m = document.getElementById('itin-ai-modal'); if (m) m.remove(); generateAIPlan(); }
 function _itinAIApply() {
   const st = document.getElementById('iai-status');
   let s = document.getElementById('iai-result').value; const f = s.match(/```(?:json)?\s*([\s\S]*?)```/i); if (f) s = f[1];
   let o = null; try { o = JSON.parse(s.trim()); } catch (e) {}
   const list = o && Array.isArray(o.cities) ? o.cities : (o && o.format === 'trip-ai-1' ? [] : null);
   if (!list || !list.length) { st.textContent = '⚠️ 형식이 맞지 않아요. 답변 전체를 그대로 붙여넣어 주세요'; return; }
-  const arr = x => Array.isArray(x) ? x.map(String).filter(Boolean) : (x ? [String(x)] : []);
+  const clean = s => String(s == null ? '' : s).replace(/\s*[(（][^)）]*[)）]/g, '').replace(/\s{2,}/g, ' ').trim();
+  const arr = x => (Array.isArray(x) ? x.map(clean).filter(Boolean) : (x ? [clean(x)] : []));
   const aiData = {};
   list.forEach(c => {
     if (!c || !c.city) return;
     const b = c.budget || {};
     aiData[c.city] = {
-      bestMonths: String(c.bestMonths || '확인 필요'), themes: arr(c.themes).map(x => x.replace(/^#/, '')),
-      budget: { flight: String(b.flight || '확인 필요'), hotel: String(b.hotel || '확인 필요'), food: String(b.food || '확인 필요'), transport: String(b.transport || '확인 필요'), misc: String(b.misc || b.etc || '확인 필요') },
-      mustSee: arr(c.mustSee), mustEat: arr(c.mustEat), dailyPlan: arr(c.dailyPlan), tips: String(c.tips || '')
+      bestMonths: clean(c.bestMonths || '확인 필요'), themes: arr(c.themes).map(x => x.replace(/^#/, '')),
+      budget: { flight: clean(b.flight || '확인 필요'), hotel: clean(b.hotel || '확인 필요'), food: clean(b.food || '확인 필요'), transport: clean(b.transport || '확인 필요'), misc: clean(b.misc || b.etc || '확인 필요') },
+      mustSee: arr(c.mustSee), mustEat: arr(c.mustEat), dailyPlan: arr(c.dailyPlan), tips: clean(c.tips || '')
     };
   });
   const missing = itinState.cities.filter(c => !aiData[c]);
   if (missing.length === itinState.cities.length) { st.textContent = '⚠️ 도시 이름이 맞지 않아요 (' + itinState.cities.join(', ') + ')'; return; }
   itinState.aiData = aiData;
+  itinState.aiBest = o.bestMonths ? clean(o.bestMonths) : null;
+  itinState.aiRoute = null; itinState.aiRouteWhy = null;
+  if (Array.isArray(o.route) && o.route.length === itinState.cities.length && o.route.every(c => itinState.cities.includes(c)) && new Set(o.route).size === o.route.length) {
+    if (o.route.join() !== itinState.cities.join()) { itinState.cities = o.route.slice(); try { renderItineraryDays(); } catch (e) {} }
+    itinState.aiRoute = '추천 동선: 한국 → ' + o.route.join(' → ');
+    itinState.aiRouteWhy = o.routeReason ? clean(o.routeReason) : '';
+  }
   const m = document.getElementById('itin-ai-modal'); if (m) m.remove();
   generateAIPlan();
   if (missing.length) _showToast('답변에 없는 도시는 기본 데이터로 채웠어요: ' + missing.join(', '), '#f59e0b');
@@ -6069,21 +6090,21 @@ function generateAIPlan() {
     })();
 
     // 추천월 통합
-    const allMonths = [...new Set(cityPlans.flatMap(p => [p.data.bestMonths]))].join(' / ');
+    const allMonths = (itinState.aiBest) || [...new Set(cityPlans.flatMap(p => [p.data.bestMonths]))].join(' / ');
     const allThemes = [...new Set(cityPlans.flatMap(p => p.data.themes))].slice(0, 8);
 
     // HTML 렌더링
     const cityDetailHTML = cityPlans.map(({ city, nights, data }) => {
       const countryStr = getCityCountry(city, true);
       const days = data.dailyPlan.slice(0, nights);
-      const photoSrc = excelPhotoMap[city] || _BUILTIN_PHOTOS[city] || null;
+      const photoSrc = (typeof _photoOf === 'function' && _photoOf(city)) || excelPhotoMap[city] || _BUILTIN_PHOTOS[city] || null;
       return `
       <div style="margin-bottom:24px; padding-bottom:24px; border-bottom:1px solid var(--border)">
         <div style="display:flex; align-items:baseline; gap:8px; margin-bottom:12px">
           <span style="font-size:17px; font-weight:800">${city}</span>
           <span style="font-size:12px; color:var(--fg2)">${countryStr} · ${nights}박</span>
         </div>
-        ${photoSrc ? `<div style="margin-bottom:12px; border-radius:12px; overflow:hidden; max-height:180px"><img src="${photoSrc}" alt="${city}" style="width:100%; height:180px; object-fit:cover; display:block"></div>` : ''}
+        ${photoSrc ? `<div style="margin-bottom:12px; border-radius:12px; overflow:hidden; max-height:180px"><img src="${photoSrc}" alt="${city}" style="width:100%; height:180px; object-fit:cover; display:block"></div>` : `<div class="ai-wiki" data-city="${_esc2(city)}" style="display:none; margin-bottom:12px; border-radius:12px; overflow:hidden; max-height:180px"></div>`}
         <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:12px">
           ${days.map((plan, i) => `
           <div style="display:flex; gap:10px; align-items:flex-start">
@@ -6135,6 +6156,7 @@ function generateAIPlan() {
         <button onclick="saveItinerary()" style="padding:8px 16px; background:var(--accent); color:white; border:none; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer">저장</button>
       </div>
       <div style="max-width:720px; margin:0 auto; padding:16px 16px 0">
+      ${itinState.aiRoute ? `<div style="margin-bottom:14px; padding:12px 14px; background:var(--bg2); border:1px solid var(--border); border-radius:12px; font-size:13px; line-height:1.6"><div style="font-weight:800; margin-bottom:2px">✈️ ${_esc2(itinState.aiRoute)}</div>${itinState.aiRouteWhy ? `<div style="color:var(--fg2)">${_esc2(itinState.aiRouteWhy)}</div>` : ''}</div>` : ''}
 
       <!-- 요약 -->
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px">
@@ -6163,6 +6185,7 @@ function generateAIPlan() {
       </div>
     `;
     result.scrollTop = 0;
+    result.querySelectorAll('.ai-wiki').forEach(el => _wikiPhoto(el.dataset.city, el));
 
     btn.innerHTML = '<span>✨</span> AI로 상세 일정 짜기';
     btn.disabled = false;
