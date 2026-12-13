@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v105</title><!-- v136 -->
+<title>나의 여행 지도 · v106</title><!-- v137 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -49,21 +49,120 @@
     if (ver !== SEED_VER) { mergeSeed(readSeed()); try { localStorage.setItem(KEY + '_ver', SEED_VER); } catch (e) {} persistNow(); }
   }
   var timer = null;
-  function persistNow() {
-    try { localStorage.setItem(KEY, JSON.stringify(store)); window._tripSaveFail = false; }
+  // ── 큰 데이터(사진 base64 등)는 브라우저 localStorage(약 5MB 한도) 대신 IndexedDB에 보관 ──
+  var PH = '@@idb:', BIG = 20000, idbOK = (typeof indexedDB !== 'undefined'), known = {}, chain = Promise.resolve();
+  window._tripNeedFullPull = false;
+  function hk(s) { // 53비트 해시 + 길이 → 키
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0, ch; i < s.length; i++) { ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + '_' + s.length;
+  }
+  function idbOpen() {
+    return new Promise(function (res, rej) {
+      try {
+        var r = indexedDB.open('tripdb_blobs', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('b'); };
+        r.onsuccess = function () { res(r.result); };
+        r.onerror = function () { rej(r.error || new Error('idb open')); };
+        r.onblocked = function () { rej(new Error('idb blocked')); };
+      } catch (e) { rej(e); }
+    });
+  }
+  function idbPutMany(map) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('b', 'readwrite'), s = tx.objectStore('b');
+        Object.keys(map).forEach(function (k) { s.put(map[k], k); });
+        tx.oncomplete = function () { db.close(); res(); };
+        tx.onerror = tx.onabort = function () { db.close(); rej(tx.error || new Error('idb tx')); };
+      });
+    });
+  }
+  function idbGetMany(keys) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('b', 'readonly'), s = tx.objectStore('b'), out = {};
+        keys.forEach(function (k) { var rq = s.get(k); rq.onsuccess = function () { if (rq.result !== undefined) out[k] = rq.result; }; });
+        tx.oncomplete = function () { db.close(); res(out); };
+        tx.onerror = tx.onabort = function () { db.close(); rej(tx.error || new Error('idb tx')); };
+      });
+    });
+  }
+  function slimBuild() {
+    var newB = {}, n = 0;
+    var json = JSON.stringify(store, function (k, v) {
+      if (typeof v === 'string' && v.length > BIG && v.indexOf(PH) !== 0) {
+        var key = hk(v); if (!known[key] && !newB[key]) { newB[key] = v; n++; }
+        return PH + key;
+      }
+      return v;
+    });
+    return { json: json, newB: newB, n: n };
+  }
+  function writeLS(json) {
+    try { localStorage.setItem(KEY, json); window._tripSaveFail = false; return true; }
     catch (e) {
       console.warn('저장 공간 부족 또는 차단:', e); window._tripSaveFail = true;
       var now = Date.now();
       if (!window._tripSaveWarnAt || now - window._tripSaveWarnAt > 20000) {
         window._tripSaveWarnAt = now;
-        var msg = '⚠️ 이 기기에 저장하지 못했어요 (저장 공간 부족). 새로고침하면 방금 입력이 사라질 수 있어요. 💾 백업 파일을 받아 두세요.';
+        var msg = '⚠️ 이 기기에 저장하지 못했어요 (브라우저 저장 공간 부족). 새로고침하면 방금 입력이 사라질 수 있어요. 💾 백업 파일을 받아 두세요.';
         try { if (window._showToast) window._showToast(msg, '#ef4444'); else alert(msg); } catch (x) {}
       }
+      return false;
     }
   }
+  function persistNow() {
+    if (!idbOK) { writeLS(JSON.stringify(store)); return Promise.resolve(); }
+    var s;
+    try { s = slimBuild(); } catch (e) { writeLS(JSON.stringify(store)); return Promise.resolve(); }
+    if (!s.n) { writeLS(s.json); return chain; } // 새 큰 데이터 없음 → 바로(동기) 저장
+    chain = chain.then(function () {
+      var s2 = slimBuild();
+      return idbPutMany(s2.newB).then(function () {
+        Object.keys(s2.newB).forEach(function (k) { known[k] = 1; });
+        writeLS(slimBuild().json);
+      });
+    }).catch(function (e) {
+      console.warn('IndexedDB 저장 실패 → 전체를 기존 방식으로 저장', e); idbOK = false; writeLS(JSON.stringify(store));
+    });
+    return chain;
+  }
+  // 시작할 때 localStorage에는 자리표시자만 있는 큰 데이터를 IndexedDB에서 되돌려 채운다
+  function collectPH(o, out) {
+    if (!o || typeof o !== 'object') return;
+    Object.keys(o).forEach(function (k) { var v = o[k]; if (typeof v === 'string') { if (v.indexOf(PH) === 0) out[v.slice(PH.length)] = 1; } else collectPH(v, out); });
+  }
+  function fillPH(o, map, st) {
+    if (!o || typeof o !== 'object') return;
+    Object.keys(o).forEach(function (k) {
+      var v = o[k];
+      if (typeof v === 'string') { if (v.indexOf(PH) === 0) { var key = v.slice(PH.length); if (map[key] !== undefined) o[k] = map[key]; else { st.miss++; if (Array.isArray(o)) o[k] = ''; else delete o[k]; } } }
+      else fillPH(v, map, st);
+    });
+  }
+  var hydrated = false, hydrateP = null;
+  function startHydrate() {
+    var keys = {}; collectPH(store, keys); var ks = Object.keys(keys);
+    if (!ks.length) { hydrated = true; return Promise.resolve(); }
+    return idbGetMany(ks).then(function (map) {
+      var st = { miss: 0 }; fillPH(store, map, st);
+      Object.keys(map).forEach(function (k) { known[k] = 1; });
+      if (st.miss) { window._tripNeedFullPull = true; console.warn('IndexedDB에서 못 찾은 큰 데이터 ' + st.miss + '개 → 클라우드에서 다시 받아요'); }
+      hydrated = true;
+    }).catch(function (e) {
+      console.warn('IndexedDB 읽기 실패', e); idbOK = false; var st = { miss: 0 }; fillPH(store, {}, st); window._tripNeedFullPull = true; hydrated = true;
+    });
+  }
+  function fullJSON() { return JSON.stringify(store); }
+  function restoreFull(json) { store = JSON.parse(json); known = {}; return persistNow(); }
   function persist() { clearTimeout(timer); timer = setTimeout(persistNow, 150); }
   function touched(c, id, del) { try { if (window._tripSyncHook) window._tripSyncHook(c, id, del); } catch (e) { console.warn(e); } }
   load();
+  hydrateP = startHydrate();
+  hydrateP.then(function () { if (idbOK) persist(); }); // 기존 큰 저장본을 IndexedDB 방식으로 옮김
 
   var listeners = {}; // collection -> [fn]
   function notify(c) { (listeners[c] || []).slice().forEach(function (fn) { try { fn(); } catch (e) { console.warn(e); } }); }
@@ -146,7 +245,7 @@
 
   window.claude = {
     use: function (name) {
-      if (name === 'db') return Promise.resolve(db);
+      if (name === 'db') return hydrateP.then(function () { return db; });
       if (name === 'user') return Promise.resolve(user);
       return Promise.resolve(null); // assets, downloads 등은 미지원 (코드가 null 폴백 처리)
     }
@@ -169,6 +268,9 @@
   window._tripDB = {
     store: function () { return store; },
     persistNow: persistNow,
+    hydrated: function () { return hydrateP; },
+    fullJSON: fullJSON,
+    restoreFull: restoreFull,
     notify: notify,
     apply: function (c, id, data, del) { store[c] = store[c] || {}; if (del) delete store[c][id]; else store[c][id] = clone(data); }
   };
@@ -184,6 +286,7 @@
   var URL0 = window.TRIP_SB_URL || '', KEY0 = window.TRIP_SB_KEY || '';
   var cfg = { url: URL0, key: KEY0 };
   try { var c0 = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); if (c0) { cfg.url = cfg.url || c0.url; cfg.key = cfg.key || c0.key; } } catch (e) {}
+  var HP = (window._tripDB.hydrated && window._tripDB.hydrated()) || Promise.resolve();
   var meta = { dirty: {}, lastPull: null, userId: null };
   try { var m0 = JSON.parse(localStorage.getItem(META_KEY) || 'null'); if (m0) meta = Object.assign(meta, m0); } catch (e) {}
   function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {} }
@@ -239,6 +342,7 @@
   }
 
   async function afterSignIn(isStartup) {
+    await HP;
     var uid = session.user.id;
     setState('syncing', '동기화 중…');
     try {
@@ -361,6 +465,7 @@
   }
 
   async function pull(full) {
+    await HP; if (window._tripNeedFullPull) { full = true; window._tripNeedFullPull = false; }
     var since = (!full && meta.lastPull) ? new Date(Date.parse(meta.lastPull) - 5000).toISOString() : null;
     var changed = 0, keys = {}, maxT = meta.lastPull ? Date.parse(meta.lastPull) : 0, from = 0, PAGE = 25, touchedC = {};
     for (;;) {
@@ -388,21 +493,24 @@
 
   async function push() {
     if (!client || !session || busy) return;
+    await HP;
     var ks = Object.keys(meta.dirty); if (!ks.length) return;
     busy = true; setState('syncing', '올리는 중…');
     try {
       var st = window._tripDB.store();
       for (var i = 0; i < ks.length; i += 12) {
-        var part = ks.slice(i, i + 12), rows = [], snap = {};
+        var part = ks.slice(i, i + 12), rows = [], snap = {}, skipped = {};
         part.forEach(function (k) {
           var ix = k.indexOf('/'), c = k.slice(0, ix), id = k.slice(ix + 1), d = meta.dirty[k];
           var cur = st[c] && st[c][id]; var del = d.del || cur === undefined;
+          if (!del && JSON.stringify(cur).indexOf('@@idb:') >= 0) { console.warn('큰 데이터 복원 전이라 올리기 보류:', k); skipped[k] = 1; return; }
           snap[k] = d.t;
           rows.push({ user_id: session.user.id, coll: c, doc_id: id, data: del ? null : cur, deleted: !!del, updated_at: new Date(d.t).toISOString() });
         });
+        if (!rows.length) continue;
         var r = await client.from('kv').upsert(rows, { onConflict: 'user_id,coll,doc_id' });
         if (r.error) throw r.error;
-        part.forEach(function (k) { if (meta.dirty[k] && meta.dirty[k].t === snap[k]) delete meta.dirty[k]; });
+        part.forEach(function (k) { if (!skipped[k] && meta.dirty[k] && meta.dirty[k].t === snap[k]) delete meta.dirty[k]; });
         saveMeta();
       }
       lastOk = Date.now(); busy = false; setState('ok', '동기화됨');
@@ -11398,6 +11506,7 @@ function renderLedgerBudget(city) {
 function _backupNow() {
   const data = {};
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); data[k] = localStorage.getItem(k); } } catch (e) { _showToast('백업 실패: ' + e.message, '#ef4444'); return; }
+  try { if (window._tripDB && window._tripDB.fullJSON) data['tripdb_v1'] = window._tripDB.fullJSON(); } catch (e) {} // 사진 포함 전체
   const payload = { format: 'mytravel-backup', version: 1, createdAt: new Date().toISOString(), keys: Object.keys(data).length, data };
   const d = new Date(), p = n => String(n).padStart(2, '0');
   const name = '여행지도_백업_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + '.json';
@@ -11417,15 +11526,17 @@ function _restoreFromFile(file) {
     if (!confirm('백업(' + String(o.createdAt || '').slice(0, 16).replace('T', ' ') + ', ' + Object.keys(o.data).length + '개 항목)으로 복원할까요?\n\n지금 이 브라우저의 데이터가 덮어써져요. (먼저 "백업 받기"로 현재 상태를 저장해 두면 안전해요)')) return;
     const old = {};
     try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); old[k] = localStorage.getItem(k); } } catch (e) {}
+    const _fullDb = o.data['tripdb_v1'];
     try {
       Object.keys(old).forEach(k => localStorage.removeItem(k));
-      Object.keys(o.data).forEach(k => localStorage.setItem(k, o.data[k]));
+      Object.keys(o.data).forEach(k => { if (k === 'tripdb_v1' && window._tripDB && window._tripDB.restoreFull) return; localStorage.setItem(k, o.data[k]); });
     } catch (e) {
       try { localStorage.clear(); Object.keys(old).forEach(k => localStorage.setItem(k, old[k])); } catch (e2) {}
       alert('복원 중 저장 공간 오류가 나서 원래 데이터로 되돌렸어요: ' + e.message); return;
     }
     try { localStorage.setItem('tripSyncMarkAll', '1'); } catch (e) {}
-    alert('복원 완료! 페이지를 새로고침합니다.'); location.reload();
+    const _done = () => { alert('복원 완료! 페이지를 새로고침합니다.'); location.reload(); };
+    if (_fullDb && window._tripDB && window._tripDB.restoreFull) { Promise.resolve().then(() => window._tripDB.restoreFull(_fullDb)).then(_done, e => alert('복원 중 오류: ' + (e && e.message || e))); } else _done();
   };
   r.readAsText(file);
 }
