@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v89</title><!-- v120 -->
+<title>나의 여행 지도 · v90</title><!-- v121 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -4706,7 +4706,7 @@ let _relatedSelected = new Set();
 function _relList(name) {
   const out = []; const seen = new Set();
   const rel = RELATED[name];
-  if (rel) rel.related.forEach(r => { const n = typeof r === 'string' ? r : r.name; if (!seen.has(n)) { seen.add(n); out.push(r); } });
+  if (rel) rel.related.forEach(r => { const n = typeof r === 'string' ? r : r.name; if (seen.has(n)) return; const dd = cityDist(name, n); if (dd < 99999 && dd > 600) return; seen.add(n); out.push(r); });
   // 내 카드(안 가 본 곳) 중 가까운 곳 자동 추가 — 카드를 추가할 때마다 자동 반영
   const me = _findPlace(x => x.name === name);
   const myC = me ? (me.region || '').replace(/^[^\s]+\s/, '') : '';
@@ -4715,7 +4715,7 @@ function _relList(name) {
     if (!x || x.name === name || seen.has(x.name) || x.done) return;
     const d = cityDist(name, x.name);
     const xc = (x.region || '').replace(/^[^\s]+\s/, '');
-    if (d < 99999) { if (d <= 800) cand.push([d, x.name]); }
+    if (d < 99999) { if (d <= 450) cand.push([d, x.name]); }
     else if (myC && xc === myC) cand.push([5000, x.name]);
   });
   cand.sort((a, b) => a[0] - b[0]).slice(0, 8).forEach(c => { seen.add(c[1]); out.push(c[1]); });
