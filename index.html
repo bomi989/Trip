@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v91</title><!-- v122 -->
+<title>나의 여행 지도 · v92</title><!-- v123 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -4897,6 +4897,7 @@ function openItinAI() {
   m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:94vh;overflow:auto;padding:16px;">' +
     '<div style="display:flex;justify-content:space-between"><b style="font-size:16px">✨ AI 상세 일정 · ' + _esc2(cities.join(' → ')) + '</b><button onclick="document.getElementById(\'itin-ai-modal\').remove()" style="background:none;border:none;color:var(--fg2);font-size:20px;cursor:pointer">✕</button></div>' +
     '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin:6px 0 8px">① 요청·참고자료 입력(선택) → ② 프롬프트 복사해서 AI에 붙여넣기 → ③ AI 답변(JSON)을 붙여넣고 적용</div>' +
+    (itinState.aiData ? '<button onclick="document.getElementById(\'itin-ai-modal\').remove(); generateAIPlan()" style="' + btn + 'background:#22c55e;color:#fff;width:100%;margin-bottom:10px">📄 저장된 AI 일정 보기</button>' : '') +
     '<div style="font-size:13px;font-weight:800;margin-bottom:4px">① 요청 · 참고자료 (선택)</div>' +
     '<textarea id="iai-req" rows="3" placeholder="예) 2명, 부모님과, 걷기 적게, 맛집 위주 / 여행사 패키지 일정표를 그대로 붙여넣어도 돼요" style="' + inp + '">' + _esc2(_relReq) + '</textarea>' +
     '<div style="font-size:13px;font-weight:800;margin:12px 0 4px">② 프롬프트</div>' +
@@ -6253,6 +6254,10 @@ async function saveItinerary() {
     startDate,
     createdAt: new Date().toLocaleDateString('ko-KR')
   };
+  if (itinState.aiData) {
+    plan.aiData = itinState.aiData; plan.aiBest = itinState.aiBest || null; plan.aiRoute = itinState.aiRoute || null;
+    plan.aiRouteWhy = itinState.aiRouteWhy || null; plan.aiMoves = itinState.aiMoves || [];
+  }
   // DB에 저장
   if (_dbRef) {
     try {
@@ -6283,8 +6288,8 @@ async function saveItinerary() {
   }
 
   renderSavedPlans();
-  const btn = document.querySelector('#itinerary-view button[onclick="saveItinerary()"]');
-  if (btn) { btn.textContent = '저장됨 ✓'; btn.style.background = '#22c55e'; setTimeout(()=>{ btn.textContent='저장'; btn.style.background=''; }, 2000); }
+  document.querySelectorAll('button[onclick="saveItinerary()"]').forEach(btn => { btn.textContent = '저장됨 ✓'; btn.style.background = '#22c55e'; setTimeout(() => { btn.textContent = '저장'; btn.style.background = ''; }, 2000); });
+  try { _showToast('✅ 저장했어요 (' + cities.join(' → ') + ')' + (itinState.aiData ? ' · AI 일정 포함' : ''), '#22c55e'); } catch (e) {}
 }
 
 function openBooking() {
@@ -6370,7 +6375,8 @@ function reopenPlan(idx) {
     cities: p.cities,
     cityNights: p.cityNights || Object.fromEntries(p.cities.map(c => [c, Math.round((p.totalNights||p.cities.length*3)/p.cities.length)])),
     cityMemos: p.cityMemos || {},
-    startDate: p.startDate || null
+    startDate: p.startDate || null,
+    aiData: p.aiData || null, aiBest: p.aiBest || null, aiRoute: p.aiRoute || null, aiRouteWhy: p.aiRouteWhy || null, aiMoves: p.aiMoves || []
   };
   document.getElementById('itin-title').textContent = p.cities.join(' → ');
   const totalN = Object.values(itinState.cityNights).reduce((a,b)=>a+b,0);
