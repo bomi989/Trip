@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v79</title><!-- v110 -->
+<title>나의 여행 지도 · v80</title><!-- v111 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -5094,6 +5094,22 @@ function getMoveInfo(from, to) {
   const cOf = n => { const r = _findPlace(x => x.name === n); const c = r ? (r.region || '').replace(/^[^\s]+\s/, '') : ''; if (c) return c; const ll = cityLatLng[n]; if (ll && ll[0] > 24 && ll[0] < 46 && ll[1] > 129.8 && ll[1] < 146) return '일본'; return ''; };
   const ca = cOf(from), cb = cOf(to), same = ca && ca === cb;
   const FAST = { '일본': 200, '중국': 230, '대만': 200, '한국': 200, '프랑스': 190, '독일': 160, '이탈리아': 170, '스페인': 180, '오스트리아': 140, '스위스': 110, '영국': 150, '체코': 90, '헝가리': 90, '네덜란드': 130, '벨기에': 130 };
+  const KNOWN = {
+    '산토리니|아테네': '✈️ 비행 약 45~55분 / ⛴️ 페리 약 4~8시간 (페리는 항구·배편에 따라 다름)',
+    '미코노스|아테네': '✈️ 비행 약 40분 / ⛴️ 페리 약 2.5~5시간',
+    '미코노스|산토리니': '⛴️ 페리 약 2~3시간 (고속페리, 계절 운항) / ✈️ 직항 드묾',
+    '아테네|크레타': '✈️ 비행 약 50분 / ⛴️ 야간페리 약 6~9시간',
+    '발리|롬복': '⛴️ 고속보트 약 1.5~2시간 / ✈️ 비행 약 30분',
+    '마카오|홍콩': '⛴️ 페리 약 1시간 (또는 강주아오대교 버스 약 40분)',
+    '방콕|푸켓': '✈️ 비행 약 1시간 20분 (버스는 12시간 내외)',
+    '방콕|코사무이': '✈️ 비행 약 1시간 10분 (버스+페리 약 12시간)',
+    '코사무이|푸켓': '⛴️ 페리+버스 약 6~8시간 / ✈️ 직항 드묾',
+    '이스탄불|카파도키아': '✈️ 비행 약 1시간 20분 / 🚌 야간버스 약 10~11시간'
+  };
+  const kk = [from, to].sort().join('|');
+  if (KNOWN[kk]) return KNOWN[kk] + ' (참고용)';
+  const ISL = new Set(['산토리니', '미코노스', '크레타', '발리', '롬복', '푸켓', '코사무이', '하와이', '괌', '사이판', '피지', '나소', '키웨스트', '삿포로']);
+  if ((ISL.has(from) || ISL.has(to)) && dist < 400) return `⛴️/✈️ 섬 이동 · 직선 약 ${Math.round(dist)}km — 페리 또는 비행 (확인 필요)`;
   const road = Math.round(dist * 1.25);
   if (dist < 40) return `🚌 약 ${fmt(road / 35)} · 대중교통/택시 (대략)`;
   if (same && FAST[ca] && dist <= 650) return `🚄 약 ${fmt(road / FAST[ca] + 0.4)} · 기차 (대략)`;
