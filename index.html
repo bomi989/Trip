@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v97</title><!-- v128 -->
+<title>나의 여행 지도 · v99</title><!-- v130 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1827,6 +1827,29 @@ body {
  #ci-body.pf .v2rhead{position:sticky;top:0;z-index:4}
  .v2mapbox{height:clamp(260px,calc(100dvh - 520px),620px)}
  .v2right .v2days{display:grid;grid-template-columns:1fr;gap:0}
+}
+@media(max-width:700px){
+ #city-itinerary-modal{align-items:flex-end!important}
+ #ci-box.wide{width:100vw!important;max-width:100vw!important;height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))!important;border-radius:18px 18px 0 0!important}
+ #ci-box.wide>div:first-child{margin-bottom:8px!important}
+ #ci-box.wide #ci-city-name{font-size:21px!important;line-height:1.25}
+ #ci-box.wide #ci-city-sub{font-size:13px!important;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ #ci-box.wide #ci-ai-bar{padding:6px 0 0;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+ #ci-box.wide #ci-ai-bar>div,#ci-box.wide #ci-ai-bar{flex-wrap:nowrap!important}
+ #ci-box.wide #ci-ai-bar button{font-size:13px!important;padding:7px 10px!important;white-space:nowrap}
+ #ci-box.wide #ci-foot{margin-top:8px!important}
+ #ci-box.wide #ci-foot button{padding:10px 14px!important;font-size:14px!important}
+ #ci-box.wide .v2tabsbar{padding-bottom:6px}
+ #ci-box.wide .v2tabsbar>*{font-size:14px}
+ .v2plan{display:flex!important;flex-direction:column;gap:14px}
+ .v2right{order:-1}
+ .v2left{order:1}
+ .v2right .v2item{padding:10px 8px}
+ .v2mapbox{height:200px}
+ .v2dh{flex-wrap:wrap}
+ .v2dh>input{flex:1 1 55%!important;min-width:120px!important}
+ .v2sub input[placeholder="메모"]{flex:1 1 100%!important;min-width:0!important;order:9;border:1px solid var(--border)!important;padding:6px 8px!important;font-size:14px!important;color:var(--fg)!important}
+ .v2sub{gap:8px 8px!important}
 }
 </style>
 <div id="city-itinerary-modal" style="display:none; position:fixed; inset:0; z-index:600; background:rgba(0,0,0,0.7); align-items:center; justify-content:center">
@@ -11474,7 +11497,7 @@ function _planTabHTML(card, v, mode, act) {
   v.days.forEach((d, di) => {
     if (!_v2dayAll && di !== _v2mapDay) return;
     const col = !!_v2col[di];
-    h += '<div style="border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3)"><span style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(99,102,241,.12);border-radius:5px;padding:3px 8px">Day' + d.day + '</span>' + (saved ? '<input value="' + _esc2(d.title) + '" placeholder="제목 (예: 마쓰야마 도착)" onchange="_v2dayTitle(' + di + ',this.value)" style="flex:1;font-size:13px;color:var(--fg);min-width:0;padding:4px 7px;border-radius:7px;border:1px solid transparent;background:transparent;font-family:inherit" onfocus="this.style.borderColor=\'var(--border)\'" onblur="this.style.borderColor=\'transparent\'">' : '<span style="flex:1;font-size:13px;color:var(--fg2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + _esc2(d.title) + '</span>') + _dayMoveSum(card, v, d) +
+    h += '<div style="border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden"><div class="v2dh" style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3)"><span style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(99,102,241,.12);border-radius:5px;padding:3px 8px">Day' + d.day + '</span>' + (saved ? '<input value="' + _esc2(d.title) + '" placeholder="제목 (예: 마쓰야마 도착)" onchange="_v2dayTitle(' + di + ',this.value)" style="flex:1;font-size:13px;color:var(--fg);min-width:0;padding:4px 7px;border-radius:7px;border:1px solid transparent;background:transparent;font-family:inherit" onfocus="this.style.borderColor=\'var(--border)\'" onblur="this.style.borderColor=\'transparent\'">' : '<span style="flex:1;font-size:13px;color:var(--fg2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + _esc2(d.title) + '</span>') + _dayMoveSum(card, v, d) +
       (saved && di === v.days.length - 1 && v.days.length > 1 ? '<button onclick="_v2delDay(' + di + ')" title="마지막 날 삭제" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid #ef4444;background:var(--bg2);color:#ef4444;cursor:pointer">DAY 삭제</button>' : '') +
       (saved ? '<button onclick="_v2addItem(' + di + ')" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--fg2);cursor:pointer">+ 항목</button>' : '') +
       '<span onclick="_v2toggleDay(' + di + ')" style="cursor:pointer;color:var(--fg2);padding:0 4px">' + (col ? '▸' : '▾') + '</span></div>';
