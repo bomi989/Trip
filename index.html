@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v78</title><!-- v109 -->
+<title>나의 여행 지도 · v79</title><!-- v110 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1863,7 +1863,7 @@ body {
     <div style="background:var(--bg2); border-radius:16px; padding:16px; margin-bottom:20px; border:1px solid var(--border)">
       <div style="font-size:13px; font-weight:600; color:var(--fg2); margin-bottom:10px">📅 출발일 설정</div>
       <input type="date" id="itin-start-date" onchange="renderItineraryDays()"
-        style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--bg3); color:var(--fg); font-size:15px; box-sizing:border-box">
+        style="display:block; width:100%; max-width:100%; min-width:0; -webkit-appearance:none; appearance:none; padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--bg3); color:var(--fg); font-size:15px; box-sizing:border-box">
     </div>
 
     <!-- 최적 동선 안내 -->
@@ -1878,7 +1878,7 @@ body {
 
     <!-- AI 상세 일정 -->
     <div style="margin-top:20px">
-      <button id="ai-plan-btn" onclick="generateAIPlan()" style="width:100%; padding:14px; background:linear-gradient(135deg,#6366f1,#8b5cf6); color:white; border:none; border-radius:14px; font-size:15px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px">
+      <button id="ai-plan-btn" onclick="openItinAI()" style="width:100%; padding:14px; background:linear-gradient(135deg,#6366f1,#8b5cf6); color:white; border:none; border-radius:14px; font-size:15px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px">
         <span>✨</span> AI로 상세 일정 짜기
       </button>
       <div id="ai-plan-result" style="display:none; margin-top:16px; background:var(--bg2); border-radius:16px; border:1px solid var(--border); padding:20px"></div>
@@ -4771,8 +4771,6 @@ function _renderRelatedContent() {
     '<div style="font-size:12px;color:var(--fg2);margin-bottom:16px">함께 묶어서 여행하면 좋은 곳들을 선택하세요</div>' +
     (relCities.length ? '' : '<div style="font-size:13px;color:var(--fg2);padding:10px 2px">아직 안 가 본 연관지가 없어요 🎉</div>') +
     rows +
-    '<div style="margin-top:14px"><div style="font-size:12px;color:var(--fg2);margin-bottom:6px">AI에게 바라는 점 (선택)</div>' +
-    '<textarea id="rel-req" rows="3" oninput="_relReq=this.value" placeholder="예) 2명, 부모님과 함께, 걷기 적게, 맛집 위주, 예산 1인 150만원, 비 오는 날 대안 포함" style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit">' + _esc2(_relReq) + '</textarea></div>' +
     '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">' +
     '<div style="font-size:12px;color:var(--fg2);margin-bottom:10px;text-align:center">' +
       (selCount < 2 ? '도시를 1개 이상 추가로 선택하세요' : selCount + '개 도시 선택됨') +
@@ -4780,9 +4778,8 @@ function _renderRelatedContent() {
     '<button onclick="startRelatedItinerary()" ' +
       (btnDisabled ? 'disabled' : '') +
       ' style="width:100%;padding:14px;background:' + (btnDisabled ? 'var(--bg3)' : 'linear-gradient(135deg,#6366f1,#8b5cf6)') + ';color:' + (btnDisabled ? 'var(--fg2)' : 'white') + ';border:' + (btnDisabled ? '1px solid var(--border)' : 'none') + ';border-radius:14px;font-size:15px;font-weight:700;cursor:' + (btnDisabled ? 'default' : 'pointer') + ';transition:all .2s">' +
-      '⚡ 기본 틀 일정 (AI 아님)' + (selCount >= 2 ? ' (' + selCount + '개 도시)' : '') +
-    '</button>' +
-    '<button onclick="openRelAI()" ' + (btnDisabled ? 'disabled' : '') + ' style="width:100%;margin-top:8px;padding:14px;background:' + (btnDisabled ? 'var(--bg3)' : 'linear-gradient(135deg,#6366f1,#8b5cf6)') + ';color:' + (btnDisabled ? 'var(--fg2)' : 'white') + ';border:none;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer">✨ AI로 상세 일정 만들기</button></div>';
+      '다음: 출발일·박수 정하기' + (selCount >= 2 ? ' (' + selCount + '개 도시)' : '') +
+    '</button></div>';
 }
 
 function _toggleRelatedCity(cityName) {
@@ -4795,59 +4792,86 @@ function _toggleRelatedCity(cityName) {
 }
 
 let _relReq = '';
-function _relAIPrompt(cities, nightsMap, req) {
-  const route = cities.map((c, i) => c + '(' + nightsMap[c] + '박)').join(' → ');
-  const total = cities.reduce((s, c) => s + nightsMap[c], 0);
+function _itinAIPrompt(req) {
+  const { cities, cityNights, startDate } = itinState;
+  const total = cities.reduce((s, c) => s + (cityNights[c] || 3), 0);
+  const route = cities.map(c => c + '(' + (cityNights[c] || 3) + '박)').join(' → ');
   const moves = cities.slice(1).map((c, i) => cities[i] + '→' + c + ': ' + getMoveInfo(cities[i], c)).join('\n');
-  const cards = cities.map(c => '    {"card":"' + c + '","v":{"version":2,"city":"' + c + '","nights":' + nightsMap[c] + ',"days":[{"day":1,"title":"1일차 주제","items":[{"id":"d1-1","time":"09:00","title":"장소/활동 이름","place":"구글 지도에서 검색되는 정확한 장소명 + 도시","cat":"activity","memo":"한 줄 설명·팁·예상 소요시간","cost":15000,"cur":"KRW"}]}]}}').join(',\n');
+  const ex = {
+    bestMonths: '추천 시기와 피해야 할 시기 (예: 4~6월, 9~11월 최적 — 7~8월 폭염)',
+    themes: ['역사', '미식'],
+    budget: { flight: '항공 1인 왕복 N~M만원 (첫 도시만. 이후 도시는 도시 간 이동비 N~M만원)', hotel: 'N~M만원/박', food: 'N~M만원/일', transport: '교통 요약 (패스·공항 이동 요금 등)', misc: '입장료·투어 등 (항목: 금액)' },
+    mustSee: ['실제 명소 이름 (한 줄 팁)'],
+    mustEat: ['실제 음식·식당 (가격대)'],
+    dailyPlan: ['장소A→장소B→장소C (이동·예약 팁)'],
+    tips: '예약·교통·안전 등 꼭 알아둘 점'
+  };
   return '당신은 현지 사정에 밝은 여행 플래너입니다. 아래 조건으로 도시별 상세 일정을 만들어 주세요.\n\n' +
     '[여행 구성] ' + route + ' (총 ' + total + '박 ' + (total + 1) + '일, 한국 출발)\n' +
-    '[도시 간 이동 대략치 — 틀리면 바로잡아 주세요]\n' + (moves || '없음') + '\n' +
-    '[추가 요청] ' + (req || '없음 (일반 여행자, 균형 잡힌 일정)') + '\n\n' +
+    '[출발일] ' + (startDate || '미정') + '\n' +
+    (moves ? '[도시 간 이동 대략치 — 틀리면 바로잡아 주세요]\n' + moves + '\n' : '') +
+    '[요청·참고자료] ' + (req || '없음 (일반 여행자, 균형 잡힌 일정)') + '\n\n' +
     '규칙:\n' +
-    '1) 각 도시마다 그 도시에만 있는 실제 명소·식당·동선으로 구성하세요. 어느 도시에나 붙는 일반적인 문구는 금지입니다.\n' +
-    '2) place에는 구글 지도에서 바로 검색되는 정확한 이름(+도시명)을 쓰세요. 확실하지 않은 장소는 넣지 마세요.\n' +
-    '3) 같은 날 일정은 가까운 곳끼리 묶고, 시간(time, 24시간 HH:MM)을 현실적으로 잡으세요. 휴무일·예약 필요 여부를 알면 memo에 쓰세요.\n' +
-    '4) 도시를 옮기는 날은 첫 항목에 이동(cat:"transport", 수단·예상 시간·대략 요금)을 넣으세요.\n' +
-    '5) cat은 flight/hotel/food/transport/activity/shopping/etc 중 하나. cost는 1인 기준 숫자(모르면 null), cur는 현지 통화코드(KRW/JPY/USD 등).\n' +
-    '6) 도시별 day는 1부터 시작하고, 일수는 박수+1일로 하세요. id는 "d일차-번호" 형식(d1-1, d1-2…)으로 겹치지 않게.\n' +
-    '7) 가격·영업시간은 바뀔 수 있으니 확신이 없으면 memo에 "확인 필요"라고 적으세요.\n\n' +
-    '출력은 설명 없이 아래 형식의 JSON 하나만, ```json 코드블록으로 주세요:\n' +
-    '```json\n{\n  "format":"trip-snapshot-2",\n  "cards":[\n' + cards + '\n  ]\n}\n```\n' +
-    '(위 예시는 형식 안내용입니다. 각 도시의 days 배열을 일수만큼 모두 채워 주세요.)';
+    '1) 도시마다 그 도시에만 있는 실제 명소·식당·동선으로 쓰세요. 어느 도시에나 붙는 일반적인 문구는 금지입니다. 참고자료(패키지 일정 등)가 있으면 그 내용을 우선 반영하세요.\n' +
+    '2) 장소·식당은 실제로 있는 곳만 쓰고, 가격·영업시간·휴무일이 확실하지 않으면 "확인 필요"라고 적으세요.\n' +
+    '3) dailyPlan은 도시별로 정확히 그 도시의 박수만큼(' + cities.map(c => c + ' ' + (cityNights[c] || 3) + '개').join(', ') + ') 쓰고, 한 항목에 하루 일정을 "장소→장소→장소 (팁)" 형태로 가까운 곳끼리 묶어 쓰세요. 도시 이동이 있는 날은 이동수단·소요시간을 포함하세요.\n' +
+    '4) budget의 flight·hotel·food에는 반드시 "최소~최대" 숫자 범위를 만원 단위로 넣으세요 (예: "100~150만원", "10~18만원/박", "6~9만원/일"). 숫자 범위는 문장에 한 번만 쓰세요.\n' +
+    '5) 한국어로, 설명 없이 아래 형식의 JSON 하나만 ```json 코드블록으로 출력하세요. cities의 city 값은 위 도시 이름과 정확히 같아야 합니다.\n\n' +
+    '```json\n' + JSON.stringify({ format: 'trip-ai-1', cities: cities.map(c => Object.assign({ city: c }, ex)) }, null, 1) + '\n```\n' +
+    '(예시 문구는 형식 안내용이니 실제 내용으로 모두 바꿔 주세요.)';
 }
-function openRelAI() {
-  if (_relatedSelected.size < 2) return;
-  const cities = optimizeRoute(Array.from(_relatedSelected));
-  const nm = {}; cities.forEach(c => { const d = _findPlace(x => x.name === c); nm[c] = parseInt(d && d.nights) || 3; });
-  const old = document.getElementById('snap-modal'); if (old) old.remove();
-  const m = document.createElement('div'); m.id = 'snap-modal';
+function openItinAI() {
+  const { cities } = itinState;
+  if (!cities || !cities.length) { _showToast('도시를 먼저 선택해 주세요', '#f59e0b'); return; }
+  const old = document.getElementById('itin-ai-modal'); if (old) old.remove();
+  const m = document.createElement('div'); m.id = 'itin-ai-modal';
   m.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px;';
   const inp = 'width:100%;box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit;';
-  const btn = 'padding:8px 12px;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;';
-  const nightsRow = cities.map(c => '<span style="display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0">' + _esc2(c) + ' <input type="number" min="1" max="14" value="' + nm[c] + '" data-c="' + _esc2(c) + '" class="relai-n" style="width:46px;' + inp + 'padding:4px 6px"> 박</span>').join('');
+  const btn = 'padding:9px 13px;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;';
   m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:94vh;overflow:auto;padding:16px;">' +
-    '<div style="display:flex;justify-content:space-between"><b style="font-size:16px">✨ AI 상세 일정 · ' + _esc2(cities.join(' → ')) + '</b><button onclick="document.getElementById(\'snap-modal\').remove()" style="background:none;border:none;color:var(--fg2);font-size:20px;cursor:pointer">✕</button></div>' +
-    '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin:6px 0 8px">① 박수·요청 확인 → ② 프롬프트 복사해서 Claude에 붙여넣기 → ③ 답변(JSON)을 아래에 붙여넣고 적용</div>' +
-    '<div style="font-size:13px;margin-bottom:6px">' + nightsRow + '</div>' +
-    '<textarea id="relai-req" rows="2" placeholder="추가 요청 (선택)" style="' + inp + '">' + _esc2(_relReq) + '</textarea>' +
-    '<textarea id="relai-prompt" readonly rows="5" style="' + inp + ';margin-top:8px"></textarea>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'relai-prompt\')" style="' + btn + 'background:var(--accent);color:#fff">📋 프롬프트 복사</button><a href="https://claude.ai/new" target="_blank" rel="noopener" style="' + btn + 'background:#d97757;color:#fff">Claude 열기</a></div>' +
-    '<div style="font-size:14px;font-weight:800;margin:14px 0 6px">③ AI 답변(JSON)</div><textarea id="snap-text" rows="6" placeholder="Claude가 준 ```json … ``` 전체를 붙여넣기" style="' + inp + '"></textarea>' +
-    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button onclick="_snapApply(\'' + cities[0].replace(/'/g, "\\'") + '\')" style="' + btn + 'background:#22c55e;color:#fff">✅ 일정으로 만들기</button><span id="snap-status" style="font-size:12px;color:var(--fg2)"></span></div>' +
-    '<div style="font-size:11px;color:var(--fg3);margin-top:8px;line-height:1.5">※ 각 도시 카드의 Plan 탭에 저장돼요. 장소 좌표는 Plan에서 자동으로 찾고, 시간·가격은 AI 추정이라 출발 전 확인이 필요해요.</div></div>';
+    '<div style="display:flex;justify-content:space-between"><b style="font-size:16px">✨ AI 상세 일정 · ' + _esc2(cities.join(' → ')) + '</b><button onclick="document.getElementById(\'itin-ai-modal\').remove()" style="background:none;border:none;color:var(--fg2);font-size:20px;cursor:pointer">✕</button></div>' +
+    '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin:6px 0 8px">① 요청·참고자료 입력(선택) → ② 프롬프트 복사해서 AI에 붙여넣기 → ③ AI 답변(JSON)을 붙여넣고 적용</div>' +
+    '<div style="font-size:13px;font-weight:800;margin-bottom:4px">① 요청 · 참고자료 (선택)</div>' +
+    '<textarea id="iai-req" rows="3" placeholder="예) 2명, 부모님과, 걷기 적게, 맛집 위주 / 여행사 패키지 일정표를 그대로 붙여넣어도 돼요" style="' + inp + '">' + _esc2(_relReq) + '</textarea>' +
+    '<div style="font-size:13px;font-weight:800;margin:12px 0 4px">② 프롬프트</div>' +
+    '<textarea id="iai-prompt" readonly rows="5" style="' + inp + '"></textarea>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'iai-prompt\')" style="' + btn + 'background:var(--accent);color:#fff">📋 프롬프트 복사</button>' +
+    '<a href="https://claude.ai/new" target="_blank" rel="noopener" style="' + btn + 'background:#d97757;color:#fff">Claude</a>' +
+    '<a href="https://gemini.google.com/app" target="_blank" rel="noopener" style="' + btn + 'background:#4285f4;color:#fff">Gemini</a>' +
+    '<a href="https://chatgpt.com/" target="_blank" rel="noopener" style="' + btn + 'background:#10a37f;color:#fff">ChatGPT</a></div>' +
+    '<div style="font-size:13px;font-weight:800;margin:14px 0 4px">③ AI 답변(JSON)</div><textarea id="iai-result" rows="6" placeholder="AI가 준 ```json … ``` 전체를 붙여넣기" style="' + inp + '"></textarea>' +
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button onclick="_itinAIApply()" style="' + btn + 'background:#22c55e;color:#fff">✅ 일정 채우기</button><button onclick="_itinAIBasic()" style="' + btn + 'background:var(--bg3);color:var(--fg2);border:1px solid var(--border)">AI 없이 기본 데이터로 보기</button><span id="iai-status" style="font-size:12px;color:var(--fg2)"></span></div>' +
+    '<div style="font-size:11px;color:var(--fg3);margin-top:8px;line-height:1.5">※ 시간·가격은 AI 추정이라 출발 전 확인이 필요해요.</div></div>';
   document.body.appendChild(m);
-  const upd = () => {
-    const n2 = {}; cities.forEach(c => { n2[c] = nm[c]; });
-    m.querySelectorAll('.relai-n').forEach(i => { n2[i.dataset.c] = Math.max(1, parseInt(i.value) || 1); });
-    _relReq = document.getElementById('relai-req').value.trim();
-    document.getElementById('relai-prompt').value = _relAIPrompt(cities, n2, _relReq);
-  };
-  m.querySelectorAll('.relai-n').forEach(i => i.addEventListener('input', upd));
-  document.getElementById('relai-req').addEventListener('input', upd);
+  const upd = () => { _relReq = document.getElementById('iai-req').value.trim(); document.getElementById('iai-prompt').value = _itinAIPrompt(_relReq); };
+  document.getElementById('iai-req').addEventListener('input', upd);
   upd();
 }
-
+function _itinAIBasic() { itinState.aiData = null; const m = document.getElementById('itin-ai-modal'); if (m) m.remove(); generateAIPlan(); }
+function _itinAIApply() {
+  const st = document.getElementById('iai-status');
+  let s = document.getElementById('iai-result').value; const f = s.match(/```(?:json)?\s*([\s\S]*?)```/i); if (f) s = f[1];
+  let o = null; try { o = JSON.parse(s.trim()); } catch (e) {}
+  const list = o && Array.isArray(o.cities) ? o.cities : (o && o.format === 'trip-ai-1' ? [] : null);
+  if (!list || !list.length) { st.textContent = '⚠️ 형식이 맞지 않아요. 답변 전체를 그대로 붙여넣어 주세요'; return; }
+  const arr = x => Array.isArray(x) ? x.map(String).filter(Boolean) : (x ? [String(x)] : []);
+  const aiData = {};
+  list.forEach(c => {
+    if (!c || !c.city) return;
+    const b = c.budget || {};
+    aiData[c.city] = {
+      bestMonths: String(c.bestMonths || '확인 필요'), themes: arr(c.themes).map(x => x.replace(/^#/, '')),
+      budget: { flight: String(b.flight || '확인 필요'), hotel: String(b.hotel || '확인 필요'), food: String(b.food || '확인 필요'), transport: String(b.transport || '확인 필요'), misc: String(b.misc || b.etc || '확인 필요') },
+      mustSee: arr(c.mustSee), mustEat: arr(c.mustEat), dailyPlan: arr(c.dailyPlan), tips: String(c.tips || '')
+    };
+  });
+  const missing = itinState.cities.filter(c => !aiData[c]);
+  if (missing.length === itinState.cities.length) { st.textContent = '⚠️ 도시 이름이 맞지 않아요 (' + itinState.cities.join(', ') + ')'; return; }
+  itinState.aiData = aiData;
+  const m = document.getElementById('itin-ai-modal'); if (m) m.remove();
+  generateAIPlan();
+  if (missing.length) _showToast('답변에 없는 도시는 기본 데이터로 채웠어요: ' + missing.join(', '), '#f59e0b');
+}
 function startRelatedItinerary() {
   if (_relatedSelected.size < 2) return;
   const cities = Array.from(_relatedSelected);
@@ -5987,7 +6011,7 @@ function generateAIPlan() {
     // 도시별 데이터 수집
     const cityPlans = cities.map(city => {
       const nights = cityNights[city] || 3;
-      const data = CITY_AI_DATA[city] || buildGenericPlan(city, nights);
+      const data = (itinState.aiData && itinState.aiData[city]) || CITY_AI_DATA[city] || buildGenericPlan(city, nights);
       return { city, nights, data };
     });
 
