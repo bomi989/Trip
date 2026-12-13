@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v81</title><!-- v112 -->
+<title>나의 여행 지도 · v82</title><!-- v113 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -4745,7 +4745,8 @@ function openRelated(cityName) {
 function _renderRelatedContent() {
   const cityName = _relatedBaseCityName;
   const emoji = getEmoji(cityName);
-  const relCities = _relList(cityName).map(r => typeof r === 'string' ? r : r.name).filter(n => { const x = _findPlace(y => y.name === n); return !(x && (x.done || userCompleted[n] || (travelDates[n] && travelDates[n].done === true))); });
+  let relCities = _relList(cityName).map(r => typeof r === 'string' ? r : r.name).filter(n => { const x = _findPlace(y => y.name === n); return !(x && (x.done || userCompleted[n] || (travelDates[n] && travelDates[n].done === true))); });
+  relCities = relCities.map(n => [cityDist(cityName, n), n]).sort((a, b) => a[0] - b[0]).slice(0, 5).map(x => x[1]);
   Array.from(_relatedSelected).forEach(n => { if (n !== cityName && !relCities.includes(n)) _relatedSelected.delete(n); });
 
   let rows = '';
@@ -4755,7 +4756,6 @@ function _renderRelatedContent() {
   const baseCountry = baseRd ? (baseRd.region||"").replace(/^[^\s]+\s/, '') : '';
   rows += '<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(99,102,241,0.1);border-radius:12px;border:1px solid rgba(99,102,241,0.3);margin-bottom:8px">';
   rows += '<div style="width:22px;height:22px;border-radius:6px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:white;font-size:13px;flex-shrink:0">✓</div>';
-  rows += '<span style="font-size:22px">' + emoji + '</span>';
   rows += '<div style="flex:1;min-width:0">';
   rows += '<div style="font-weight:700;font-size:14px">' + cityName + ' <span style="font-size:11px;color:var(--accent);font-weight:600">기준 도시</span></div>';
   if (baseCountry) rows += '<div style="font-size:11px;color:var(--fg2)">' + baseCountry + '</div>';
@@ -4773,7 +4773,6 @@ function _renderRelatedContent() {
 
     rows += '<div onclick="_toggleRelatedCity(\'' + rcSafe + '\')" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg3);border-radius:12px;border:1px solid ' + (checked ? 'var(--accent)' : 'var(--border)') + ';margin-bottom:8px;cursor:pointer;transition:border-color .15s" id="related-row-' + rc.replace(/[^a-zA-Z0-9가-힣]/g,'_') + '">';
     rows += '<div style="width:22px;height:22px;border-radius:6px;border:2px solid ' + (checked ? 'var(--accent)' : 'var(--border)') + ';background:' + (checked ? 'var(--accent)' : 'transparent') + ';display:flex;align-items:center;justify-content:center;color:white;font-size:13px;flex-shrink:0;transition:all .15s">' + (checked ? '✓' : '') + '</div>';
-    rows += '<span style="font-size:22px">' + remoji + '</span>';
     rows += '<div style="flex:1;min-width:0">';
     rows += '<div style="font-weight:600;font-size:14px">' + rc + '</div>';
     if (country || status) rows += '<div style="font-size:11px;color:var(--fg2);margin-top:1px">' + country + (country && status ? ' · ' : '') + status + '</div>';
@@ -4786,7 +4785,7 @@ function _renderRelatedContent() {
 
   const content = document.getElementById('related-content');
   content.innerHTML =
-    '<div style="font-size:20px;font-weight:800;margin-bottom:2px">' + emoji + ' ' + cityName + ' 연관지</div>' +
+    '<div style="font-size:20px;font-weight:800;margin-bottom:2px">' + cityName + ' 연관지</div>' +
     '<div style="font-size:12px;color:var(--fg2);margin-bottom:16px">함께 묶어서 여행하면 좋은 곳들을 선택하세요</div>' +
     (relCities.length ? '' : '<div style="font-size:13px;color:var(--fg2);padding:10px 2px">아직 안 가 본 연관지가 없어요 🎉</div>') +
     rows +
@@ -4855,7 +4854,6 @@ function openItinAI() {
     '<div style="font-size:13px;font-weight:800;margin:12px 0 4px">② 프롬프트</div>' +
     '<textarea id="iai-prompt" readonly rows="5" style="' + inp + '"></textarea>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'iai-prompt\')" style="' + btn + 'background:var(--accent);color:#fff">📋 프롬프트 복사</button>' +
-    '<a href="https://claude.ai/new" target="_blank" rel="noopener" style="' + btn + 'background:#d97757;color:#fff">Claude</a>' +
     '<a href="https://gemini.google.com/app" target="_blank" rel="noopener" style="' + btn + 'background:#4285f4;color:#fff">Gemini</a>' +
     '<a href="https://chatgpt.com/" target="_blank" rel="noopener" style="' + btn + 'background:#10a37f;color:#fff">ChatGPT</a></div>' +
     '<div style="font-size:13px;font-weight:800;margin:14px 0 4px">③ AI 답변(JSON)</div><textarea id="iai-result" rows="6" placeholder="AI가 준 ```json … ``` 전체를 붙여넣기" style="' + inp + '"></textarea>' +
@@ -6028,6 +6026,7 @@ function generateAIPlan() {
   ensurePhotosLoaded();
   const btn = document.getElementById('ai-plan-btn');
   const result = document.getElementById('ai-plan-result');
+  result.style.cssText = 'display:none; margin-top:16px; background:var(--bg2); border-radius:16px; border:1px solid var(--border); padding:20px';
   btn.textContent = '⏳ 일정 생성 중...';
   btn.disabled = true;
 
@@ -6127,9 +6126,14 @@ function generateAIPlan() {
       window._lastAIPlans[city] = data.dailyPlan.slice(0, nights);
     });
 
-    result.style.display = 'block';
+    result.style.cssText = 'display:block; position:fixed; inset:0; z-index:10002; background:var(--bg); overflow:auto; -webkit-overflow-scrolling:touch; padding:0 0 60px; margin:0; border:none; border-radius:0';
     result.innerHTML = `
-      <div style="font-size:16px; font-weight:800; margin-bottom:16px">✨ AI 상세 일정</div>
+      <div style="position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--border); padding:max(12px, env(safe-area-inset-top,0px)) 16px 12px; display:flex; align-items:center; gap:12px">
+        <button onclick="document.getElementById('ai-plan-result').style.display='none'" style="width:38px; height:38px; border-radius:50%; background:var(--bg2); border:1px solid var(--border); color:var(--fg); font-size:18px; cursor:pointer; flex-shrink:0">←</button>
+        <div style="font-size:17px; font-weight:800; flex:1; min-width:0">✨ AI 상세 일정</div>
+        <button onclick="saveItinerary()" style="padding:8px 16px; background:var(--accent); color:white; border:none; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer">저장</button>
+      </div>
+      <div style="max-width:720px; margin:0 auto; padding:16px 16px 0">
 
       <!-- 요약 -->
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px">
@@ -6155,7 +6159,9 @@ function generateAIPlan() {
       ${cityDetailHTML}
 
       <div style="font-size:11px; color:var(--fg3); text-align:center; margin-top:4px">* 경비는 성수기·항공사·숙박 등급에 따라 달라질 수 있어요</div>
+      </div>
     `;
+    result.scrollTop = 0;
 
     btn.innerHTML = '<span>✨</span> AI로 상세 일정 짜기';
     btn.disabled = false;
@@ -6164,8 +6170,7 @@ function generateAIPlan() {
     const iview = document.getElementById('itinerary-view');
     if (iview) {
       setTimeout(() => {
-        const resultTop = result.offsetTop;
-        iview.scrollTo({ top: resultTop - 20, behavior: 'smooth' });
+        /* AI 결과는 별도 페이지로 표시 */
       }, 50);
     }
     } catch(err) {
