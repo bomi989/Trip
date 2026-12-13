@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v90</title><!-- v121 -->
+<title>나의 여행 지도 · v91</title><!-- v122 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -4703,6 +4703,39 @@ document.addEventListener('click', e => {
 let _relatedBaseCityName = '';
 let _relatedSelected = new Set();
 
+// ── 도시 좌표 자동 채움 (구글 장소 검색, 1회 저장) ──
+let _geoBusy = false; const _geoTried = new Set();
+(function () { try { const o = JSON.parse(localStorage.getItem('trip_cityLL') || '{}'); Object.keys(o).forEach(k => { if (!cityLatLng[k]) cityLatLng[k] = o[k]; }); } catch (e) {} })();
+async function _geoFillCities() {
+  if (_geoBusy) return; _geoBusy = true;
+  try {
+    const list = (typeof _customPlaces !== 'undefined' ? _customPlaces : []).map(d => ({ name: d.name, region: d.region || '' }));
+    Object.keys(RELATED).forEach(k => { const host = _findPlace(x => x.name === k); const reg = host ? (host.region || '') : ''; (RELATED[k].related || []).forEach(r => list.push({ name: typeof r === 'string' ? r : r.name, region: reg })); });
+    const seenN = new Set();
+    const miss = list.filter(d => d && d.name && !seenN.has(d.name) && (seenN.add(d.name), true) && !cityLatLng[d.name] && !_geoTried.has(d.name));
+    if (!miss.length) return;
+    if (_gmState === 'idle') await _gmLoad(); else if (_gmState === 'loading') await _gmLoad();
+    if (_gmState !== 'ready') return;
+    const saved = JSON.parse(localStorage.getItem('trip_cityLL') || '{}'); let n = 0;
+    for (const d of miss.slice(0, 60)) {
+      _geoTried.add(d.name);
+      const country = (d.region || '').replace(/^[^\s]+\s/, '');
+      const q = d.name.replace(/[()（）]/g, ' ').replace(/\s+/g, ' ').trim() + ' ' + country;
+      try {
+        const r = await _placesSearch(q);
+        if (r && r[0]) { cityLatLng[d.name] = [Math.round(r[0].lat * 100) / 100, Math.round(r[0].lng * 100) / 100]; saved[d.name] = cityLatLng[d.name]; n++; }
+      } catch (e) { console.warn('좌표 검색 실패', d.name, e); }
+    }
+    if (n) { try { localStorage.setItem('trip_cityLL', JSON.stringify(saved)); } catch (e) {}
+      try { if (_dbRef) await _dbRef.collection('_meta').doc('cityCoords').set({ coords: saved, updatedAt: Date.now() }); } catch (e) {} }
+  } finally { _geoBusy = false; }
+}
+function _geoFillSoon() { clearTimeout(window._geoT); window._geoT = setTimeout(_geoFillCities, 4000); }
+async function _geoLoadSaved() {
+  try { if (!_dbRef) return; const s = await _dbRef.collection('_meta').doc('cityCoords').get(); if (s && s.exists) { const c = (s.data() || {}).coords || {}; Object.keys(c).forEach(k => { if (!cityLatLng[k]) cityLatLng[k] = c[k]; }); try { localStorage.setItem('trip_cityLL', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('trip_cityLL') || '{}'), c))); } catch (e) {} } } catch (e) {}
+}
+setTimeout(async () => { await _geoLoadSaved(); _geoFillSoon(); }, 3500);
+
 function _relList(name) {
   const out = []; const seen = new Set();
   const rel = RELATED[name];
@@ -6634,6 +6667,7 @@ var RELATED = {
 };
 
 function renderGallery(filter) {
+  try { _geoFillSoon(); } catch (e) {}
   window._starCities = []; // 매 렌더마다 초기화
   ensurePhotosLoaded();
   // 하위 호환: filter 인자가 있으면 _statusFilter/_continentFilter 업데이트
