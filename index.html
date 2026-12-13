@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v100</title><!-- v131 -->
+<title>나의 여행 지도 · v101</title><!-- v132 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10022,15 +10022,39 @@ function _normCity(s) {
   return r.length >= 2 ? r : t;
 }
 function _allCardNames() { return [...new Set([...travelData, ..._customPlaces].map(x => x.name))]; }
+function _cardAliases(name) {
+  const s = new Set(), raw = String(name || '');
+  const add = x => { const n = _normCity(x); if (n && n.length >= 2) s.add(n); };
+  add(raw);
+  (raw.match(/\(([^)]*)\)/g) || []).forEach(p => p.slice(1, -1).split(/[\/·,，、]/).forEach(add));
+  raw.replace(/\(.*?\)/g, '').split(/[\/·,，、]/).forEach(add);
+  return [...s];
+}
+function _cardLL(nm) {
+  const a = cityLatLng[nm]; if (a) return Array.isArray(a) ? { lat: a[0], lng: a[1] } : { lat: a.lat, lng: a.lng };
+  const p = _customPlaces.find(x => x.name === nm); if (p && p.lat != null && p.lng != null && !isNaN(+p.lat)) return { lat: +p.lat, lng: +p.lng };
+  return null;
+}
 function _matchCard(name) {
   const names = _allCardNames();
   if (names.includes(name)) return name;
   const n = _normCity(name);
   let m = names.filter(x => _normCity(x) === n);
   if (m.length) return m[0];
+  // 별칭 일치: 괄호 안 이름·구분자(/ · ,)로 나뉜 이름까지 비교 (예: 계림 → 구이린(계림))
+  const qa = _cardAliases(name);
+  m = names.filter(x => _cardAliases(x).some(a => qa.includes(a)));
+  if (m.length) return m[0];
   if (n.length >= 2) {
-    m = names.filter(x => { const k = _normCity(x); return k.length >= 2 && (k.includes(n) || n.includes(k)); });
+    m = names.filter(x => _cardAliases(x).some(k => k.length >= 2 && qa.some(q => q.length >= 2 && (k.includes(q) || q.includes(k)))));
     if (m.length) return m.sort((a, b) => Math.abs(a.length - name.length) - Math.abs(b.length - name.length))[0];
+  }
+  // 위치 일치: 이름이 달라도(영문·현지어·다른 표기) 15km 안에 있는 카드면 같은 곳으로 본다
+  const c = _planCurrentCity;
+  if (c && c.name === name && c.lat != null && c.lng != null) {
+    let best = null, bd = 15;
+    names.forEach(x => { const ll = _cardLL(x); if (!ll) return; const d = _hav({ lat: c.lat, lng: c.lng }, ll); if (d < bd) { bd = d; best = x; } });
+    if (best) return best;
   }
   return null;
 }
@@ -10041,15 +10065,23 @@ let _planAIMap = {};
 try { _planAIMap = JSON.parse(localStorage.getItem('planAIv2') || '{}'); } catch (e) {}
 function _persistPlanAI() { try { localStorage.setItem('planAIv2', JSON.stringify(_planAIMap)); } catch (e) {} }
 
+function _planPickCard(v) {
+  const c = _planCurrentCity; if (!c) return;
+  if (!v) { delete c.cardManual; c.card = null; } else { c.card = v; c.cardManual = true; }
+  _updatePlanLinkStatus();
+}
 function _updatePlanLinkStatus() {
   const el = document.getElementById('plan-link-status'); if (!el) return;
   const c = _planCurrentCity;
   if (!c) { el.innerHTML = '도시를 검색하면 갤러리 카드와 자동 연동돼요'; return; }
-  const card = _matchCard(c.name);
+  const card = c.cardManual ? c.card : _matchCard(c.name);
   c.card = card;
-  el.innerHTML = card
-    ? '🔗 <b>' + _esc2(card) + '</b> 카드와 연동' + (cityItineraries[card] && cityItineraries[card].v2 ? ' · 저장된 일정 있음' : '')
-    : '🆕 <b>' + _esc2(_baseCityName(c.name)) + '</b> 카드 없음 — 저장 시 새 여행지 추가 창이 열려요';
+  const names = _allCardNames().sort((a, b) => a.localeCompare(b, 'ko'));
+  const sel = '<select onchange="_planPickCard(this.value)" style="margin-top:6px;width:100%;box-sizing:border-box;padding:7px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:12px;font-family:inherit"><option value="">' + (c.cardManual ? '↩︎ 자동 연결로 되돌리기' : '다른 카드로 직접 연결…') + '</option>' +
+    names.map(x => '<option value="' + _esc2(x) + '"' + (x === card ? ' selected' : '') + '>' + _esc2(x) + '</option>').join('') + '</select>';
+  el.innerHTML = (card
+    ? '🔗 <b>' + _esc2(card) + '</b> 카드와 연동' + (c.cardManual ? ' (직접 선택)' : '') + (cityItineraries[card] && cityItineraries[card].v2 ? ' · 저장된 일정 있음' : '')
+    : '🆕 <b>' + _esc2(_baseCityName(c.name)) + '</b> 카드 없음 — 저장 시 새 여행지 추가 창이 열려요') + sel;
 }
 (function () {
   const o = _setPlanCity;
@@ -10140,7 +10172,7 @@ async function savePlanToCard() {
   const c = _planCurrentCity;
   if (!c) { _showToast('먼저 도시를 검색하세요', '#f59e0b'); return; }
   if (!_planDays.some(d => d.spots.length) && !(_planAIMap[c.name])) { _showToast('저장할 일정이 없어요', '#f59e0b'); return; }
-  const card = _matchCard(c.name);
+  const card = c.card || _matchCard(c.name);
   if (card) { try { await _commitPlan(card); } catch (e) { console.warn(e); _showToast('저장 실패: ' + (e.message || e), '#ef4444'); } return; }
   // 카드가 없으면 '새 여행지 추가' 창을 자동으로 띄운다 → 저장하면 일정이 자동 반영
   _pendingPlanLink = { planName: c.name };
