@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v92</title><!-- v123 -->
+<title>나의 여행 지도 · v93</title><!-- v124 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -5302,9 +5302,52 @@ function openCityItinerary(cityName) {
     }
   }
 
-  document.getElementById('ci-body').innerHTML = bodyHTML;
+  // 예전 방식으로 AI 일정이 일정표(days)에 섞여 저장된 경우 → AI 탭으로 분리
+  if (itin && itin.fromAI && !itin.aiPlan && (itin.days || []).length && itin.days.every(x => !('content' in x))) {
+    itin.aiPlan = { days: itin.days.map(x => x.plan), nights: itin.days.length, savedAt: itin.savedAt || '' };
+    itin.days = []; delete itin.fromAI;
+    if (!isDone) bodyHTML = '<div style="text-align:center;padding:40px 20px;color:var(--fg2)"><div style="font-size:36px;margin-bottom:12px">🗺️</div><div style="font-size:15px;font-weight:600">아직 일정표가 없어요</div><div style="font-size:13px;margin-top:6px">AI 추천 일정은 위 탭에서 볼 수 있어요</div></div>';
+    else bodyHTML = bodyHTML.replace(/id="ci-day-list"([^>]*)>[\s\S]*?<\/div>\s*<button onclick="addCiDay/, (m0, a) => 'id="ci-day-list"' + a + '>' + _ciRenderDays([], nights) + '</div>\n      <button onclick="addCiDay');
+  }
+  const ap = itin && itin.aiPlan;
+  const tabBtn = (id, label, on) => '<button id="ci-tab-' + id + '" onclick="_ciTab(\'' + id + '\')" style="flex:1;padding:10px 6px;border-radius:10px;border:1px solid ' + (on ? 'var(--accent)' : 'var(--border)') + ';background:' + (on ? 'rgba(99,102,241,.15)' : 'var(--bg3)') + ';color:' + (on ? 'var(--accent)' : 'var(--fg2)') + ';font-size:14px;font-weight:700;cursor:pointer">' + label + '</button>';
+  document.getElementById('ci-body').innerHTML =
+    '<div style="display:flex;gap:8px;margin-bottom:14px">' + tabBtn('main', '📝 일정표', true) + tabBtn('ai', '✨ AI 추천 일정' + (ap ? ' ●' : ''), false) + '</div>' +
+    '<div id="ci-pane-main">' + bodyHTML + '</div>' +
+    '<div id="ci-pane-ai" style="display:none">' + _ciAIPane(ap) + '</div>';
+  const _ft0 = document.getElementById('ci-foot'); if (_ft0) _ft0.style.display = 'flex';
   const modal = document.getElementById('city-itinerary-modal');
   modal.style.display = 'flex';
+}
+
+function _ciTab(which) {
+  ['main', 'ai'].forEach(id => {
+    const on = id === which, b = document.getElementById('ci-tab-' + id), pn = document.getElementById('ci-pane-' + id);
+    if (pn) pn.style.display = on ? 'block' : 'none';
+    if (b) { b.style.borderColor = on ? 'var(--accent)' : 'var(--border)'; b.style.background = on ? 'rgba(99,102,241,.15)' : 'var(--bg3)'; b.style.color = on ? 'var(--accent)' : 'var(--fg2)'; }
+  });
+  const ft = document.getElementById('ci-foot'); if (ft) ft.style.display = which === 'main' ? 'flex' : 'none';
+}
+
+function _ciAIPane(ap) {
+  if (!ap || !(ap.days || []).length) {
+    return '<div style="text-align:center;padding:40px 20px;color:var(--fg2)"><div style="font-size:36px;margin-bottom:12px">✨</div><div style="font-size:15px;font-weight:600;margin-bottom:8px">저장된 AI 추천 일정이 없어요</div><div style="font-size:13px;line-height:1.6">연관지에서 AI 상세 일정을 만든 뒤 저장하면<br>여기에 따로 보관돼요</div></div>';
+  }
+  const e = _esc2, box = 'background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px';
+  let h = '<div style="font-size:12px;color:var(--fg2);margin-bottom:10px">저장일 ' + e(ap.savedAt || '') + (ap.startDate ? ' · 출발 ' + e(ap.startDate) : '') + ' · ' + (ap.nights || ap.days.length) + '박</div>';
+  if (ap.best) h += '<div style="' + box + '"><b style="font-size:13px">📅 추천 시기</b><div style="font-size:14px;margin-top:4px">' + e(ap.best) + '</div></div>';
+  if (ap.themes && ap.themes.length) h += '<div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap">' + ap.themes.map(x => '<span style="font-size:12px;background:rgba(99,102,241,.12);color:var(--accent);border-radius:20px;padding:3px 10px">' + e(x) + '</span>').join('') + '</div>';
+  if (ap.budget) {
+    const L = { flight: '🧳 교통편', hotel: '🏨 숙박', food: '🍜 식비', transport: '🚇 시내교통/일', misc: '🎟️ 기타' };
+    h += '<div style="' + box + '"><b style="font-size:13px">💰 예상 경비</b><table style="width:100%;margin-top:6px;font-size:13px;border-collapse:collapse">' +
+      Object.keys(L).filter(k => ap.budget[k]).map(k => '<tr><td style="padding:3px 8px 3px 0;color:var(--fg2);white-space:nowrap;vertical-align:top">' + L[k] + '</td><td style="padding:3px 0">' + e(ap.budget[k]) + '</td></tr>').join('') + '</table></div>';
+  }
+  if ((ap.mustSee || []).length) h += '<div style="' + box + '"><b style="font-size:13px">📍 꼭 볼 곳</b><div style="font-size:13px;margin-top:4px;line-height:1.7">' + ap.mustSee.map(e).join(' · ') + '</div></div>';
+  if ((ap.mustEat || []).length) h += '<div style="' + box + '"><b style="font-size:13px">🍽️ 꼭 먹을 것</b><div style="font-size:13px;margin-top:4px;line-height:1.7">' + ap.mustEat.map(e).join(' · ') + '</div></div>';
+  h += '<div style="font-size:13px;font-weight:700;margin:12px 0 6px">🗓️ 일별 일정</div><div style="display:flex;flex-direction:column;gap:8px">' +
+    ap.days.map((pl, i) => '<div style="display:flex;gap:8px;align-items:flex-start"><span style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(99,102,241,.12);border-radius:5px;padding:3px 8px;white-space:nowrap;margin-top:3px">Day' + (i + 1) + '</span><div style="font-size:13px;padding:6px 0;line-height:1.6">' + e(pl) + '</div></div>').join('') + '</div>';
+  if (ap.tips) h += '<div style="' + box + ';margin-top:12px"><b style="font-size:13px">💡 팁</b><div style="font-size:13px;margin-top:4px;line-height:1.6">' + e(ap.tips) + '</div></div>';
+  return h;
 }
 
 // days 배열을 day 번호로 그룹핑해서 렌더링
@@ -5476,20 +5519,21 @@ async function saveCityItinerary() {
 // AI 일정 저장 시 도시별 일정표에도 자동 반영
 function saveAIToCity(city, dayPlans) {
   const existing = cityItineraries[city] || {};
-  cityItineraries[city] = {
-    ...existing,
-    days: dayPlans.map((plan, i) => ({ day: i+1, plan })),
-    totalNights: dayPlans.length,
+  const ad = (itinState.aiData && itinState.aiData[city]) || (typeof CITY_AI_DATA !== 'undefined' && CITY_AI_DATA[city]) || {};
+  const aiPlan = {
+    days: dayPlans.slice(),
+    nights: dayPlans.length,
     savedAt: new Date().toLocaleDateString('ko-KR'),
-    fromAI: true,
+    startDate: itinState.startDate || null,
+    best: itinState.aiBest || ad.bestMonths || '',
+    themes: ad.themes || [], budget: ad.budget || null,
+    mustSee: ad.mustSee || [], mustEat: ad.mustEat || [], tips: ad.tips || ''
   };
-  // DB 저장 (백그라운드)
+  cityItineraries[city] = Object.assign({}, existing, { aiPlan });
+  try { localStorage.setItem('cityItineraries', JSON.stringify(cityItineraries)); } catch (e) {}
   if (_dbRef) {
-    _dbRef.collection('cityItineraries').doc(_safeDocId(city)).set({
-      city,
-      ...cityItineraries[city],
-      updatedAt: Date.now()
-    }).catch(e => console.warn('cityItinerary DB 저장 실패:', e));
+    _dbRef.collection('cityItineraries').doc(_safeDocId(city)).set(Object.assign({ city }, cityItineraries[city], { updatedAt: Date.now() }))
+      .catch(e => console.warn('cityItinerary DB 저장 실패:', e));
   }
 }
 
@@ -6775,7 +6819,7 @@ function renderGallery(filter) {
     if (travelDates[d.name]?.start && !travelDates[d.name]?.end) d = Object.assign({}, d, { nights: '당일치기' });
     const emoji = getEmoji(d.name);
     const country = (d.region||"").replace(/^[^\s]+\s/, '');
-    const hasItinerary = !!(cityItineraries && cityItineraries[d.name] && cityItineraries[d.name].days && cityItineraries[d.name].days.length);
+    const hasItinerary = !!(cityItineraries && cityItineraries[d.name] && ((cityItineraries[d.name].days && cityItineraries[d.name].days.length) || cityItineraries[d.name].aiPlan));
     const _ul = getUserLedger(d.name);
     const hasLedger = !!(typeof DOWNLOAD_DATA !== 'undefined' && DOWNLOAD_DATA[d.name]) || !!(_ul && _ul.items && _ul.items.length);
     const _customPhotoUrl = _photoOf(d.name);
