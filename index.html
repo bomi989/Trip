@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v101</title><!-- v132 -->
+<title>나의 여행 지도 · v103</title><!-- v134 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1362,6 +1362,7 @@ body {
 }
 .ledger-total-preview b { color:var(--accent); }
 
+.gallery-card-links>button,.gallery-card-links>a{flex:1 1 0!important;min-width:0;box-sizing:border-box;height:44px;padding:0 4px!important;border-width:1.5px!important;border-style:solid!important;display:flex!important;align-items:center;justify-content:center;font-size:16px!important;font-weight:700;white-space:nowrap;border-radius:8px;line-height:1}
 .gallery-link-btn {
   flex: 1;
   text-align: center;
@@ -6385,6 +6386,7 @@ async function saveItinerary() {
 
   // AI 일정이 생성됐으면 도시별 일정표에도 자동 반영
   const aiResult = document.getElementById('ai-plan-result');
+  const _wasAI = !!(aiResult && aiResult.style.display !== 'none');
   if (aiResult && aiResult.style.display !== 'none' && window._lastAIPlans) {
     Object.entries(window._lastAIPlans).forEach(([city, dayPlans]) => {
       saveAIToCity(city, dayPlans);
@@ -6394,6 +6396,7 @@ async function saveItinerary() {
   renderSavedPlans();
   document.querySelectorAll('button[onclick="saveItinerary()"]').forEach(btn => { btn.textContent = '저장됨 ✓'; btn.style.background = '#22c55e'; setTimeout(() => { btn.textContent = '저장'; btn.style.background = ''; }, 2000); });
   try { _showToast('✅ 저장했어요 (' + cities.join(' → ') + ')' + (itinState.aiData ? ' · AI 일정 포함' : ''), '#22c55e'); } catch (e) {}
+  if (_wasAI) setTimeout(() => { const r = document.getElementById('ai-plan-result'); if (r) r.style.display = 'none'; }, 500);
 }
 
 function openBooking() {
