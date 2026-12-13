@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v103</title><!-- v134 -->
+<title>나의 여행 지도 · v104</title><!-- v135 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -6396,7 +6396,12 @@ async function saveItinerary() {
   renderSavedPlans();
   document.querySelectorAll('button[onclick="saveItinerary()"]').forEach(btn => { btn.textContent = '저장됨 ✓'; btn.style.background = '#22c55e'; setTimeout(() => { btn.textContent = '저장'; btn.style.background = ''; }, 2000); });
   try { _showToast('✅ 저장했어요 (' + cities.join(' → ') + ')' + (itinState.aiData ? ' · AI 일정 포함' : ''), '#22c55e'); } catch (e) {}
-  if (_wasAI) setTimeout(() => { const r = document.getElementById('ai-plan-result'); if (r) r.style.display = 'none'; }, 500);
+  if (_wasAI) setTimeout(() => {
+    try { closeItinerary(); } catch (e) {}
+    ['itin-ai-modal', 'mix-modal', 'related-modal'].forEach(id => { const el = document.getElementById(id); if (el) { if (el.id === 'itin-ai-modal') el.remove(); else el.style.display = 'none'; } });
+    try { showPage('gallery'); renderGallery(currentFilter || 'all'); } catch (e) {}
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }, 500);
 }
 
 function openBooking() {
