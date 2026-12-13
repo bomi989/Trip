@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v106</title><!-- v137 -->
+<title>나의 여행 지도 · v107</title><!-- v138 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -365,8 +365,9 @@
           if (res.changed) return doneChanged(true);
         }
       } else {
+        var _empty = localDocCount() === 0; // 이 기기에 데이터가 하나도 없으면 증분이 아니라 전체를 받아옴
         await push();
-        var r2 = await pull(false);
+        var r2 = await pull(_empty);
         if (r2.changed) return doneChanged(isStartup);
       }
       lastOk = Date.now(); setState('ok', '동기화됨'); hideGate(); afterPhotos();
@@ -520,7 +521,7 @@
   async function syncNow() {
     if (!client || !session) return;
     setState('syncing', '동기화 중…');
-    try { await push(); var r = await pull(false); lastOk = Date.now(); setState('ok', '동기화됨'); if (r.changed) showBanner(); }
+    try { var _e = localDocCount() === 0; await push(); var r = await pull(_e); lastOk = Date.now(); setState('ok', '동기화됨'); if (r.changed) showBanner(); }
     catch (e) { setState('error', err(e)); }
   }
   async function signIn(email, pw) {
