@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v96</title><!-- v127 -->
+<title>나의 여행 지도 · v97</title><!-- v128 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -5315,7 +5315,7 @@ function openCityItinerary(cityName) {
   document.getElementById('ci-body').innerHTML =
     '<div style="display:flex;gap:8px;margin-bottom:14px">' + tabBtn('main', '📝 일정표', true) + tabBtn('ai', '✨ AI 추천 일정' + (ap ? ' ●' : ''), false) + '</div>' +
     '<div id="ci-pane-main">' + bodyHTML + '</div>' +
-    '<div id="ci-pane-ai" style="display:none">' + _ciAIPane(ap) + '</div>';
+    '<div id="ci-pane-ai" style="display:none">' + _ciAIPane(ap, cityName) + '</div>';
   const _ft0 = document.getElementById('ci-foot'); if (_ft0) _ft0.style.display = 'flex';
   const modal = document.getElementById('city-itinerary-modal');
   modal.style.display = 'flex';
@@ -5330,12 +5330,12 @@ function _ciTab(which) {
   const ft = document.getElementById('ci-foot'); if (ft) ft.style.display = which === 'main' ? 'flex' : 'none';
 }
 
-function _ciAIPane(ap) {
+function _ciAIPane(ap, city) {
   if (!ap || !(ap.days || []).length) {
     return '<div style="text-align:center;padding:40px 20px;color:var(--fg2)"><div style="font-size:36px;margin-bottom:12px">✨</div><div style="font-size:15px;font-weight:600;margin-bottom:8px">저장된 AI 추천 일정이 없어요</div><div style="font-size:13px;line-height:1.6">연관지에서 AI 상세 일정을 만든 뒤 저장하면<br>여기에 따로 보관돼요</div></div>';
   }
   const e = _esc2, box = 'background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px';
-  let h = '<div style="font-size:12px;color:var(--fg2);margin-bottom:10px">저장일 ' + e(ap.savedAt || '') + (ap.startDate ? ' · 출발 ' + e(ap.startDate) : '') + ' · ' + ap.days.length + '일</div>';
+  let h = (city ? '<button data-city="' + e(city) + '" onclick="openCityV2Prompt(this.dataset.city)" style="width:100%;margin-bottom:12px;padding:11px;border-radius:10px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);font-size:14px;font-weight:800;cursor:pointer">🗂️ 시간대별 상세 일정으로 만들기</button>' : '') + '<div style="font-size:12px;color:var(--fg2);margin-bottom:10px">저장일 ' + e(ap.savedAt || '') + (ap.startDate ? ' · 출발 ' + e(ap.startDate) : '') + ' · ' + ap.days.length + '일</div>';
   if (ap.best) h += '<div style="' + box + '"><b style="font-size:13px">📅 추천 시기</b><div style="font-size:14px;margin-top:4px">' + e(ap.best) + '</div></div>';
   if (ap.themes && ap.themes.length) h += '<div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap">' + ap.themes.map(x => '<span style="font-size:12px;background:rgba(99,102,241,.12);color:var(--accent);border-radius:20px;padding:3px 10px">' + e(x) + '</span>').join('') + '</div>';
   if (ap.budget) {
@@ -6220,6 +6220,7 @@ function generateAIPlan() {
           <span style="font-size:12px; color:var(--fg2)">${countryStr} · ${nights}박</span>
         </div>
         ${photoSrc ? `<div style="margin-bottom:12px; border-radius:12px; overflow:hidden; max-height:180px"><img src="${photoSrc}" alt="${city}" style="width:100%; height:180px; object-fit:cover; display:block"></div>` : `<div class="ai-wiki" data-city="${_esc2(city)}" style="display:none; margin-bottom:12px; border-radius:12px; overflow:hidden; max-height:180px"></div>`}
+        <button data-city="${_esc2(city)}" onclick="openCityV2Prompt(this.dataset.city)" style="width:100%; margin-bottom:12px; padding:11px; border-radius:10px; border:1px solid var(--accent); background:rgba(99,102,241,.12); color:var(--accent); font-size:14px; font-weight:800; cursor:pointer">🗂️ 다른 카드처럼 시간대별 상세 일정 만들기</button>
         <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:12px">
           ${days.map((plan, i) => `
           <div style="display:flex; gap:10px; align-items:flex-start">
@@ -10236,6 +10237,84 @@ function openAIRecommend() {
   ['air-origin', 'air-people', 'air-when', 'air-style', 'air-nights', 'air-level'].forEach(id => { const e = document.getElementById(id); e.oninput = upd; e.onchange = upd; });
   upd();
 }
+// ── 연관지 AI 추천 → 다른 카드와 같은 형식(시간대별 상세 일정)으로 만들기 ──
+function _cv2Src(city) {
+  const ap = (cityItineraries[city] || {}).aiPlan || {};
+  const ad = (itinState.aiData && itinState.aiData[city]) || {};
+  const plans = (window._lastAIPlans && window._lastAIPlans[city]) || ap.days || ad.dailyPlan || [];
+  const idx = (itinState.cities || []).indexOf(city);
+  let nights = idx >= 0 ? (itinState.cityNights || {})[city] : null;
+  if (nights == null) nights = ap.nights != null ? ap.nights : Math.max(plans.length - 1, 0);
+  const sd = itinState.startDate || ap.startDate || '';
+  const mm = sd && String(sd).match(/(\d{4})-(\d{1,2})/);
+  return {
+    nights: nights || 1, plans,
+    when: mm ? mm[1] + '년 ' + (+mm[2]) + '월' : (itinState.aiBest || ap.best || ad.bestMonths || '미정'),
+    themes: ad.themes || ap.themes || [], mustSee: ad.mustSee || ap.mustSee || [], mustEat: ad.mustEat || ap.mustEat || []
+  };
+}
+function _cv2Prompt() {
+  const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  const city = document.getElementById('cv2-modal').dataset.city, s = _cv2Src(city);
+  const x = { city: _baseCityName(city), origin: g('cv2-origin') || '서울(인천공항)', people: g('cv2-people') || '2', when: g('cv2-when') || '미정',
+    style: g('cv2-style') || '대표 명소와 맛집의 균형', nights: parseInt(g('cv2-nights')) || 1, level: g('cv2-level') || '보통' };
+  let pr = _prompt2(x);
+  if (s.plans.length) {
+    const ref = '[참고] 이미 추천받은 대략 일정입니다. 이 흐름과 장소를 바탕으로 시간대별로 더 촘촘하게 발전시켜주세요.\n' +
+      s.plans.map((pl, i) => 'DAY' + (i + 1) + ': ' + pl).join('\n') + '\n\n';
+    pr = pr.replace('[작성 규칙]', ref + '[작성 규칙]');
+  }
+  document.getElementById('cv2-prompt').value = pr;
+}
+function openCityV2Prompt(city) {
+  const old = document.getElementById('cv2-modal'); if (old) old.remove();
+  const s = _cv2Src(city);
+  const m = document.createElement('div'); m.id = 'cv2-modal'; m.dataset.city = city;
+  m.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px;';
+  const inp = 'width:100%;box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit;';
+  const btn = 'padding:8px 12px;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;';
+  const lab = 'font-size:13px;color:var(--fg2);margin:0 0 4px;display:block';
+  const style0 = [s.themes.join(', '), s.mustSee.length ? '꼭 볼 곳: ' + s.mustSee.join(', ') : '', s.mustEat.length ? '꼭 먹을 것: ' + s.mustEat.join(', ') : ''].filter(Boolean).join(' / ');
+  m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:94vh;overflow:auto;padding:16px">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">🗂️ ' + _esc2(city) + ' 상세 일정 (카드 형식)</b><button onclick="document.getElementById(\'cv2-modal\').remove()" style="background:none;border:none;color:var(--fg2);font-size:22px;cursor:pointer">×</button></div>' +
+    '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin:6px 0 10px">추천받은 일정을 바탕으로 다른 카드와 같은 형식(시간대별 항목·예산·A/B안·항공·숙소)으로 만들어요. ① 프롬프트 복사 → ② Gemini/ChatGPT에 붙여넣기 → ③ 답변 JSON 붙여넣고 저장</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+    '<div><span style="' + lab + '">출발지</span><input id="cv2-origin" value="서울(인천공항)" style="' + inp + '"></div>' +
+    '<div><span style="' + lab + '">인원</span><input id="cv2-people" type="number" min="1" value="2" style="' + inp + '"></div>' +
+    '<div><span style="' + lab + '">시기</span><input id="cv2-when" value="' + _esc2(s.when) + '" style="' + inp + '"></div>' +
+    '<div><span style="' + lab + '">박 수</span><input id="cv2-nights" type="number" min="0" max="20" value="' + s.nights + '" style="' + inp + '"></div>' +
+    '<div><span style="' + lab + '">예산 수준</span><select id="cv2-level" style="' + inp + '"><option>가성비</option><option selected>보통</option><option>여유로움</option><option>럭셔리</option></select></div></div>' +
+    '<span style="' + lab + ';margin-top:8px">취향·꼭 넣을 것</span><input id="cv2-style" value="' + _esc2(style0) + '" placeholder="미식, 온천, 쇼핑…" style="' + inp + '">' +
+    '<textarea id="cv2-prompt" readonly rows="5" style="' + inp + ';margin-top:8px"></textarea>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'cv2-prompt\')" style="' + btn + 'background:var(--accent);color:#fff">📋 프롬프트 복사</button>' +
+    '<a href="https://gemini.google.com/app" target="_blank" rel="noopener" style="' + btn + 'background:#4285f4;color:#fff">Gemini 열기</a> <a href="https://chatgpt.com/" target="_blank" rel="noopener" style="' + btn + 'background:#10a37f;color:#fff">ChatGPT 열기</a></div>' +
+    '<div style="font-size:14px;font-weight:800;margin:14px 0 6px">AI 답변(JSON)</div>' +
+    '<textarea id="cv2-result" rows="6" placeholder="AI가 준 ```json … ``` 전체를 붙여넣으세요" style="' + inp + '"></textarea>' +
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button onclick="_cv2Apply()" style="' + btn + 'background:#22c55e;color:#fff">✅ 카드에 저장</button><span id="cv2-status" style="font-size:12px;color:var(--fg2)"></span></div></div>';
+  document.body.appendChild(m);
+  ['cv2-origin', 'cv2-people', 'cv2-when', 'cv2-style', 'cv2-nights', 'cv2-level'].forEach(id => { const e = document.getElementById(id); e.oninput = _cv2Prompt; e.onchange = _cv2Prompt; });
+  _cv2Prompt();
+}
+async function _cv2Apply() {
+  const st = document.getElementById('cv2-status'), city = document.getElementById('cv2-modal').dataset.city;
+  const raw = document.getElementById('cv2-result').value;
+  const v = _parseAIJson(raw) || _parseAILegacy(raw);
+  if (!v) { st.textContent = '⚠️ JSON을 읽지 못했어요. ```json … ``` 전체를 그대로 붙여넣어 주세요'; return; }
+  const ex = cityItineraries[city];
+  if (ex && ex.v2 && !confirm('「' + city + '」 카드에 이미 상세 일정이 있어요. AI 일정으로 바꿀까요?')) return;
+  try {
+    st.textContent = '저장 중…';
+    await _snapOne({ card: city, v });
+    const it = cityItineraries[city]; if (it) { delete it.aiFilled; _persistItin(city); }
+    try { renderGallery(currentFilter || 'all'); updateStats(); } catch (e) {}
+    _showToast('✅ ' + city + ' 카드에 상세 일정 저장', '#34d399');
+    document.getElementById('cv2-modal').remove();
+    const rv = document.getElementById('ai-plan-result'); if (rv) rv.style.display = 'none';
+    const iv = document.getElementById('itinerary-view'); if (iv) iv.style.display = 'none';
+    openCityItinerary(city);
+  } catch (e) { console.warn(e); st.textContent = '⚠️ 저장 실패: ' + (e.message || e); }
+}
+
 function _airCopy(id) {
   const t = document.getElementById(id); t.select();
   const ok = () => _showToast('복사됨! AI에 붙여넣으세요', '#34d399');
