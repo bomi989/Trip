@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v104</title><!-- v135 -->
+<title>나의 여행 지도 · v105</title><!-- v136 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -5339,7 +5339,7 @@ function openCityItinerary(cityName) {
   const tabBtn = (id, label, on) => '<button id="ci-tab-' + id + '" onclick="_ciTab(\'' + id + '\')" style="flex:1;padding:10px 6px;border-radius:10px;border:1px solid ' + (on ? 'var(--accent)' : 'var(--border)') + ';background:' + (on ? 'rgba(99,102,241,.15)' : 'var(--bg3)') + ';color:' + (on ? 'var(--accent)' : 'var(--fg2)') + ';font-size:14px;font-weight:700;cursor:pointer">' + label + '</button>';
   document.getElementById('ci-body').innerHTML =
     '<div style="display:flex;gap:8px;margin-bottom:14px">' + tabBtn('main', '📝 일정표', true) + tabBtn('ai', '✨ AI 추천 일정' + (ap ? ' ●' : ''), false) + '</div>' +
-    '<div id="ci-pane-main">' + bodyHTML + '</div>' +
+    '<div id="ci-pane-main">' + _cardLinkBar(cityName, 'top') + bodyHTML + _cardLinkBar(cityName, 'bottom') + _cardLinkEditor(cityName) + '</div>' +
     '<div id="ci-pane-ai" style="display:none">' + _ciAIPane(ap, cityName) + '</div>';
   const _ft0 = document.getElementById('ci-foot'); if (_ft0) _ft0.style.display = 'flex';
   const modal = document.getElementById('city-itinerary-modal');
@@ -5572,8 +5572,9 @@ function _normRows(days) {
 }
 
 function saveAIToCity(city, dayPlans) {
+  const _srcCity = city; city = _matchCard(city) || city;
   const existing = cityItineraries[city] || {};
-  const ad = (itinState.aiData && itinState.aiData[city]) || (typeof CITY_AI_DATA !== 'undefined' && CITY_AI_DATA[city]) || {};
+  const ad = (itinState.aiData && itinState.aiData[_srcCity]) || (typeof CITY_AI_DATA !== 'undefined' && CITY_AI_DATA[_srcCity]) || {};
   const aiPlan = {
     days: dayPlans.slice(),
     nights: Math.max(dayPlans.length - 1, 0),
@@ -6385,6 +6386,7 @@ async function saveItinerary() {
   }
 
   // AI 일정이 생성됐으면 도시별 일정표에도 자동 반영
+  try { _lkAutoChain(cities, cityNights); } catch (e) { console.warn(e); }
   const aiResult = document.getElementById('ai-plan-result');
   const _wasAI = !!(aiResult && aiResult.style.display !== 'none');
   if (aiResult && aiResult.style.display !== 'none' && window._lastAIPlans) {
@@ -10379,6 +10381,95 @@ async function _cv2Apply() {
   } catch (e) { console.warn(e); st.textContent = '⚠️ 저장 실패: ' + (e.message || e); }
 }
 
+// ── 여러 도시를 이어서 간 여행: 카드끼리 연결 (이전/다음 카드) ──
+function _lkOf(card) { const it = cityItineraries[card] || {}; return { prev: it.prevCard || null, next: it.nextCard || null }; }
+function _lkNights(card) {
+  const it = cityItineraries[card] || {};
+  if (it.linkNights != null && !isNaN(+it.linkNights)) return +it.linkNights;
+  if (it.v2 && it.v2.nights != null) return +it.v2.nights;
+  if (it.aiPlan && it.aiPlan.nights != null) return +it.aiPlan.nights;
+  const d = _findPlace(x => x.name === card);
+  const m = String((travelDates[card] && travelDates[card].nights) || (d && d.nights) || '').match(/(\d+)\s*박/);
+  return m ? +m[1] : null;
+}
+function _lkChain(card) {
+  let head = card; const seen = new Set([card]);
+  for (;;) { const p = _lkOf(head).prev; if (!p || seen.has(p)) break; seen.add(p); head = p; }
+  const chain = [head], s2 = new Set([head]); let cur = head;
+  for (;;) { const n = _lkOf(cur).next; if (!n || s2.has(n)) break; s2.add(n); chain.push(n); cur = n; }
+  return chain;
+}
+function _lkRanges(chain) {
+  let s = 1;
+  return chain.map(c => { const n = _lkNights(c); const o = { card: c, n, s, e: (s != null && n != null) ? s + n : null }; s = o.e; return o; });
+}
+function _lkGo(card) {
+  openCityItinerary(card);
+  setTimeout(() => { const b = document.getElementById('ci-body'); if (b) b.scrollTop = 0; const bx = document.getElementById('ci-box'); if (bx) bx.scrollTop = 0; }, 60);
+}
+function _cardLinkBar(card, pos) {
+  const L = _lkOf(card); if (!L.prev && !L.next) return '';
+  const e = _esc2;
+  const btn = (c, label, bg) => '<button data-card="' + e(c) + '" onclick="_lkGo(this.dataset.card)" style="width:100%;text-align:left;padding:11px 13px;border-radius:11px;border:1px solid var(--accent);background:' + bg + ';color:var(--accent);font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">' + label + '</button>';
+  if (pos === 'top') {
+    const R = _lkRanges(_lkChain(card));
+    let h = '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 12px"><div style="font-size:12px;color:var(--fg2);margin-bottom:6px">🧭 이어서 여행한 도시</div><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
+      R.map((x, i) => (i ? '<span style="color:var(--fg2)">→</span>' : '') + '<span ' + (x.card === card ? '' : 'data-card="' + e(x.card) + '" onclick="_lkGo(this.dataset.card)" ') + 'style="font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:' + (x.card === card ? 'default' : 'pointer') + ';border:1px solid ' + (x.card === card ? 'var(--accent)' : 'var(--border)') + ';background:' + (x.card === card ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (x.card === card ? '#fff' : 'var(--fg)') + '">' + e(x.card) + (x.s != null && x.e != null ? ' <small style="opacity:.85;font-weight:700">Day' + x.s + '~' + x.e + '</small>' : '') + '</span>').join('') + '</div>';
+    if (L.prev) h += '<div style="margin-top:9px">' + btn(L.prev, '← ' + e(L.prev) + ' 카드에서 이어짐 · 이동하기', 'rgba(99,102,241,.1)') + '</div>';
+    return h + '</div>';
+  }
+  return L.next ? '<div style="margin:12px 0">' + btn(L.next, '→ ' + e(L.next) + ' 카드로 이동하기', 'rgba(99,102,241,.1)') + '</div>' : '';
+}
+function _cardLinkEditor(card) {
+  const L = _lkOf(card), e = _esc2;
+  const names = _allCardNames().filter(x => x !== card).sort((a, b) => a.localeCompare(b, 'ko'));
+  const opts = sel => '<option value="">없음</option>' + names.map(x => '<option value="' + e(x) + '"' + (x === sel ? ' selected' : '') + '>' + e(x) + '</option>').join('');
+  const s = 'width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;font-family:inherit';
+  return '<div data-card="' + e(card) + '" id="lk-editor" style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:14px">' +
+    '<div style="font-size:14px;font-weight:800">🔗 이어지는 여행 카드</div>' +
+    '<div style="font-size:12px;color:var(--fg2);line-height:1.5;margin:4px 0 10px">여러 도시·나라를 이어서 다녀왔다면 앞뒤 카드를 연결하세요. 서로의 일정표에 이동 버튼이 생겨요.</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><div style="font-size:12px;color:var(--fg2);margin-bottom:4px">이전 카드</div><select id="lk-prev" style="' + s + '">' + opts(L.prev) + '</select></div>' +
+    '<div><div style="font-size:12px;color:var(--fg2);margin-bottom:4px">다음 카드</div><select id="lk-next" style="' + s + '">' + opts(L.next) + '</select></div></div>' +
+    '<button onclick="_lkSaveEditor()" style="margin-top:10px;width:100%;padding:10px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:14px;font-weight:800;cursor:pointer">연결 저장</button></div>';
+}
+function _lkPersist(cards) {
+  try { localStorage.setItem('cityItineraries', JSON.stringify(cityItineraries)); } catch (e) {}
+  if (!_dbRef) return;
+  [...new Set(cards)].forEach(c => { const it = cityItineraries[c]; if (it) _dbRef.collection('cityItineraries').doc(_safeDocId(c)).set(Object.assign({ city: c }, it, { updatedAt: Date.now() })).catch(er => console.warn('카드 연결 저장 실패', er)); });
+}
+function _lkSet(card, prev, next) {
+  prev = prev && prev !== card ? prev : null; next = next && next !== card && next !== prev ? next : null;
+  const touched = [card], get = c => (cityItineraries[c] = cityItineraries[c] || {});
+  const old = _lkOf(card);
+  if (old.prev && old.prev !== prev && _lkOf(old.prev).next === card) { delete get(old.prev).nextCard; touched.push(old.prev); }
+  if (old.next && old.next !== next && _lkOf(old.next).prev === card) { delete get(old.next).prevCard; touched.push(old.next); }
+  const me = get(card);
+  if (prev) { me.prevCard = prev; const po = _lkOf(prev); if (po.next && po.next !== card && _lkOf(po.next).prev === prev) { delete get(po.next).prevCard; touched.push(po.next); } get(prev).nextCard = card; touched.push(prev); } else delete me.prevCard;
+  if (next) { me.nextCard = next; const no = _lkOf(next); if (no.prev && no.prev !== card && _lkOf(no.prev).next === next) { delete get(no.prev).nextCard; touched.push(no.prev); } get(next).prevCard = card; touched.push(next); } else delete me.nextCard;
+  _lkPersist(touched);
+}
+function _lkSaveEditor() {
+  const box = document.getElementById('lk-editor'); if (!box) return;
+  const card = box.dataset.card;
+  _lkSet(card, document.getElementById('lk-prev').value, document.getElementById('lk-next').value);
+  _showToast('🔗 카드 연결을 저장했어요', '#22c55e');
+  try { renderGallery(currentFilter || 'all'); } catch (e) {}
+  openCityItinerary(card);
+}
+// 여러 도시를 한 번에 짠 일정을 저장할 때: 순서대로 자동 연결
+function _lkAutoChain(cities, nightsMap) {
+  const src = cities || [], keys = [];
+  src.forEach(c => { const k = _matchCard(c) || c; if (!keys.includes(k)) keys.push(k); });
+  if (keys.length < 2) return;
+  keys.forEach((c, i) => {
+    const it = (cityItineraries[c] = cityItineraries[c] || {});
+    if (i > 0) it.prevCard = keys[i - 1]; else delete it.prevCard;
+    if (i < keys.length - 1) it.nextCard = keys[i + 1]; else delete it.nextCard;
+    const n = nightsMap && nightsMap[src[i]]; if (n != null) it.linkNights = +n;
+  });
+  _lkPersist(keys);
+}
+
 function _airCopy(id) {
   const t = document.getElementById(id); t.select();
   const ok = () => _showToast('복사됨! AI에 붙여넣으세요', '#34d399');
@@ -11534,6 +11625,7 @@ function _planTabHTML(card, v, mode, act) {
   h += '</div><div class="v2right"><div class="v2rhead"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<button onclick="openSnapshotImport(\'' + String(card).replace(/'/g, "\\'") + '\')" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">📥 JSON 가져오기</button>' : '') + '</div>' +
     '<div class="v2daytabs">' + v.days.map((d, i) => '<span onclick="_v2dayTab(' + i + ')" class="v2dt' + (!_v2dayAll && i === _v2mapDay ? ' on' : '') + '">DAY ' + d.day + '<small>' + d.items.filter(x => _picked(v, d, x)).length + '</small></span>').join('') + '<span onclick="_v2dayTab(-1)" class="v2dt' + (_v2dayAll ? ' on' : '') + '">전체</span></div>' +
     '<div class="v2row v2head" style="padding:8px 12px;background:var(--bg3);border-radius:10px;font-size:12px;color:var(--fg2);font-weight:700;margin-bottom:6px"><span>#</span><span>시간</span><span>내용</span><span style="text-align:right">예산(1인)</span></div></div>';
+  if (saved) h += _cardLinkBar(card, 'top');
   const _lk = _v2Links(v);
   v.days.forEach((d, di) => {
     if (!_v2dayAll && di !== _v2mapDay) return;
@@ -11566,7 +11658,7 @@ function _planTabHTML(card, v, mode, act) {
     });
     h += '</div>';
   });
-  return h + '</div></div>';
+  return h + (saved ? _cardLinkBar(card, 'bottom') + _cardLinkEditor(card) : '') + '</div></div>';
 }
 
 // ── AI: 시간·예산 최적 추천 ──
