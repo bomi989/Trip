@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v107</title><!-- v138 -->
+<title>나의 여행 지도 · v108</title><!-- v139 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -365,7 +365,7 @@
           if (res.changed) return doneChanged(true);
         }
       } else {
-        var _empty = localDocCount() === 0; // 이 기기에 데이터가 하나도 없으면 증분이 아니라 전체를 받아옴
+        var _empty = localDocCount() === 0 || localPlaceCount() === 0; // 이 기기에 데이터가 하나도 없으면 증분이 아니라 전체를 받아옴
         await push();
         var r2 = await pull(_empty);
         if (r2.changed) return doneChanged(isStartup);
@@ -437,6 +437,7 @@
   }
 
   // ── 로그인 게이트: 기기에 데이터가 없고 로그인 전이면 로그인 창을 보여줌 ──
+  function localPlaceCount() { var st = window._tripDB.store(); return Object.keys(st.customPlaces || {}).length; }
   function localDocCount() { var st = window._tripDB.store(), n = 0; ['customPlaces', 'cityItineraries', 'userLedger', 'tagGroups'].forEach(function (c) { n += Object.keys(st[c] || {}).length; }); return n; }
   function hideGate() { var g = document.getElementById('sync-gate'); if (g) g.remove(); }
   function showGate() {
@@ -486,9 +487,10 @@
       });
       if (rows.length < PAGE) break; from += PAGE;
     }
+    if (changed) { try { await window._tripDB.persistNow(); } catch (e) {} } // 저장이 끝난 뒤에 새로고침/기록하도록 기다림
     if (maxT) meta.lastPull = new Date(maxT).toISOString();
     saveMeta();
-    if (changed) { window._tripDB.persistNow(); Object.keys(touchedC).forEach(function (c) { window._tripDB.notify(c); }); }
+    if (changed) { Object.keys(touchedC).forEach(function (c) { window._tripDB.notify(c); }); }
     return { changed: changed, keys: keys };
   }
 
@@ -521,7 +523,7 @@
   async function syncNow() {
     if (!client || !session) return;
     setState('syncing', '동기화 중…');
-    try { var _e = localDocCount() === 0; await push(); var r = await pull(_e); lastOk = Date.now(); setState('ok', '동기화됨'); if (r.changed) showBanner(); }
+    try { var _e = localDocCount() === 0 || localPlaceCount() === 0; await push(); var r = await pull(_e); lastOk = Date.now(); setState('ok', '동기화됨'); if (r.changed) showBanner(); }
     catch (e) { setState('error', err(e)); }
   }
   async function signIn(email, pw) {
