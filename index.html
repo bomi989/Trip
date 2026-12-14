@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v119</title><!-- v150 -->
+<title>나의 여행 지도 · v120</title><!-- v151 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -977,9 +977,9 @@ body {
 .stmonwrap{display:flex;flex-direction:column}
 .stmon{flex:1;display:flex;gap:6px;margin:6px 0;min-height:0}
 .stmc{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--fg2);cursor:default;min-width:0}
-.stmbar{flex:1;width:100%;display:flex;align-items:flex-end;min-height:0}
+.stmbar{flex:1 1 auto;width:100%;position:relative;min-height:120px}
 .stmc span{line-height:1;margin-top:5px}
-.stmc .stmb{width:100%;border-radius:5px 5px 0 0;transition:filter .15s}
+.stmc .stmb{position:absolute;left:0;right:0;bottom:0;border-radius:5px 5px 0 0;transition:filter .15s}
 .stmc:hover .stmb{filter:brightness(1.25)}
 .stfill{display:flex;flex-direction:column}
 .stfill-box{position:relative;flex:1;min-height:240px}
