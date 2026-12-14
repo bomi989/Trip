@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v134</title><!-- v165 -->
+<title>나의 여행 지도 · v135</title><!-- v166 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -7103,8 +7103,9 @@ function renderGallery(filter) {
     const _ul = getUserLedger(d.name);
     const hasLedger = !!(typeof DOWNLOAD_DATA !== 'undefined' && DOWNLOAD_DATA[d.name]) || !!(_ul && _ul.items && _ul.items.length);
     const _customPhotoUrl = _photoOf(d.name);
-    const _photoUrl = d.link || _customPhotoUrl || null;
-    const _photoBlobMode = !d.link && !!_customPhotoUrl; // 커스텀 업로드 사진이면 모달로 표시
+    // 초록 버튼은 구글 포토 등 앨범 링크가 실제로 있을 때만 (카드 대표 이미지는 사진 링크로 치지 않는다)
+    const _photoUrl = (typeof d.link === 'string' && /^https?:\/\//.test(d.link.trim())) ? d.link.trim() : null;
+    const _photoBlobMode = false;
     const hasPhoto = !!_photoUrl;
     const hasRelated = !d.done && _relHas(d.name);
     return `
@@ -7949,7 +7950,6 @@ function _plmHandlePaste(e) {
 
 // 도시의 현재 사진 URL 반환 헬퍼
 function _getPhotoUrl(cityName) {
-  if (_customPhotos[cityName]) return _customPhotos[cityName];
   const entry = _findPlace(d => d.name === cityName);
   if (entry?.link) return entry.link;
   return null;
