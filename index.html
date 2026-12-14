@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v148</title><!-- v179 -->
+<title>나의 여행 지도 · v149</title><!-- v180 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12520,7 +12520,7 @@ function _toolsHTML(card, v) {
     const LF = _LIFE[c.name];
     if (LF) {
       const bl = t => '<ul style="margin:0;padding-left:16px;font-size:12.5px;line-height:1.65;color:var(--fg2)">' + String(t).split(' | ').map(x => '<li>' + _esc2(x) + '</li>').join('') + '</ul>';
-      h += '<div class="stcard tlt"><div class="stt">💰 물가 수준</div>' + bl(LF[0]) + '</div><div class="stcard tlt"><div class="stt">💳 결제 환경</div>' + bl(_noTip(LF[1]) + (_TIP[c.name] ? ' | 팁 문화: ' + _TIP[c.name] : '')) + '</div><div class="stcard tlt tllast"><div class="stt">🤝 현지 문화 및 생활 에티켓</div>' + bl(_TIP[c.name] ? _noTip(LF[2]) : LF[2]) + '</div><div class="tlfull" style="font-size:11px;color:var(--fg2);margin:-4px 2px 0">※ 물가·결제·에티켓은 일반적인 참고 정보임 (출발 전 최신 정보 확인 권장)</div>';
+      h += '<div class="stcard tlt"><div class="stt">💰 물가 수준</div>' + bl(LF[0]) + '</div><div class="stcard tlt"><div class="stt">💳 결제 환경</div>' + bl(_noTip(LF[1]).replace(/^[^.|]*?\([A-Z]{3}\)\.\s*/, '') + (_TIP[c.name] ? ' | 팁 문화: ' + _TIP[c.name] : '')) + '</div><div class="stcard tlt tllast"><div class="stt">🤝 현지 문화 및 생활 에티켓</div>' + bl(_TIP[c.name] ? _noTip(LF[2]) : LF[2]) + '</div><div class="tlfull" style="font-size:11px;color:var(--fg2);margin:-4px 2px 0">※ 물가·결제·에티켓은 일반적인 참고 정보임 (출발 전 최신 정보 확인 권장)</div>';
     }
     const L = _LANG[D[4]];
     h += '<div class="stcard tlfull"><div class="stt">💬 기본 회화 · ' + L[0] + '</div><div class="tlph">' + L[1].map(r => '<div class="tlp"><div style="font-size:11.5px;color:var(--fg2)">' + r[0] + '</div><div style="font-size:15px;font-weight:800;margin:2px 0">' + _esc2(r[1]) + '</div><div style="font-size:12px;color:var(--accent)">' + _esc2(r[2]) + '</div></div>').join('') + '</div></div>';
