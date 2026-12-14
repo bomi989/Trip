@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v156</title><!-- v187 -->
+<title>나의 여행 지도 · v157</title><!-- v188 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10890,7 +10890,7 @@ function _budgetHTML(card, v) {
     '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><div style="font-size:11px;color:var(--fg2)">예산 (1인)</div><div style="font-size:18px;font-weight:800">' + (T.max ? _wonR(T.min, T.max) : '-') + '</div><div style="font-size:11px;color:var(--fg2)">' + ppl + '인 합계 ' + (T.max ? _wonR(T.min * ppl, T.max * ppl) : '-') + '</div></div>' +
     '<div><div style="font-size:11px;color:var(--fg2)">실제 사용 (1인)</div><div style="font-size:18px;font-weight:800;color:var(--accent)">' + (T.act ? _wonN(T.act) + '원' : '-') + '</div><div style="font-size:11px;color:' + st[1] + '">' + st[0] + '</div></div></div>' +
     '<div style="height:8px;border-radius:4px;background:var(--bg);margin-top:10px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:var(--accent)"></div></div>' +
-    '<div style="font-size:11px;color:var(--fg2);margin-top:6px;line-height:1.5">비교는 <b>실제를 입력한 항목의 예산</b> 기준이에요. 일정표 각 항목의 “실제” 칸에 입력하거나 ✨ AI로 정리하세요.</div></div>';
+    '</div>';
   h += head('유형별');
   Object.keys(B.cats).sort((a, b) => Object.keys(_CATS).indexOf(a) - Object.keys(_CATS).indexOf(b)).forEach(k => { const c = _CATS[k] || _CATS.etc; h += row(c[0] + ' ' + c[1], B.cats[k]); });
   h += head('일자별');
