@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v142</title><!-- v173 -->
+<title>나의 여행 지도 · v143</title><!-- v174 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10876,9 +10876,7 @@ function _budgetHTML(card, v) {
 }
 
 function _v2Nights(card, v) {
-  // 일정표에 실제로 만든 일수가 기준 (카드 날짜는 현지 체류 기간이라 경유·레이오버가 빠질 수 있음)
-  const n = v && v.days ? v.days.length : 0;
-  if (n > 0) return n - 1;
+  // 현지 체류 기준: 카드에 적은 여행 날짜가 있으면 그것을 따른다 (경유·레이오버로 잠깐 들른 날은 제외)
   try {
     const td = (typeof travelDates !== 'undefined') ? travelDates[card] : null;
     if (td && td.start) {
@@ -10889,6 +10887,8 @@ function _v2Nights(card, v) {
       return 0;
     }
   } catch (e) {}
+  const n = v && v.days ? v.days.length : 0;
+  if (n > 0) return n - 1;
   return v && v.nights != null ? Number(v.nights) : 0;
 }
 // ── 일정표(상세) 뷰어 ──
@@ -10899,7 +10899,7 @@ function _openV2(card, v, mode) {
   if (mode === 'saved' && _v2autoCur(card, v)) { try { _v2save(); } catch (e) {} }
   const d = _findPlace(x => x.name === card);
   document.getElementById('ci-city-name').textContent = card + (v.nights != null ? ' · ' + v.nights + '박 ' + ((v.nights || 0) + 1) + '일' : '');
-  document.getElementById('ci-city-sub').textContent = (mode === 'preview' ? '미리보기 (아직 저장 전)' : (d && d.done ? '✅ 다녀온 여행' : '🌟 버킷리스트')) + (v.summary ? ' · ' + String(v.summary).replace(/^\s*\d+\s*박\s*\d+\s*일/, (v.nights || 0) + '박 ' + ((v.nights || 0) + 1) + '일') : '');
+  document.getElementById('ci-city-sub').textContent = (mode === 'preview' ? '미리보기 (아직 저장 전)' : (d && d.done ? '✅ 다녀온 여행' : '🌟 버킷리스트')) + (String(v.summary || '').replace(/^\s*\d+\s*박\s*\d+\s*일\s*[·•,]?\s*/, '').trim() ? ' · ' + String(v.summary).replace(/^\s*\d+\s*박\s*\d+\s*일\s*[·•,]?\s*/, '') : '');
   currentCityItin = card;
   _v2tab = 'plan';
   document.getElementById('ci-box').classList.add('wide');
