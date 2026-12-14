@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v137</title><!-- v168 -->
+<title>나의 여행 지도 · v138</title><!-- v169 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11222,7 +11222,7 @@ function _v2Links(v) {
 }
 
 // ── 항공·숙소 ──
-function _infoParts(t) { const m = String(t).match(/^\s*([^:：]{1,8})[:：]\s+(.+)$/); return m ? { label: m[1].trim(), val: m[2] } : { label: '', val: String(t) }; }
+function _infoParts(t) { const m = String(t).match(/^\s*([^:：]{1,30})[:：]\s+(.+)$/); return m ? { label: m[1].trim(), val: m[2] } : { label: '', val: String(t) }; }
 function _infoJoin(l, v) { l = (l || '').trim(); v = (v || '').trim(); return l ? l + ': ' + v : v; }
 function _infoTile(t, i) {
   const pt = _infoParts(t); const label = pt.label || '안내', val = pt.val;
