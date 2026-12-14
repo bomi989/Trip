@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v113</title><!-- v144 -->
+<title>나의 여행 지도 · v114</title><!-- v145 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -948,10 +948,11 @@ body {
 .sort-btn,.gf-btn{white-space:nowrap}
 @media (max-width:640px){.sort-btn{padding:5px 9px!important;font-size:13px!important;gap:3px!important}#sort-btn-date,#sort-btn-name,#sort-btn-star{flex:0 0 auto}}
 .nav-tabs::-webkit-scrollbar{display:none}
-@media (max-width:640px){.nav-tab{padding:8px 13px!important;font-size:16px!important}.nav-tabs{padding-left:10px!important;padding-right:10px!important}}
+@media (max-width:640px){.nav-tab{width:88px!important;padding:8px 0!important;font-size:15px!important}.nav-tabs{padding-left:10px!important;padding-right:10px!important}}
 .nav-tab {
   flex: 0 0 auto;
-  padding: 10px 20px;
+  width: 124px; box-sizing: border-box; text-align: center;
+  padding: 10px 0;
   border-radius: 10px 10px 0 0;
   font-size: 20px;
   font-weight: 600;
@@ -967,6 +968,20 @@ body {
   color: var(--fg);
   background: var(--bg3);
   border-color: var(--accent);
+}
+
+
+/* v114: Finance / Tags 페이지를 Discover(AI) 페이지와 같은 크기·양식으로 */
+.stcard{background:var(--card)}
+@media (min-width:769px){
+  #stats-body{zoom:1.5;display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;align-items:start}
+  #stats-body>.stcard{margin-bottom:0}
+  #stats-body>.stcard:first-child{grid-column:1/-1}
+  #tag-mgr-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:14px;align-items:start}
+  #tag-mgr-list>div{margin-bottom:0!important;background:var(--card)!important;padding:20px!important;border-radius:12px!important}
+  #tags-page .tmgr-chip{font-size:20px!important;padding:6px 14px!important;margin:3px!important}
+  #tags-page button{font-size:18px!important;padding:7px 14px!important}
+  #tags-page [style*="font-size:15px;font-weight:700"]{font-size:24px!important}
 }
 
 /* ── 갤러리 페이지 ── */
@@ -1595,12 +1610,12 @@ body {
 
 <!-- 페이지 전환 -->
 <div class="nav-tabs">
-  <div class="nav-tab active" onclick="showPage('map')">Home</div>
-  <div class="nav-tab" onclick="showPage('gallery')">Gallery</div>
-  <div class="nav-tab" onclick="showPage('plan')">Plan</div>
-  <div class="nav-tab" onclick="showPage('recommend')">AI</div>
-  <div class="nav-tab" onclick="showPage('tags')">Tags</div>
-  <div class="nav-tab" onclick="showPage('stats')">Stats</div>
+  <div class="nav-tab active" data-page="map" onclick="showPage('map')">Home</div>
+  <div class="nav-tab" data-page="gallery" onclick="showPage('gallery')">Gallery</div>
+  <div class="nav-tab" data-page="plan" onclick="showPage('plan')">Plan</div>
+  <div class="nav-tab" data-page="stats" onclick="showPage('stats')">Finance</div>
+  <div class="nav-tab" data-page="recommend" onclick="showPage('recommend')">Discover</div>
+  <div class="nav-tab" data-page="tags" onclick="showPage('tags')">Tags</div>
 </div>
 
 <div class="header">
@@ -1694,11 +1709,11 @@ body {
 </div>
 
 <!-- 태그 관리 페이지 -->
-<div class="gallery-page" id="stats-page"><div style="max-width:760px;margin:0 auto;padding:16px 0 80px"><div style="font-size:20px;font-weight:800;margin-bottom:14px">📊 여행 통계 · 경비 분석</div><div id="stats-body"></div></div></div>
+<div class="gallery-page" id="stats-page"><div style="padding:0 0 80px"><div class="rec-section-title">📊 경비 분석</div><div id="stats-body"></div></div></div>
 <div class="gallery-page" id="tags-page">
-  <div style="max-width:600px;margin:0 auto;padding:16px 0 80px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
-      <div style="font-size:20px;font-weight:800;">🏷️ 태그 관리</div>
+  <div style="padding:0 0 80px;">
+    <div class="rec-section-title" style="display:flex;align-items:center;justify-content:space-between;">
+      <div>🏷️ 태그 관리</div>
       <button onclick="openAddGroupModal()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">＋ 새 그룹</button>
     </div>
     <div id="tag-mgr-list"></div>
@@ -7165,7 +7180,7 @@ let _currentPage = 'map'; // 현재 활성 탭 추적 (탭 복원용)
 function showPage(page) {
   _currentPage = page;
   document.querySelectorAll('.nav-tab').forEach((t, i) => {
-    t.classList.toggle('active', ['map','gallery','plan','recommend','tags','stats'][i] === page);
+    t.classList.toggle('active', t.dataset.page === page);
   });
   const mapPage = document.querySelector('.main');
   const galleryPage = document.getElementById('gallery-page');
@@ -7740,19 +7755,19 @@ async function loadSyncFromDB() {
         if (mapPage) mapPage.style.display = 'none';
         galleryPage.classList.add('active');
         document.querySelectorAll('.nav-tab').forEach((t, i) => {
-          t.classList.toggle('active', ['map','gallery','plan','recommend','tags','stats'][i] === 'gallery');
+          t.classList.toggle('active', t.dataset.page === 'gallery');
         });
       } else if (_currentPage === 'recommend' && recPage && !recPage.classList.contains('active')) {
         if (mapPage) mapPage.style.display = 'none';
         recPage.classList.add('active');
         document.querySelectorAll('.nav-tab').forEach((t, i) => {
-          t.classList.toggle('active', ['map','gallery','plan','recommend','tags','stats'][i] === 'recommend');
+          t.classList.toggle('active', t.dataset.page === 'recommend');
         });
       } else if (_currentPage === 'tags' && tagsPage && !tagsPage.classList.contains('active')) {
         if (mapPage) mapPage.style.display = 'none';
         tagsPage.classList.add('active');
         document.querySelectorAll('.nav-tab').forEach((t, i) => {
-          t.classList.toggle('active', ['map','gallery','recommend','tags'][i] === 'tags');
+          t.classList.toggle('active', t.dataset.page === 'tags');
         });
       }
     }
