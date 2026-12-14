@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v153</title><!-- v184 -->
+<title>나의 여행 지도 · v154</title><!-- v185 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11045,9 +11045,9 @@ function _curCode(c) {
   if (c in _CURALIAS) return _CURALIAS[c];
   return /^[A-Z]{3}$/.test(c) ? c : '';
 }
-function _fxN(n) { return Math.round(n).toLocaleString(); }
+function _fxN(n) { return (Math.round(Number(n) * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
 function _fxR(cur, a, b) { if (!a && !b) return '-'; const sym = _CURS[cur] || (cur + ' '); return sym + (a === b ? _fxN(a) : _fxN(a) + '~' + _fxN(b)); }
-function _parseAmt(t) { return _parseWon(String(t || '').replace(/[A-Za-z$€¥£฿₫₱₺元円엔달러유로위안바트원]/g, '')); }
+function _parseAmt(t, dec) { return _parseWon(String(t || '').replace(/[A-Za-z$€¥£฿₫₱₺元円엔달러유로위안바트원]/g, ''), dec); }
 function _fxToKrw(v, cur, r) { const rt = Number(((v && v.rates) || {})[cur]); if (!r || !(rt > 0)) return null; return [Math.round(r[0] * rt), Math.round(r[1] * rt)]; }
 function _setItemCost(v, it, cur, range) {
   cur = _curCode(cur);
@@ -11959,7 +11959,8 @@ function _normTime(s) {
   if (h > 24 || mi > 59) return '';
   return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
 }
-function _parseWon(t) {
+function _parseWon(t, dec) {
+  const _rd = n => dec ? Math.round(n * 100) / 100 : Math.round(n);
   t = String(t || '').replace(/[,원\s]/g, '');
   if (!t || t === '-' || t === '무료') return null;
   const U = u => u === '만' ? 10000 : u === '천' ? 1000 : 1;
@@ -11967,10 +11968,10 @@ function _parseWon(t) {
   if (m) {
     let u1 = U(m[2]), u2 = U(m[4]); const a = parseFloat(m[1]), b = parseFloat(m[3]);
     if (!m[2] && m[4]) u1 = u2; else if (m[2] && !m[4] && b < 1000) u2 = u1;
-    const x = Math.round(a * u1), y = Math.round(b * u2); return [Math.min(x, y), Math.max(x, y)];
+    const x = _rd(a * u1), y = _rd(b * u2); return [Math.min(x, y), Math.max(x, y)];
   }
   const s = t.match(/^(\d+(?:\.\d+)?)(만|천)?$/);
-  if (s) { const n = Math.round(parseFloat(s[1]) * U(s[2])); return [n, n]; }
+  if (s) { const n = _rd(parseFloat(s[1]) * U(s[2])); return [n, n]; }
   return null;
 }
 
@@ -12001,7 +12002,7 @@ function _v2edit(di, ii, f, val) {
     }
     it.title = nt;
   }
-  else if (f === 'cost') { _setItemCost(_v2ctx.v, it, it.cur, _parseAmt(val)); }
+  else if (f === 'cost') { _setItemCost(_v2ctx.v, it, it.cur, _parseAmt(val, !!it.cur)); }
   else if (f === 'memo') it.memo = String(val).trim();
   _v2save(); _renderV2(true);
 }
@@ -12422,7 +12423,8 @@ function _legConn(card, v, d, ii, nm) {
   const t = m => m > 0 ? _mmin(m) : '—';
   const _sl = _hav(prev, b), _est = Math.max(1, Math.round(_sl / 4.5 * 60)); // 직선거리 기준 도보 추정(시속 4.5km)
   const _wk = (e.walk > 20 && e.walk > _est * 3) ? '🚶 약 ' + _mmin(_est) + ' <span style="opacity:.7;font-size:10px" title="구글 도보 경로(' + _mmin(e.walk) + ')가 직선거리에 비해 지나치게 길어 직선거리 기준으로 추정했어요">(직선 기준)</span>' : '🚶 ' + t(e.walk);
-  return '<div class="v2leg"><span>↓' + (lbl ? ' ' + lbl : '') + '</span><span>' + (e.km ? (e.km < 10 ? e.km.toFixed(1) : Math.round(e.km)) + 'km' : '') + '</span><span>' + _wk + '</span><span>🚌 ' + t(e.transit) + '</span><span>🚗 ' + t(e.drive) + '</span>' + link + '</div>';
+  const _wm = (e.walk > 20 && e.walk > _est * 3) ? _est : e.walk; // 걷기 12분 이내면 버스·택시는 생략
+  return '<div class="v2leg"><span>↓' + (lbl ? ' ' + lbl : '') + '</span><span>' + (e.km ? (e.km < 10 ? e.km.toFixed(1) : Math.round(e.km)) + 'km' : '') + '</span><span>' + _wk + '</span>' + (_wm > 0 && _wm <= 12 ? '' : '<span>🚌 ' + t(e.transit) + '</span><span>🚗 ' + t(e.drive) + '</span>') + link + '</div>';
 }
 function _dayMoveSum(card, v, d) {
   const P = _dayPairs(card, v, d); let km = 0, tr = 0, n = 0, miss = 0;
