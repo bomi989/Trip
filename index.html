@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v124</title><!-- v155 -->
+<title>나의 여행 지도 · v125</title><!-- v156 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -999,6 +999,8 @@ body {
   #tags-page [style*="font-size:15px;font-weight:700"]{font-size:24px!important}
 }
 
+/* v125: Plan 사이드바 조금 크게 (다른 탭과 글씨 크기 맞춤) */
+#plan-sidebar{zoom:1.2}
 /* ── 갤러리 페이지 ── */
 .gallery-page {
   display: none;
@@ -9521,7 +9523,7 @@ function renderPlanPage() {
     el.innerHTML = `
       <div style="display:flex;height:100%;min-height:0;flex:1;">
         <!-- 왼쪽 사이드바 -->
-        <div style="width:320px;min-width:280px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;">
+        <div id="plan-sidebar" style="width:320px;min-width:280px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;">
           <div style="padding:14px;border-bottom:1px solid var(--border);">
             <div style="font-size:15px;font-weight:800;margin-bottom:10px;">📍 여행 플랜</div>
             <div style="display:flex;gap:8px;">
