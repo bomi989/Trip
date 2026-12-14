@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v149</title><!-- v180 -->
+<title>나의 여행 지도 · v150</title><!-- v181 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11565,11 +11565,11 @@ async function _v2FillCoords() {
   if (_v2geoBusy || !_v2ctx || _v2tab !== 'plan') return;
   const { card, v } = _v2ctx; let need = []; let _auto = 0;
   // 야놀자 가져오기 등: 장소 칸은 비어 있고 메모에 '📍 위치'만 있는 항목은 제목을 장소로 지정
-  v.days.forEach(d => d.items.forEach(it => { if (!it.place && /^\s*📍/.test(it.memo || '') && it.title) { it.place = String(it.title).replace(/^\s*[\[(][^\])]*[\])]\s*/, '').trim(); if (it.place) _auto++; } }));
+  v.days.forEach(d => d.items.forEach(it => { if (!it.place && !it.nopin && /^\s*📍/.test(it.memo || '') && it.title) { it.place = String(it.title).replace(/^\s*[\[(][^\])]*[\])]\s*/, '').trim(); if (it.place) _auto++; } }));
   // 직접 추가해서 장소 칸이 빈 항목도 제목을 장소로 삼는다 (항공·숙소·이동 등과 '새 항목'은 제외)
-  v.days.forEach(d => d.items.forEach(it => { if (!it.place && it.title && it.title !== '새 항목' && !/^(flight|hotel|transport|insurance|visa)$/.test(it.cat || '')) { const pl = String(it.title).replace(/\s*[\(（][^)）]*[\)）]/g, '').replace(/\s*\+.*$/, '').trim(); if (pl) { it.place = pl; _auto++; } } }));
+  v.days.forEach(d => d.items.forEach(it => { if (!it.place && !it.nopin && it.title && it.title !== '새 항목' && !/^(flight|hotel|transport|insurance|visa)$/.test(it.cat || '')) { const pl = String(it.title).replace(/\s*[\(（][^)）]*[\)）]/g, '').replace(/\s*\+.*$/, '').trim(); if (pl) { it.place = pl; _auto++; } } }));
   if (_auto) { _v2save(); _renderV2(true); return; }
-  const calcNeed = () => { const o = []; v.days.forEach(d => d.items.forEach(it => { if (it.place && !_coordOf(card, it) && (_v2geoTried[card + '|' + it.place] || 0) < 2) o.push(it); })); return o; };
+  const calcNeed = () => { const o = []; v.days.forEach(d => d.items.forEach(it => { if (it.place && !it.nopin && !_coordOf(card, it) && (_v2geoTried[card + '|' + it.place] || 0) < 2) o.push(it); })); return o; };
   need = calcNeed();
   if (!need.length && _v2geoChecked[card]) return;
   _v2geoBusy = true;
@@ -11949,7 +11949,7 @@ function _coordOf(card, it) {
   return null;
 }
 function _spotsFromV2(card, v) {
-  return v.days.map(d => ({ label: d.title || '', spots: d.items.filter(it => it.place && (!it.alt || it.alt === 'A')).map(it => { const c = _coordOf(card, it); return c ? { name: it.place, lat: c.lat, lng: c.lng, address: it.address || '' } : null; }).filter(Boolean) }));
+  return v.days.map(d => ({ label: d.title || '', spots: d.items.filter(it => it.place && !it.nopin && (!it.alt || it.alt === 'A')).map(it => { const c = _coordOf(card, it); return c ? { name: it.place, lat: c.lat, lng: c.lng, address: it.address || '' } : null; }).filter(Boolean) }));
 }
 function _normTime(s) {
   const m = String(s || '').match(/(\d{1,2})\s*[:시]\s*(\d{2})?|^(\d{1,2})$/);
@@ -12053,8 +12053,44 @@ function _mapChipCss(on) { return 'cursor:pointer;padding:4px 11px;border-radius
 function _v2Stops(card, v, d) {
   // 번호는 장소가 있는 선택 항목 전부에 매기고(n), 좌표가 있는 것만 핀(lat/lng)으로 찍는다
   let n = 0; const out = [];
-  d.items.forEach(it => { if (it.place && _picked(v, d, it)) { n++; const c = _coordOf(card, it); out.push({ it, n, lat: c ? c.lat : null, lng: c ? c.lng : null }); } });
+  d.items.forEach(it => { if (it.place && !it.nopin && _picked(v, d, it)) { n++; const c = _coordOf(card, it); out.push({ it, n, lat: c ? c.lat : null, lng: c ? c.lng : null }); } });
   return out;
+}
+function _v2findItem(id) { const v = _v2ctx && _v2ctx.v; if (!v) return null; for (const d of v.days) for (const it of d.items) if (it.id === id) return { d, it }; return null; }
+function _v2pinOff(id) {
+  const f = _v2findItem(id); if (!f) return; f.it.nopin = true; _v2ctx.v.routeCache = {};
+  _v2save(); _renderV2(true);
+}
+let _v2pinRes = [];
+async function _v2pinLink(id) {
+  const f = _v2findItem(id); if (!f) return; const it = f.it;
+  const old = document.getElementById('v2pinm'); if (old) old.remove();
+  const q0 = String(it.place || it.title || '').replace(/\s*[\(（][^)）]*[\)）]/g, '').replace(/\s*\+.*$/, '').trim();
+  const m = document.createElement('div'); m.id = 'v2pinm';
+  m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:8vh 12px';
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border:1px solid var(--border);border-radius:14px;width:100%;max-width:460px;max-height:80vh;overflow:auto;padding:14px"><div style="font-size:14px;font-weight:800;margin-bottom:9px">📍 장소 연결</div><div style="display:flex;gap:6px"><input id="v2pinq" value="' + _esc2(q0) + '" placeholder="장소명 검색" style="flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;font-family:inherit"><button id="v2pinb" style="padding:8px 14px;border-radius:9px;border:0;background:var(--accent);color:#fff;font-weight:700;cursor:pointer">검색</button></div><div id="v2pinr" style="margin-top:10px;font-size:13px;color:var(--fg2)"></div><div style="text-align:right;margin-top:10px"><button onclick="document.getElementById(\'v2pinm\').remove()" style="padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--fg2);cursor:pointer">닫기</button></div></div>';
+  document.body.appendChild(m);
+  const inp = document.getElementById('v2pinq'), box = document.getElementById('v2pinr');
+  const run = async () => {
+    const q = inp.value.trim(); if (!q) return; box.textContent = '검색 중…';
+    try {
+      if (_gmState === 'idle') _gmLoad(); if (_gmState === 'loading') await _gmPromise;
+      if (_gmState !== 'ready' || !window.google || !google.maps) { box.textContent = '구글 지도를 불러오지 못했어요'; return; }
+      const c = await _v2CardCenter(_v2ctx.card, _v2ctx.v); const city = _baseCityName(_v2ctx.v.city || _v2ctx.card);
+      let r = await _placesSearch(city + ' ' + q, c); if (!r.length) r = await _placesSearch(q, c);
+      _v2pinRes = r;
+      box.innerHTML = r.length ? r.map((x, k) => '<div onclick="_v2pinPick(\'' + id + '\',' + k + ')" style="cursor:pointer;padding:8px 6px;border-bottom:1px solid var(--border)"><div style="font-size:13.5px;font-weight:700;color:var(--fg)">' + _esc2(x.name) + '</div><div style="font-size:11.5px">' + _esc2(x.address) + '</div></div>').join('') : '검색 결과가 없어요. 다른 이름으로 검색해 보세요';
+    } catch (e) { box.textContent = '검색에 실패했어요'; }
+  };
+  document.getElementById('v2pinb').onclick = run; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); run(); } };
+  inp.focus(); inp.select(); if (q0) run();
+}
+function _v2pinPick(id, k) {
+  const f = _v2findItem(id), r = _v2pinRes[k]; if (!f || !r) return;
+  f.it.place = r.name; f.it.lat = r.lat; f.it.lng = r.lng; f.it.address = r.address || ''; f.it.nopin = false;
+  _v2ctx.v.routeCache = {}; const m = document.getElementById('v2pinm'); if (m) m.remove();
+  _v2save(); _renderV2(true);
 }
 function _v2NumMap(d) { const m = {}; _v2Stops(_v2ctx.card, _v2ctx.v, d).forEach(s => m[s.it.id] = s); return m; }
 function _v2MapInner() {
@@ -12122,7 +12158,8 @@ function _planTabHTML(card, v, mode, act) {
     if (!col) d.items.forEach((x, ii) => {
       const on = _picked(v, d, x); const c = _CATS[x.cat] || _CATS.etc;
       const bs0 = nm[x.id]; const bd = 'display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-size:12px;font-weight:800;box-sizing:border-box;';
-      const badge = bs0 ? (bs0.lat != null ? '<span style="' + bd + 'background:#ea4335;color:#fff">' + bs0.n + '</span>' : '<span title="지도 좌표를 아직 못 찾았어요 (구글 지도에서 찾는 중이거나 검색 실패)" style="' + bd + 'border:2px dashed #ea4335;color:#ea4335">' + bs0.n + '</span>') : '<span></span>';
+      const _pc = saved ? 'cursor:pointer;' : '';
+      const badge = bs0 ? (bs0.lat != null ? '<span ' + (saved ? 'onclick="_v2pinOff(\'' + x.id + '\')" ' : '') + 'title="누르면 지도 좌표를 사용하지 않아요 (회색 원으로 변경)" style="' + bd + _pc + 'background:#ea4335;color:#fff">' + bs0.n + '</span>' : '<span ' + (saved ? 'onclick="_v2pinOff(\'' + x.id + '\')" ' : '') + 'title="지도 좌표를 아직 못 찾았어요 (구글 지도에서 찾는 중이거나 검색 실패). 누르면 좌표를 사용하지 않아요" style="' + bd + _pc + 'border:2px dashed #ea4335;color:#ea4335">' + bs0.n + '</span>') : '<span ' + (saved ? 'onclick="_v2pinLink(\'' + x.id + '\')" ' : '') + 'title="' + (saved ? '누르면 장소를 검색해 연결해요' : '') + '" style="' + bd + _pc + 'border:2px solid var(--border);color:var(--fg2)"></span>';
       const alt = x.alt ? '<span onclick="_v2pick(\'' + d.day + '|' + _esc2(x.group) + '\',\'' + x.alt + '\')" style="cursor:pointer">' + _chip(on, x.alt + '안', '') + '</span>' : '';
       const mapLink = x.place ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((v.city || '') + ' ' + x.place) + '" target="_blank" rel="noopener" style="text-decoration:none">🗺️</a>' : '';
       const prep = x.prep ? '<span onclick="_v2check(\'' + x.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;background:' + (v.checks[x.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[x.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[x.id] ? '✓ 준비완료' : '준비필요') + '</span>' : '';
@@ -12369,13 +12406,13 @@ function _rtKey(a, b) { return [a.lat, a.lng, b.lat, b.lng].map(x => (+x).toFixe
 function _mmin(m) { return m >= 60 ? Math.floor(m / 60) + '시간 ' + (m % 60 ? m % 60 + '분' : '') : m + '분'; }
 function _dayPairs(card, v, d) {
   const out = []; let prev = null;
-  d.items.forEach(x => { if (!x.place || !_picked(v, d, x)) return; const c = _coordOf(card, x); if (!c) return; if (prev) out.push([prev, c]); prev = c; });
+  d.items.forEach(x => { if (!x.place || x.nopin || !_picked(v, d, x)) return; const c = _coordOf(card, x); if (!c) return; if (prev) out.push([prev, c]); prev = c; });
   return out;
 }
 function _legConn(card, v, d, x) {
-  if (!x.place || !_picked(v, d, x)) return ''; const b = _coordOf(card, x); if (!b) return '';
+  if (!x.place || x.nopin || !_picked(v, d, x)) return ''; const b = _coordOf(card, x); if (!b) return '';
   const i = d.items.indexOf(x); let prev = null;
-  for (let k = i - 1; k >= 0; k--) { const p = d.items[k]; if (p.place && _picked(v, d, p)) { prev = _coordOf(card, p); break; } }
+  for (let k = i - 1; k >= 0; k--) { const p = d.items[k]; if (p.place && !p.nopin && _picked(v, d, p)) { prev = _coordOf(card, p); break; } }
   if (!prev) return '';
   const url = 'https://www.google.com/maps/dir/?api=1&origin=' + prev.lat + ',' + prev.lng + '&destination=' + b.lat + ',' + b.lng + '&travelmode=transit';
   const e = (v.routeCache || {})[_rtKey(prev, b)]; const link = '<a href="' + url + '" target="_blank" rel="noopener">구글 지도 ↗</a>';
@@ -12386,7 +12423,7 @@ function _legConn(card, v, d, x) {
 function _dayMoveSum(card, v, d) {
   const P = _dayPairs(card, v, d); let km = 0, tr = 0, n = 0, miss = 0;
   P.forEach(p => { const e = (v.routeCache || {})[_rtKey(p[0], p[1])]; if (!e) { miss++; return; } km += e.km || 0; tr += e.transit > 0 ? e.transit : (e.drive > 0 ? e.drive : e.walk > 0 ? e.walk : 0); n++; });
-  const noC = d.items.filter(x => x.place && _picked(v, d, x) && !_coordOf(card, x)).length;
+  const noC = d.items.filter(x => x.place && !x.nopin && _picked(v, d, x) && !_coordOf(card, x)).length;
   return (n ? '<span style="font-size:11px;color:var(--fg2);font-weight:700">🧭 이동 ' + (km < 10 ? km.toFixed(1) : Math.round(km)) + 'km · ' + _mmin(tr) + (miss ? ' (일부 계산 중)' : '') + '</span>' : '') +
     (noC ? '<span onclick="_v2retryCoords()" title="좌표가 없는 장소는 이동시간을 계산할 수 없어요" style="cursor:pointer;font-size:11px;color:#f59e0b;font-weight:800">📍 좌표 없음 ' + noC + '곳 · 다시 찾기</span>' : '');
 }
