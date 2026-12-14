@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v152</title><!-- v183 -->
+<title>나의 여행 지도 · v153</title><!-- v184 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12420,7 +12420,9 @@ function _legConn(card, v, d, ii, nm) {
   const e = (v.routeCache || {})[_rtKey(prev, b)]; const link = '<a href="' + url + '" target="_blank" rel="noopener">구글 지도 ↗</a>';
   if (!e) return '<div class="v2leg"><span>↓' + (lbl ? ' ' + lbl : '') + '</span><span>' + (_rtDenied ? '경로를 불러오지 못했어요' : '이동시간 계산 중…') + '</span>' + link + '</div>';
   const t = m => m > 0 ? _mmin(m) : '—';
-  return '<div class="v2leg"><span>↓' + (lbl ? ' ' + lbl : '') + '</span><span>' + (e.km ? (e.km < 10 ? e.km.toFixed(1) : Math.round(e.km)) + 'km' : '') + '</span><span>🚶 ' + t(e.walk) + '</span><span>🚌 ' + t(e.transit) + '</span><span>🚗 ' + t(e.drive) + '</span>' + link + '</div>';
+  const _sl = _hav(prev, b), _est = Math.max(1, Math.round(_sl / 4.5 * 60)); // 직선거리 기준 도보 추정(시속 4.5km)
+  const _wk = (e.walk > 20 && e.walk > _est * 3) ? '🚶 약 ' + _mmin(_est) + ' <span style="opacity:.7;font-size:10px" title="구글 도보 경로(' + _mmin(e.walk) + ')가 직선거리에 비해 지나치게 길어 직선거리 기준으로 추정했어요">(직선 기준)</span>' : '🚶 ' + t(e.walk);
+  return '<div class="v2leg"><span>↓' + (lbl ? ' ' + lbl : '') + '</span><span>' + (e.km ? (e.km < 10 ? e.km.toFixed(1) : Math.round(e.km)) + 'km' : '') + '</span><span>' + _wk + '</span><span>🚌 ' + t(e.transit) + '</span><span>🚗 ' + t(e.drive) + '</span>' + link + '</div>';
 }
 function _dayMoveSum(card, v, d) {
   const P = _dayPairs(card, v, d); let km = 0, tr = 0, n = 0, miss = 0;
