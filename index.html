@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v108</title><!-- v139 -->
+<title>나의 여행 지도 · v109</title><!-- v140 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -287,7 +287,7 @@
   var cfg = { url: URL0, key: KEY0 };
   try { var c0 = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); if (c0) { cfg.url = cfg.url || c0.url; cfg.key = cfg.key || c0.key; } } catch (e) {}
   var HP = (window._tripDB.hydrated && window._tripDB.hydrated()) || Promise.resolve();
-  var meta = { dirty: {}, lastPull: null, userId: null };
+  var meta = { dirty: {}, lastPull: null, userId: null, ver: {} };
   try { var m0 = JSON.parse(localStorage.getItem(META_KEY) || 'null'); if (m0) meta = Object.assign(meta, m0); } catch (e) {}
   function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {} }
   var client = null, session = null, state = 'off', lastMsg = '', lastOk = 0, pushTimer = null, busy = false, pendingReload = false;
@@ -368,7 +368,8 @@
         var _empty = localDocCount() === 0 || localPlaceCount() === 0; // 이 기기에 데이터가 하나도 없으면 증분이 아니라 전체를 받아옴
         await push();
         var r2 = await pull(_empty);
-        if (r2.changed) return doneChanged(isStartup);
+        var r3 = await reconcile();
+        if (r2.changed || r3.changed) return doneChanged(isStartup);
       }
       lastOk = Date.now(); setState('ok', '동기화됨'); hideGate(); afterPhotos();
     } catch (e) { setState('error', err(e)); }
@@ -482,8 +483,8 @@
         var d = meta.dirty[key]; if (d && d.t > rt) return;
         var st = window._tripDB.store(); var cur = st[row.coll] && st[row.coll][row.doc_id];
         if (row.deleted) { if (cur === undefined) return; window._tripDB.apply(row.coll, row.doc_id, null, true); }
-        else { if (cur !== undefined && JSON.stringify(cur) === JSON.stringify(row.data)) { delete meta.dirty[key]; return; } window._tripDB.apply(row.coll, row.doc_id, row.data, false); }
-        delete meta.dirty[key]; changed++; touchedC[row.coll] = 1;
+        else { if (cur !== undefined && JSON.stringify(cur) === JSON.stringify(row.data)) { delete meta.dirty[key]; (meta.ver = meta.ver || {})[key] = rt; return; } window._tripDB.apply(row.coll, row.doc_id, row.data, false); }
+        delete meta.dirty[key]; (meta.ver = meta.ver || {})[key] = rt; changed++; touchedC[row.coll] = 1;
       });
       if (rows.length < PAGE) break; from += PAGE;
     }
@@ -492,6 +493,44 @@
     saveMeta();
     if (changed) { Object.keys(touchedC).forEach(function (c) { window._tripDB.notify(c); }); }
     return { changed: changed, keys: keys };
+  }
+
+
+  // 누락 방지: 클라우드의 (문서 목록+수정시각)만 가볍게 받아 이 기기와 비교하고, 없거나 다른 문서만 내려받음
+  async function reconcile() {
+    await HP; meta.ver = meta.ver || {};
+    var list = [], from = 0, PG = 1000;
+    for (;;) {
+      var r = await client.from('kv').select('coll,doc_id,updated_at,deleted').order('coll', { ascending: true }).order('doc_id', { ascending: true }).range(from, from + PG - 1);
+      if (r.error) throw r.error; var rows = r.data || []; list = list.concat(rows); if (rows.length < PG) break; from += PG;
+    }
+    var st = window._tripDB.store(), need = {}, nneed = 0;
+    list.forEach(function (row) {
+      var key = row.coll + '/' + row.doc_id, rt = Date.parse(row.updated_at), d = meta.dirty[key]; if (d) return;
+      var cur = st[row.coll] && st[row.coll][row.doc_id];
+      if (row.deleted) { if (cur !== undefined) { (need[row.coll] = need[row.coll] || []).push(row.doc_id); nneed++; } return; }
+      if (cur === undefined || meta.ver[key] !== rt) { (need[row.coll] = need[row.coll] || []).push(row.doc_id); nneed++; }
+    });
+    var changed = 0, touched = {};
+    for (var c in need) {
+      var ids = need[c];
+      for (var i = 0; i < ids.length; i += 20) {
+        var part = ids.slice(i, i + 20);
+        var q = await client.from('kv').select('coll,doc_id,data,deleted,updated_at').eq('coll', c).in('doc_id', part);
+        if (q.error) throw q.error;
+        (q.data || []).forEach(function (row) {
+          var key = row.coll + '/' + row.doc_id, rt = Date.parse(row.updated_at); if (meta.dirty[key]) return;
+          var cur = window._tripDB.store()[row.coll] && window._tripDB.store()[row.coll][row.doc_id];
+          if (row.deleted) { if (cur !== undefined) { window._tripDB.apply(row.coll, row.doc_id, null, true); changed++; touched[row.coll] = 1; } meta.ver[key] = rt; return; }
+          if (cur === undefined || JSON.stringify(cur) !== JSON.stringify(row.data)) { window._tripDB.apply(row.coll, row.doc_id, row.data, false); changed++; touched[row.coll] = 1; }
+          meta.ver[key] = rt;
+        });
+      }
+    }
+    if (changed) { try { await window._tripDB.persistNow(); } catch (e) {} }
+    saveMeta();
+    if (changed) Object.keys(touched).forEach(function (c) { window._tripDB.notify(c); });
+    return { changed: changed };
   }
 
   async function push() {
@@ -513,7 +552,7 @@
         if (!rows.length) continue;
         var r = await client.from('kv').upsert(rows, { onConflict: 'user_id,coll,doc_id' });
         if (r.error) throw r.error;
-        part.forEach(function (k) { if (!skipped[k] && meta.dirty[k] && meta.dirty[k].t === snap[k]) delete meta.dirty[k]; });
+        part.forEach(function (k) { if (!skipped[k] && meta.dirty[k] && meta.dirty[k].t === snap[k]) { (meta.ver = meta.ver || {})[k] = snap[k]; delete meta.dirty[k]; } });
         saveMeta();
       }
       lastOk = Date.now(); busy = false; setState('ok', '동기화됨');
@@ -523,7 +562,7 @@
   async function syncNow() {
     if (!client || !session) return;
     setState('syncing', '동기화 중…');
-    try { var _e = localDocCount() === 0 || localPlaceCount() === 0; await push(); var r = await pull(_e); lastOk = Date.now(); setState('ok', '동기화됨'); if (r.changed) showBanner(); }
+    try { var _e = localDocCount() === 0 || localPlaceCount() === 0; await push(); var r = await pull(_e); var r3 = await reconcile(); lastOk = Date.now(); setState('ok', '동기화됨'); if (r.changed || r3.changed) showBanner(); }
     catch (e) { setState('error', err(e)); }
   }
   async function signIn(email, pw) {
