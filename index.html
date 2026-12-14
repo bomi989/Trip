@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v112</title><!-- v143 -->
+<title>나의 여행 지도 · v113</title><!-- v144 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -2433,7 +2433,11 @@ function renderList(tab) {
   // _customPlaces 중 travelData에 없는 것만 추가 (중복 방지)
   const _rBaseNames = new Set(travelData.map(d => d.name));
   const _rUniqueCustom = _customPlaces.filter(p => !_rBaseNames.has(p.name));
-  const _rAllData = [...travelData, ..._rUniqueCustom].filter(d => !_hiddenPlaces.has(d.name));
+  const _rBaseNamesC = new Set(_customPlaces.map(p => p.name));
+  // 갤러리와 같은 기준: 커스텀 전부 + (숨기지 않은) 기본 항목, 같은 이름은 한 번만
+  const _rSeenN = new Set();
+  const _rAllData = [..._customPlaces, ...travelData.filter(d => !_rBaseNamesC.has(d.name) && !_hiddenPlaces.has(d.name))]
+    .filter(d => { if (_rSeenN.has(d.name)) return false; _rSeenN.add(d.name); return true; });
 
   const filtered = tab === 'all' ? _rAllData
     : tab === 'done' ? _rAllData.filter(d => _eff(d))
