@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v110</title><!-- v141 -->
+<title>나의 여행 지도 · v111</title><!-- v142 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -2219,6 +2219,10 @@ const _contIconMap = {
   '오세아니아': '🦘', 'Oceania': '🦘',
   '아프리카': '🌍', 'Africa': '🌍',
 };
+function _regionCmp(a, b) { // 나라 가나다순 (국기 이모티콘 제외하고 비교)
+  const t = x => String(x || '').replace(/^[^\p{L}\p{N}]+/u, '');
+  return t(a).localeCompare(t(b), 'ko');
+}
 const _contFilterEmoji = { '아시아':'🏝️', '유럽':'🏰', '아메리카':'🗽', '북아메리카':'🗽', '남아메리카':'🗽', '오세아니아':'🦘', '아프리카':'🛖', 'Asia':'🏝️', 'Europe':'🏰', 'Americas':'🗽', 'America':'🗽', 'Oceania':'🦘', 'Africa':'🛖' };
 function _contNorm(label) { // '🌏 아시아' → {icon:'🏝️', text:'아시아'} (갤러리 필터와 같은 이모티콘)
   const raw = String(label || '').trim();
@@ -2266,7 +2270,7 @@ function _buildPlaceModal(id, title, titleColor, borderColor, items) {
         <span style="font-size:22px">${icon}</span>${contText}
         <span style="font-size:15px;color:#9a9bb8;font-weight:400">${totalInCont}곳</span>
       </div>`;
-    Object.entries(countries).forEach(([region, cities]) => {
+    Object.entries(countries).sort((x, y) => _regionCmp(x[0], y[0])).forEach(([region, cities]) => {
       html += `<div style="margin-bottom:14px;padding:12px 14px;background:#1a1d2e;border-radius:10px;border-left:3px solid ${borderColor}">
         <div style="font-size:17px;font-weight:600;color:${borderColor};margin-bottom:8px">${region} <span style="color:#9a9bb8;font-weight:400;font-size:14px">(${cities.length}곳)</span></div>
         <div style="font-size:17px;color:#d1d5db;line-height:1.7">${cities.join(', ')}</div>
@@ -2445,10 +2449,11 @@ function renderList(tab) {
   });
 
   let html = '';
-  Object.values(contMap).forEach(cont => {
+  const _bOrd = ['아시아','유럽','아메리카','북아메리카','남아메리카','오세아니아','아프리카'];
+  Object.values(contMap).sort((x, y) => { const i = _bOrd.indexOf(_contNorm(x.label).text), j = _bOrd.indexOf(_contNorm(y.label).text); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); }).forEach(cont => {
     html += `<div class="cont-group">
       <div class="cont-label">${(() => { const n = _contNorm(cont.label); return n.icon + ' ' + n.text; })()}</div>`;
-    Object.entries(cont.countries).forEach(([region, items]) => {
+    Object.entries(cont.countries).sort((x, y) => _regionCmp(x[0], y[0])).forEach(([region, items]) => {
       html += `<div class="region-group">
         <div class="region-label">${region}</div>`;
       items.forEach(item => {
