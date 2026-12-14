@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v123</title><!-- v154 -->
+<title>나의 여행 지도 · v124</title><!-- v155 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1374,8 +1374,8 @@ body {
 .badge-icon { font-size: 55px; margin-bottom: 6px; }
 .badge-name { font-size: 16px; font-weight: 700; margin-bottom: 3px; color: var(--fg); }
 .badge-desc { font-size: 14px; color: var(--fg2); }
-/* 뱃지: 컴퓨터 / 아이패드(769~1180px) / 폰(768px 이하)별 크기 */
-@media (min-width:769px) and (max-width:1180px){
+/* 뱃지: 컴퓨터 / 아이패드(600~1180px) / 폰(599px 이하)별 크기 */
+@media (min-width:600px) and (max-width:1180px){
   .badge-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
   .badge-card{padding:10px 8px}
   .badge-icon{font-size:45px;margin-bottom:4px}
@@ -1621,7 +1621,9 @@ body {
   /* PLAN 키워드 해시태그 */
   .rec-tag-pill { font-size: 13px; padding: 5px 10px; }
   .rec-tag-pill .rtag-cnt { font-size: 12px; }
-  /* 뱃지 */
+}
+/* 뱃지: 폰(599px 이하) */
+@media (max-width: 599px) {
   .badge-icon { font-size: 32px; }
   .badge-name { font-size: 11px; }
   .badge-desc { font-size: 10px; }
