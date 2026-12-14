@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v147</title><!-- v178 -->
+<title>나의 여행 지도 · v148</title><!-- v179 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11340,7 +11340,7 @@ function _v2infoAdd() { const v = _v2ctx.v; v.info = v.info || []; v.info.push('
 const _cardBox = on => 'cursor:' + (_ED() ? 'default' : 'pointer') + ';border:' + (on ? '2px solid var(--accent)' : '1px solid var(--border)') + ';background:' + (on ? 'rgba(99,102,241,.08)' : 'var(--bg2)') + ';border-radius:14px;padding:13px 15px;margin-bottom:10px';
 const _pill = (on, t) => '<span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:' + (on ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (on ? '#fff' : 'var(--fg2)') + ';white-space:nowrap">' + t + '</span>';
 function _ceML(kind, i, j, key, text, ph) {
-  text = text == null ? '' : String(text); if (!_ED()) return _esc2(text);
+  text = text == null ? '' : String(text); if (!_ED()) return '<span style="display:inline-block;width:calc(100% - 24px);vertical-align:top;white-space:pre-wrap">' + _esc2(text) + '</span>';
   return '<span contenteditable="true" data-ph="' + ph + '" onclick="event.stopPropagation()" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();document.execCommand(\'insertLineBreak\')}" onblur="_v2ce(\'' + kind + '\',' + i + ',' + j + ',\'' + key + '\',this.innerText.replace(/\\n+$/,\'\'))" style="display:inline-block;width:calc(100% - 24px);vertical-align:top;white-space:pre-wrap">' + _esc2(text) + '</span>';
 }
 function _rowTxt(icon, kind, i, j, key, text, ph, color) { if (!text && !_ED()) return ''; return '<div style="font-size:12px;color:' + (color || 'var(--fg2)') + ';margin-top:7px;line-height:1.5;white-space:pre-wrap">' + icon + ' ' + (key === 'memo' ? _ceML(kind, i, j, key, text, ph) : _ce(kind, i, j, key, text, ph)) + '</div>'; }
