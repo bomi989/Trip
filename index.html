@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v155</title><!-- v186 -->
+<title>나의 여행 지도 · v156</title><!-- v187 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1996,9 +1996,10 @@ body {
 .v2h{cursor:grab;touch-action:none;padding:2px 8px;border-radius:6px;background:var(--bg3);color:var(--fg2);font-size:15px;line-height:1;user-select:none;-webkit-user-select:none}
 .v2drag{opacity:.35}.v2dropb{box-shadow:0 -3px 0 var(--accent)}.v2dropa{box-shadow:0 3px 0 var(--accent)}
 .v2mv{display:inline-flex;gap:2px}.v2mv span{cursor:pointer;padding:0 5px;border-radius:5px;background:var(--bg3);color:var(--fg2);font-size:11px}
-.v2sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 0 38px}
+.v2sub{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0 0 38px}
 .v2sub input[placeholder="메모"],.v2sub>span.v2memo{flex:1 1 100%!important;min-width:0!important;order:9}
-.v2sub input[placeholder^="실제"]{margin-left:auto}
+.v2sub select{padding:2px 1px!important}.v2sub select[title^="A안"]{width:58px}
+.v2sub input[placeholder^="실제"]{margin-left:auto;flex:1 1 72px;width:auto!important;min-width:72px;max-width:118px}
 .v2sub .v2h{margin-left:auto}
 .v2sub input[placeholder^="실제"] + .v2h{margin-left:0}
 @container (max-width:640px){.v2row{grid-template-columns:28px 98px 1fr 108px}.v2sub{margin-left:0}}
