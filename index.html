@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v141</title><!-- v172 -->
+<title>나의 여행 지도 · v142</title><!-- v173 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1022,10 +1022,12 @@ body {
 .stcard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;min-width:0}
 .stt{font-size:14px;font-weight:800;margin-bottom:10px}
 .stsub{font-size:11.5px;color:var(--fg2);font-weight:700}
-.tlgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tlgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .tlgrid .tlfull{grid-column:1/-1}
-@media(max-width:1000px){.tlgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.tlgrid{grid-template-columns:minmax(0,1fr)}}
+.tlgrid .tlh{grid-column:span 3}
+.tlgrid .tlt{grid-column:span 2}
+@media(max-width:1000px){.tlgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tlgrid .tlh,.tlgrid .tlt{grid-column:span 1}.tlgrid .tllast{grid-column:1/-1}}
+@media(max-width:560px){.tlgrid{grid-template-columns:minmax(0,1fr)}.tlgrid .tlh,.tlgrid .tlt{grid-column:1/-1}}
 .tlgrid .stcard{margin-bottom:0}
 .tlph{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .tlp{background:var(--bg3);border-radius:10px;padding:9px 11px}
@@ -12475,15 +12477,15 @@ function _toolCountry(card) { const p = _findPlace(x => x.name === card); return
 function _toolsHTML(card, v) {
   const c = _toolCountry(card), D = _CTRY[c.name], cur = _curLocal(card);
   let h = '<div style="font-size:13px;color:var(--fg2);margin-bottom:10px">' + (c.flag || '🌐') + ' <b style="color:var(--fg)">' + _esc2(c.name || card) + '</b> 여행 도구' + (D ? '' : ' · 이 나라는 날씨·환율만 지원함') + '</div><div class="tlgrid">';
-  h += '<div class="stcard tlfull"><div class="stt">🌤️ 현지 날씨</div><div id="tl-wx" style="font-size:12.5px;color:var(--fg2)">불러오는 중…</div></div>';
-  const fxCard = '<div class="stcard' + (D ? '' : ' tlfull') + '"><div class="stt">💱 환율</div><div id="tl-fx" data-cur="' + (cur || '') + '" style="font-size:12.5px;color:var(--fg2)">' + (cur ? '불러오는 중…' : '현지 통화를 찾지 못함') + '</div></div>';
+  h += '<div class="stcard tlh"><div class="stt">🌤️ 현지 날씨</div><div id="tl-wx" style="font-size:12.5px;color:var(--fg2)">불러오는 중…</div></div>';
+  const fxCard = '<div class="stcard tlh"><div class="stt">💱 환율</div><div id="tl-fx" data-cur="' + (cur || '') + '" style="font-size:12.5px;color:var(--fg2)">' + (cur ? '불러오는 중…' : '현지 통화를 찾지 못함') + '</div></div>';
   if (D) {
     const now = new Date(), o = _tzOff(D[0], now), diff = o == null ? null : (o - 540) / 60;
-    h += '<div class="stcard"><div class="stt">🕐 시차</div>' + (diff == null ? '-' : '<div style="font-size:22px;font-weight:800">' + (diff === 0 ? '한국과 같음' : '한국보다 ' + Math.floor(Math.abs(o - 540) / 60) + '시간' + (Math.abs(o - 540) % 60 ? ' ' + (Math.abs(o - 540) % 60) + '분' : '') + (diff < 0 ? ' 느림' : ' 빠름')) + '</div><div style="font-size:12.5px;color:var(--fg2);margin-top:4px">현지 ' + now.toLocaleDateString('ko-KR', { timeZone: D[0], month: 'long', day: 'numeric', weekday: 'short' }) + ' ' + now.toLocaleTimeString('ko-KR', { timeZone: D[0], hour: '2-digit', minute: '2-digit', hour12: false }) + ', 서머타임은 자동으로 반영</div>') + (D[6] && /시간대/.test(D[6]) ? '<div style="font-size:11.5px;color:#f59e0b;margin-top:6px">' + _esc2(D[6]) + '</div>' : '') + '</div>';
-    const same = /C|F/.test(D[2]) && D[1] >= 220, low = D[1] < 150;
-    h += '<div class="stcard"><div class="stt">🔌 전압</div><div style="font-size:22px;font-weight:800">' + D[1] + 'V · ' + D[2].replace(/·/g, ' / ') + '타입</div><div style="font-size:12.5px;margin-top:6px;line-height:1.55;color:var(--fg2)">' + (same ? '한국과 같은 둥근 2핀(C/F) 형태가 맞아 대부분 그대로 씀' : '한국 플러그와 모양이 달라 <b style="color:var(--fg)">멀티 어댑터</b>가 필요함') + (low ? '<br>전압이 낮음. 충전기·노트북 어댑터에 <b style="color:var(--fg)">100-240V</b> 표기가 있으면 그대로 사용 가능, 드라이기·고데기는 주의' : '') + (D[6] && !/시간대/.test(D[6]) ? '<br>' + _esc2(D[6]) : '') + '</div></div>';
-    h += '<div class="stcard"><div class="stt">🚨 긴급연락처</div><div style="font-size:14px;font-weight:800;line-height:1.6">' + _esc2(D[3]) + '</div></div>';
     h += fxCard;
+    h += '<div class="stcard tlt"><div class="stt">🕐 시차</div>' + (diff == null ? '-' : '<div style="font-size:22px;font-weight:800">' + (diff === 0 ? '한국과 같음' : '한국보다 ' + Math.floor(Math.abs(o - 540) / 60) + '시간' + (Math.abs(o - 540) % 60 ? ' ' + (Math.abs(o - 540) % 60) + '분' : '') + (diff < 0 ? ' 느림' : ' 빠름')) + '</div><div style="font-size:12.5px;color:var(--fg2);margin-top:4px">현지 ' + now.toLocaleDateString('ko-KR', { timeZone: D[0], month: 'long', day: 'numeric', weekday: 'short' }) + ' ' + now.toLocaleTimeString('ko-KR', { timeZone: D[0], hour: '2-digit', minute: '2-digit', hour12: false }) + ', 서머타임은 자동으로 반영</div>') + (D[6] && /시간대/.test(D[6]) ? '<div style="font-size:11.5px;color:#f59e0b;margin-top:6px">' + _esc2(D[6]) + '</div>' : '') + '</div>';
+    const same = /C|F/.test(D[2]) && D[1] >= 220, low = D[1] < 150;
+    h += '<div class="stcard tlt"><div class="stt">🔌 전압</div><div style="font-size:22px;font-weight:800">' + D[1] + 'V · ' + D[2].replace(/·/g, ' / ') + '타입</div><div style="font-size:12.5px;margin-top:6px;line-height:1.55;color:var(--fg2)">' + (same ? '한국과 같은 둥근 2핀(C/F) 형태가 맞아 대부분 그대로 씀' : '한국 플러그와 모양이 달라 <b style="color:var(--fg)">멀티 어댑터</b>가 필요함') + (low ? '<br>전압이 낮음. 충전기·노트북 어댑터에 <b style="color:var(--fg)">100-240V</b> 표기가 있으면 그대로 사용 가능, 드라이기·고데기는 주의' : '') + (D[6] && !/시간대/.test(D[6]) ? '<br>' + _esc2(D[6]) : '') + '</div></div>';
+    h += '<div class="stcard tlt tllast"><div class="stt">🚨 긴급연락처</div><div style="font-size:14px;font-weight:800;line-height:1.6">' + _esc2(D[3]) + '</div></div>';
     const L = _LANG[D[4]];
     h += '<div class="stcard tlfull"><div class="stt">💬 기본 회화 · ' + L[0] + '</div><div class="tlph">' + L[1].map(r => '<div class="tlp"><div style="font-size:11.5px;color:var(--fg2)">' + r[0] + '</div><div style="font-size:15px;font-weight:800;margin:2px 0">' + _esc2(r[1]) + '</div><div style="font-size:12px;color:var(--accent)">' + _esc2(r[2]) + '</div></div>').join('') + '</div></div>';
   }
