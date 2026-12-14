@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v129</title><!-- v160 -->
+<title>나의 여행 지도 · v130</title><!-- v161 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10633,7 +10633,7 @@ async function _rowsToV2(card) {
   const rows = (it.days || []).filter(r => r.plan || r.content); if (!rows.length) { _showToast('변환할 일정이 없어요', '#f59e0b'); return; }
   const byDay = {}; rows.forEach(r => { const d = Number(r.day) || 1; (byDay[d] = byDay[d] || []).push(r); });
   const keys = Object.keys(byDay).map(Number).sort((a, b) => a - b);
-  const v = { version: 2, city: card, nights: it.totalNights != null ? Number(it.totalNights) : Math.max(0, keys.length - 1), people: 2, summary: '', info: [], flights: [], stays: [], before: [], prep: [], picks: {}, checks: {}, days: [] };
+  const v = { version: 2, city: card, nights: _v2Nights(card, { nights: Math.max(0, keys.length - 1) }), people: 2, summary: '', info: [], flights: [], stays: [], before: [], prep: [], picks: {}, checks: {}, days: [] };
   keys.forEach((d, di) => {
     const items = byDay[d].map((r, ii) => {
       const title = String(r.plan || r.content || '').trim();
@@ -10866,10 +10866,25 @@ function _budgetHTML(card, v) {
   return h;
 }
 
+function _v2Nights(card, v) {
+  try {
+    const td = (typeof travelDates !== 'undefined') ? travelDates[card] : null;
+    if (td && td.start) {
+      if (td.end && td.end !== td.start) {
+        const diff = Math.round((new Date(String(td.end).replace(/\./g, '-')) - new Date(String(td.start).replace(/\./g, '-'))) / 86400000);
+        if (diff > 0) return diff;
+      }
+      if (!td.end || td.end === td.start) return 0;
+    }
+    if (td && td.nights) { if (/당일/.test(td.nights)) return 0; const m = String(td.nights).match(/(\d+)\s*박/); if (m) return Number(m[1]); }
+  } catch (e) {}
+  return v && v.nights != null ? Number(v.nights) : Math.max(0, ((v && v.days) || []).length - 1);
+}
 // ── 일정표(상세) 뷰어 ──
 let _v2ctx = null, _v2tab = 'plan';
 function _openV2(card, v, mode) {
   _v2ctx = { card, v, mode };
+  { const _n = _v2Nights(card, v); if (v.nights !== _n) { v.nights = _n; if (mode === 'saved') { try { _v2save(); } catch (e) {} } } }
   if (mode === 'saved' && _v2autoCur(card, v)) { try { _v2save(); } catch (e) {} }
   const d = _findPlace(x => x.name === card);
   document.getElementById('ci-city-name').textContent = card + (v.nights != null ? ' · ' + v.nights + '박 ' + ((v.nights || 0) + 1) + '일' : '');
@@ -11770,8 +11785,8 @@ function _v2edit(di, ii, f, val) {
   if (f === 'time') it.time = _normTime(val) || (String(val).trim() ? it.time : '');
   else if (f === 'title') {
     const nt = String(val).trim() || it.title, old = it.title;
-    // 장소가 비어 있거나 제목과 같았다면, 바뀐 제목을 장소로 삼아 지도 좌표를 다시 찾는다
-    if (nt !== old && (!it.place || it.place === old) && nt !== '새 항목') {
+    // 제목을 고치면 그 제목을 장소로 삼아 지도 좌표를 다시 찾는다
+    if (nt !== old && nt !== '새 항목') {
       it.place = nt.replace(/\s*[\(（][^)）]*[\)）]/g, '').replace(/\s*\+.*$/, '').trim() || nt;
       it.lat = null; it.lng = null; it.address = '';
       Object.keys(_v2geoTried).forEach(k => { if (k.indexOf(_v2ctx.card + '|' + it.place) === 0) delete _v2geoTried[k]; });
