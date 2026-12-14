@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v140</title><!-- v171 -->
+<title>나의 여행 지도 · v141</title><!-- v172 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10874,6 +10874,9 @@ function _budgetHTML(card, v) {
 }
 
 function _v2Nights(card, v) {
+  // 일정표에 실제로 만든 일수가 기준 (카드 날짜는 현지 체류 기간이라 경유·레이오버가 빠질 수 있음)
+  const n = v && v.days ? v.days.length : 0;
+  if (n > 0) return n - 1;
   try {
     const td = (typeof travelDates !== 'undefined') ? travelDates[card] : null;
     if (td && td.start) {
@@ -10881,11 +10884,10 @@ function _v2Nights(card, v) {
         const diff = Math.round((new Date(String(td.end).replace(/\./g, '-')) - new Date(String(td.start).replace(/\./g, '-'))) / 86400000);
         if (diff > 0) return diff;
       }
-      if (!td.end || td.end === td.start) return 0;
+      return 0;
     }
-    if (td && td.nights) { if (/당일/.test(td.nights)) return 0; const m = String(td.nights).match(/(\d+)\s*박/); if (m) return Number(m[1]); }
   } catch (e) {}
-  return v && v.nights != null ? Number(v.nights) : Math.max(0, ((v && v.days) || []).length - 1);
+  return v && v.nights != null ? Number(v.nights) : 0;
 }
 // ── 일정표(상세) 뷰어 ──
 let _v2ctx = null, _v2tab = 'plan';
@@ -10895,7 +10897,7 @@ function _openV2(card, v, mode) {
   if (mode === 'saved' && _v2autoCur(card, v)) { try { _v2save(); } catch (e) {} }
   const d = _findPlace(x => x.name === card);
   document.getElementById('ci-city-name').textContent = card + (v.nights != null ? ' · ' + v.nights + '박 ' + ((v.nights || 0) + 1) + '일' : '');
-  document.getElementById('ci-city-sub').textContent = (mode === 'preview' ? '미리보기 (아직 저장 전)' : (d && d.done ? '✅ 다녀온 여행' : '🌟 버킷리스트')) + (v.summary ? ' · ' + v.summary : '');
+  document.getElementById('ci-city-sub').textContent = (mode === 'preview' ? '미리보기 (아직 저장 전)' : (d && d.done ? '✅ 다녀온 여행' : '🌟 버킷리스트')) + (v.summary ? ' · ' + String(v.summary).replace(/^\s*\d+\s*박\s*\d+\s*일/, (v.nights || 0) + '박 ' + ((v.nights || 0) + 1) + '일') : '');
   currentCityItin = card;
   _v2tab = 'plan';
   document.getElementById('ci-box').classList.add('wide');
