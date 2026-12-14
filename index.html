@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v132</title><!-- v163 -->
+<title>나의 여행 지도 · v133</title><!-- v164 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10898,7 +10898,72 @@ function _openV2(card, v, mode) {
   document.getElementById('city-itinerary-modal').style.display = 'flex';
 }
 function _v2save() { if (_v2ctx && _v2ctx.mode === 'saved') { cityItineraries[_v2ctx.card].v2 = _v2ctx.v; cityItineraries[_v2ctx.card].days = _flatDays(_v2ctx.v); _persistItin(_v2ctx.card); } else if (_v2ctx && _planAIMap[_planCurrentCity && _planCurrentCity.name]) { _planAIMap[_planCurrentCity.name].picks = _v2ctx.v.picks; _persistPlanAI(); } }
-function _v2pick(key, val) { _v2ctx.v.picks[key] = val; _v2save(); _renderV2(true); }
+
+// ── 항공·숙소 → 일정 자동 반영 ──
+const _APN = { ICN:'인천국제공항', GMP:'김포국제공항', PUS:'김해국제공항', CJU:'제주국제공항', MFM:'마카오국제공항', HKG:'홍콩국제공항', NRT:'나리타국제공항', HND:'하네다공항', KIX:'간사이국제공항', FUK:'후쿠오카공항', CTS:'신치토세공항', OKA:'나하공항', NGO:'주부국제공항', BKK:'수완나품공항', DMK:'돈므앙공항', SIN:'창이공항', TPE:'타오위안국제공항', TSA:'쑹산공항', DAD:'다낭국제공항', HAN:'노이바이국제공항', SGN:'떤선녓국제공항', CEB:'막탄세부국제공항', MNL:'니노이아키노국제공항', KUL:'쿠알라룸푸르국제공항', PVG:'푸둥국제공항', PEK:'베이징수도국제공항', CDG:'샤를드골공항', LHR:'히스로공항', FCO:'피우미치노공항', JFK:'JFK국제공항', LAX:'로스앤젤레스국제공항', SYD:'시드니공항', GUM:'괌국제공항', HNL:'호놀룰루국제공항' };
+function _apName(code) { return _APN[code] || (code + ' 공항'); }
+function _v2travelWanted(v) {
+  const out = [], days = v.days || []; if (!days.length) return out;
+  const pk = v.picks || {}, legs = _v2legs(v) || [], city = _baseCityName(v.city || '');
+  const apOf = (l, o) => {
+    const m = String(l.route || '').match(/([A-Z]{3})\s*[→>\-–]+\s*([A-Z]{3})/); let f = m ? m[1] : '', t = m ? m[2] : '';
+    if (o && o.segs && o.segs.length) { if (/^[A-Z]{3}$/.test(o.segs[0].from || '')) f = o.segs[0].from; const lg = o.segs[o.segs.length - 1]; if (/^[A-Z]{3}$/.test(lg.to || '')) t = lg.to; }
+    return [f, t];
+  };
+  legs.forEach((l, i) => {
+    const o = (l.options || [])[pk['l' + i] || 0]; if (!o) return;
+    const [f, t] = apOf(l, o); const day = (i === 0) ? 1 : (i === legs.length - 1 ? days.length : null); if (!day) return;
+    const al = String(o.airline || '').replace(/\s*·\s*/g, ' ').trim();
+    if (o.depart) out.push({ key: 'fl' + i + 'd', day, time: o.depart, cat: 'flight', title: '✈️ ' + (f ? _apName(f).replace(/국제공항|공항/, '') + ' 출발' : '출발') + (al ? ' · ' + al : ''), place: f ? _apName(f) : '' });
+    if (o.arrive) out.push({ key: 'fl' + i + 'a', day, time: o.arrive, cat: 'flight', title: '🛬 ' + (t ? _apName(t).replace(/국제공항|공항/, '') + ' 도착' : '도착'), place: t ? _apName(t) : '' });
+  });
+  const _tm = (txt, re, def) => { const m = String(txt || '').match(re); if (!m) return def; const t = _normTime(m[1]); return t || def; };
+  let start = 1;
+  (v.stays || []).forEach((st, i) => {
+    const o = (st.options || [])[pk['s' + i] || 0]; const n = Math.max(0, st.nights || 1);
+    if (o && o.name && o.name !== '새 숙소') {
+      const all = [o.date, o.feat, o.memo].concat(v.info || []).join(' | ');
+      const inT = _tm(all, /체크\s*인\s*[:：]?\s*((?:오전|오후)?\s*\d{1,2}(?::\d{2})?\s*(?:시)?)/, '15:00');
+      const outT = _tm(all, /체크\s*아웃\s*[:：]?\s*((?:오전|오후)?\s*\d{1,2}(?::\d{2})?\s*(?:시)?)/, '11:00');
+      const cin = Math.min(start, days.length), cout = Math.min(start + n, days.length);
+      out.push({ key: 'st' + i + 'i', day: cin, time: inT, cat: 'hotel', title: '🏨 ' + o.name + ' 체크인', place: o.name });
+      out.push({ key: 'st' + i + 'o', day: cout, time: outT, cat: 'hotel', title: '🏨 ' + o.name + ' 체크아웃', place: o.name });
+    }
+    start += n;
+  });
+  return out;
+}
+function _v2syncTravel(silent) {
+  if (!_v2ctx || _v2ctx.mode !== 'saved') return 0;
+  const v = _v2ctx.v, want = _v2travelWanted(v), keys = {}; want.forEach(w => keys[w.key] = w);
+  let add = 0, upd = 0, del = 0;
+  // 더 이상 필요 없는 자동 항목 제거
+  v.days.forEach(d => { d.items = d.items.filter(it => { if (it.auto && !keys[it.auto]) { del++; return false; } return true; }); });
+  want.forEach(w => {
+    let found = null, fd = -1;
+    v.days.forEach((d, di) => d.items.forEach(it => { if (it.auto === w.key) { found = it; fd = di; } }));
+    const di = Math.max(0, Math.min(v.days.length - 1, w.day - 1));
+    if (found) {
+      if (found.place !== w.place) { found.place = w.place; found.lat = null; found.lng = null; found.address = ''; }
+      if (found.title !== w.title || found.time !== w.time || fd !== di) upd++;
+      found.title = w.title; found.time = w.time; found.cat = w.cat;
+      if (fd !== di) { v.days[fd].items = v.days[fd].items.filter(x => x !== found); v.days[di].items.push(found); }
+      else v.days[di].items = v.days[di].items.filter(x => x !== found).concat([found]);
+      found = found;
+      // 시간순 자리로 이동
+      const arr = v.days[di].items; arr.splice(arr.indexOf(found), 1); let pos = arr.length; for (let k = 0; k < arr.length; k++) if (arr[k].time && arr[k].time > found.time) { pos = k; break; } arr.splice(pos, 0, found);
+    } else {
+      const ni = { id: _newId(), time: w.time, title: w.title, place: w.place, cat: w.cat, cost: null, memo: '', auto: w.key };
+      const arr = v.days[di].items; let pos = arr.length; for (let k = 0; k < arr.length; k++) if (arr[k].time && arr[k].time > w.time) { pos = k; break; } arr.splice(pos, 0, ni); add++;
+    }
+  });
+  _v2save(); _renderV2(true);
+  if (!silent) _showToast(add + upd + del ? '✅ 항공·숙소를 일정에 반영했어요 (추가 ' + add + ' · 수정 ' + upd + (del ? ' · 삭제 ' + del : '') + ')' : (want.length ? '이미 모두 반영돼 있어요' : '반영할 항공·숙소 정보가 없어요 (항공·숙소 탭에서 선택해 주세요)'), add + upd + del ? '#34d399' : '#f59e0b');
+  return add + upd + del;
+}
+function _v2hasAuto() { return !!(_v2ctx && _v2ctx.v.days.some(d => d.items.some(it => it.auto))); }
+
+function _v2pick(key, val) { _v2ctx.v.picks[key] = val; if (/^[ls]\d+$/.test(key) && _v2hasAuto()) { _v2syncTravel(true); return; } _v2save(); _renderV2(true); }
 function _v2check(key) { const c = _v2ctx.v.checks; c[key] = !c[key]; _v2save(); _renderV2(true); }
 function _v2tabSet(t) { _v2tab = t; _renderV2(); }
 function _chip(on, txt, fn) { return '<span onclick="' + fn + '" style="cursor:pointer;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid ' + (on ? 'var(--accent)' : 'var(--border)') + ';background:' + (on ? 'var(--accent)' : 'transparent') + ';color:' + (on ? '#fff' : 'var(--fg2)') + '">' + txt + '</span>'; }
@@ -11912,7 +11977,7 @@ function _planTabHTML(card, v, mode, act) {
   h += '<div class="v2lab" style="margin:4px 0 6px">🧭 이동 경로</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + v.days.map((d, i) => '<span class="v2-mapchip" onclick="_v2mapSet(' + i + ')" style="' + _mapChipCss(i === _v2mapDay) + '">DAY ' + d.day + '</span>').join('') + '</div>' +
     '<div id="v2-map" class="v2mapbox">' + _v2MapInner() + '</div>';
   const all = v.days.flatMap(d => d.items); const need = all.filter(i => !i.time || !i.cost).length;
-  h += '</div><div class="v2right"><div class="v2rhead"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<button onclick="openSnapshotImport(\'' + String(card).replace(/'/g, "\\'") + '\')" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">📥 JSON 가져오기</button>' : '') + '</div>' +
+  h += '</div><div class="v2right"><div class="v2rhead"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="_v2syncTravel()" title="항공·숙소 탭에서 선택한 항공편과 숙소를 체크인·출발·도착 시간에 맞춰 일정에 넣어요" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">✈️🏨 항공·숙소 반영</button>' + '<button onclick="openSnapshotImport(\'' + String(card).replace(/'/g, "\\'") + '\')" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">📥 JSON 가져오기</button></span>' : '') + '</div>' +
     '<div class="v2daytabs">' + v.days.map((d, i) => '<span onclick="_v2dayTab(' + i + ')" class="v2dt' + (!_v2dayAll && i === _v2mapDay ? ' on' : '') + '">DAY ' + d.day + '<small>' + d.items.filter(x => _picked(v, d, x)).length + '</small></span>').join('') + '<span onclick="_v2dayTab(-1)" class="v2dt' + (_v2dayAll ? ' on' : '') + '">전체</span></div>' +
     '<div class="v2row v2head" style="padding:8px 12px;background:var(--bg3);border-radius:10px;font-size:12px;color:var(--fg2);font-weight:700;margin-bottom:6px"><span>#</span><span>시간</span><span>내용</span><span style="text-align:right">예산(1인)</span></div></div>';
   if (saved) h += _cardLinkBar(card, 'top');
