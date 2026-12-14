@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v125</title><!-- v156 -->
+<title>나의 여행 지도 · v126</title><!-- v157 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -5545,7 +5545,7 @@ function openCityItinerary(cityName) {
   const tabBtn = (id, label, on) => '<button id="ci-tab-' + id + '" onclick="_ciTab(\'' + id + '\')" style="flex:1;padding:10px 6px;border-radius:10px;border:1px solid ' + (on ? 'var(--accent)' : 'var(--border)') + ';background:' + (on ? 'rgba(99,102,241,.15)' : 'var(--bg3)') + ';color:' + (on ? 'var(--accent)' : 'var(--fg2)') + ';font-size:14px;font-weight:700;cursor:pointer">' + label + '</button>';
   document.getElementById('ci-body').innerHTML =
     '<div style="display:flex;gap:8px;margin-bottom:14px">' + tabBtn('main', '📝 일정표', true) + tabBtn('ai', '✨ AI 추천 일정' + (ap ? ' ●' : ''), false) + '</div>' +
-    '<div id="ci-pane-main">' + _cardLinkBar(cityName, 'top') + bodyHTML + _cardLinkBar(cityName, 'bottom') + _cardLinkEditor(cityName) + '</div>' +
+    '<div id="ci-pane-main">' + _cardLinkBar(cityName, 'top') + bodyHTML + _cardLinkBar(cityName, 'bottom') + _v2UpgradeBox(cityName) + _cardLinkEditor(cityName) + '</div>' +
     '<div id="ci-pane-ai" style="display:none">' + _ciAIPane(ap, cityName) + '</div>';
   const _ft0 = document.getElementById('ci-foot'); if (_ft0) _ft0.style.display = 'flex';
   const modal = document.getElementById('city-itinerary-modal');
@@ -10496,7 +10496,12 @@ function openAIRecommend() {
 function _cv2Src(city) {
   const ap = (cityItineraries[city] || {}).aiPlan || {};
   const ad = (itinState.aiData && itinState.aiData[city]) || {};
-  const plans = (window._lastAIPlans && window._lastAIPlans[city]) || ap.days || ad.dailyPlan || [];
+  let plans = (window._lastAIPlans && window._lastAIPlans[city]) || ap.days || ad.dailyPlan || [];
+  if (!plans.length) { // 일정표 행(시간·장소)만 있는 카드: 그 내용을 참고 일정으로 사용
+    const rows = ((cityItineraries[city] || {}).days) || []; const byDay = {};
+    rows.forEach(r => { const d = r.day || 1; (byDay[d] = byDay[d] || []).push(((r.time ? r.time + ' ' : '') + (r.plan || r.content || '')).trim()); });
+    plans = Object.keys(byDay).sort((a, b) => a - b).map(d => byDay[d].filter(Boolean).join('→'));
+  }
   const idx = (itinState.cities || []).indexOf(city);
   let nights = idx >= 0 ? (itinState.cityNights || {})[city] : null;
   if (nights == null) nights = ap.nights != null ? ap.nights : Math.max(plans.length - 1, 0);
@@ -10608,6 +10613,43 @@ function _cardLinkBar(card, pos) {
     return h + '</div>';
   }
   return L.next ? '<div style="margin:12px 0">' + btn(L.next, '→ ' + e(L.next) + ' 카드로 이동하기', 'rgba(99,102,241,.1)') + '</div>' : '';
+}
+
+// ── 일정표 행만 있는 카드 → 다른 카드와 같은 상세 형식(v2)으로 바꾸기 ──
+function _v2UpgradeBox(card) {
+  const it = cityItineraries[card];
+  if (!it || it.v2 || !(it.days || []).some(r => r.plan || r.content)) return '';
+  const q = String(card).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const b = 'width:100%;box-sizing:border-box;padding:11px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;font-weight:700;cursor:pointer;text-align:center;';
+  return '<div style="margin-top:18px;padding:12px;border:1px dashed var(--border);border-radius:12px">' +
+    '<div style="font-size:14px;font-weight:800;margin-bottom:4px">🗂️ 다른 카드처럼 상세 일정으로</div>' +
+    '<div style="font-size:12.5px;color:var(--fg2);line-height:1.6;margin-bottom:10px">항공·숙소·준비물·지도·경비 칸이 있는 형식이에요.</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+    '<button style="' + b + '" onclick="_rowsToV2(\'' + q + '\')">⚡ 지금 일정 그대로 변환</button>' +
+    '<button style="' + b + '" onclick="openCityV2Prompt(\'' + q + '\')">✨ AI로 항공·숙소까지 채우기</button></div></div>';
+}
+async function _rowsToV2(card) {
+  const it = cityItineraries[card]; if (!it) return;
+  const rows = (it.days || []).filter(r => r.plan || r.content); if (!rows.length) { _showToast('변환할 일정이 없어요', '#f59e0b'); return; }
+  const byDay = {}; rows.forEach(r => { const d = Number(r.day) || 1; (byDay[d] = byDay[d] || []).push(r); });
+  const keys = Object.keys(byDay).map(Number).sort((a, b) => a - b);
+  const v = { version: 2, city: card, nights: it.totalNights != null ? Number(it.totalNights) : Math.max(0, keys.length - 1), people: 2, summary: '', info: [], flights: [], stays: [], before: [], prep: [], picks: {}, checks: {}, days: [] };
+  keys.forEach((d, di) => {
+    const items = byDay[d].map((r, ii) => {
+      const title = String(r.plan || r.content || '').trim();
+      const place = title.replace(/\s*[\(（][^)）]*[\)）]/g, '').replace(/\s*\+.*$/, '').trim() || title;
+      const memo = r.content && r.content !== r.plan ? String(r.content) : '';
+      return { id: 'd' + (di + 1) + '-' + ii, time: r.time || '', title, place, cat: _normCat(title) === 'etc' ? 'activity' : _normCat(title), cost: null, memo, group: null, alt: null };
+    });
+    v.days.push({ day: di + 1, title: '', items });
+  });
+  try {
+    await _snapOne({ card, v });
+    const x = cityItineraries[card]; if (x) { delete x.aiFilled; _persistItin(card); }
+    try { renderGallery(currentFilter || 'all'); updateStats(); } catch (e) {}
+    _showToast('✅ ' + card + ' 카드를 상세 일정 형식으로 바꿨어요 (항공·숙소·준비물은 직접 추가하거나 AI로 채울 수 있어요)', '#34d399');
+    openCityItinerary(card);
+  } catch (e) { console.warn(e); _showToast('변환 실패: ' + (e.message || e), '#ef4444'); }
 }
 function _cardLinkEditor(card) {
   const L = _lkOf(card), e = _esc2;
