@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v145</title><!-- v176 -->
+<title>나의 여행 지도 · v146</title><!-- v177 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10441,29 +10441,38 @@ function _prompt1(x) {
 }
 function _prompt2(x) {
   const days = x.nights + 1;
-  return '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보(영업시간·휴무일·요금·예약 필요 여부)를 검색해서 아래 조건의 상세 여행 계획을 만들어줘.\n\n' +
-    '여행지: ' + x.city + '\n일수: ' + x.nights + '박 ' + days + '일\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n예산 수준: ' + x.level + '\n\n' +
+  return '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보(영업시간·휴무일·요금·예약 필요 여부·항공 스케줄)를 검색해서 아래 조건의 상세 여행 계획을 만들어줘.\n\n' +
+    '여행지: ' + x.city + '\n일수: ' + x.nights + '박 ' + days + '일 (현지 체류 기준 — 경유·레이오버로 잠깐 머무는 날은 제외)\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n예산 수준: ' + x.level + '\n\n' +
     '[작성 규칙]\n' +
-    '- DAY별로 시간대(HH:MM)를 포함해 이동·식사·관광·휴식을 빠짐없이 촘촘히 (하루 10~16개 항목). 첫날은 도착·입국·이동, 마지막날은 체크아웃·공항 이동까지 포함.\n' +
+    '- DAY별로 시간대(HH:MM)를 포함해 이동·식사·관광·휴식을 빠짐없이 촘촘히 (하루 10~16개 항목). 첫날은 공항 도착 후 입국·시내 이동, 마지막날은 체크아웃 후 공항 이동까지 포함. 단, 항공 출발·도착과 숙소 체크인·체크아웃 항목은 앱이 legs·stays 정보로 자동 입력하므로 days에 따로 넣지 마.\n' +
     '- 각 항목의 방문 시각은 영업시간·휴무일·식사 시간대·체류 소요시간·대중교통 이동시간을 반영해 현실적으로 정하고, 앞뒤 항목 시간이 겹치지 않게. 같은 날 안에서는 이동 동선이 가장 효율적인 순서로 배치해줘.\n' +
     '- 식사·카페·마사지·야경 등 선택지가 있는 곳은 같은 group에 alt "A","B","C"안으로 2~3개씩 제시 (A가 1순위 추천).\n' +
     '- 항목마다 1인 기준 예상 비용 cost:[최소,최대]와 결제 통화 cur을 적어줘. 항공·숙소처럼 한국에서 원화로 미리 결제하는 것은 cur "KRW"(원화 정수), 현지에서 현지 통화로 내는 식비·교통·입장료·쇼핑 등은 현지 통화코드(예: "JPY")와 그 통화 기준 금액으로 (무료/불필요하면 cost null). 환율 환산은 하지 말고 그 통화 금액 그대로.\n' +
-    '- memo에 예약 필요 여부·영업시간·소요시간·교통편·꿀팁을 짧게.\n' +
+    '- memo에 예약 필요 여부·영업시간·소요시간·교통편·꿀팁을 짧게 (괄호 안 부연설명은 최소화).\n' +
     '- place에는 구글지도에서 검색되는 정확한 장소명(현지어/영문 병기 가능), 이동·휴식처럼 장소가 아니면 null.\n' +
     '- cat은 flight/hotel/food/transport/activity/shopping/insurance/visa/etc 중 하나.\n' +
     '- prep:true는 사전 예약·결제·준비가 필요한 항목.\n' +
-    '- flights는 대표 항공편 1~2안(1인 왕복 cost), stays는 숙박 구간별로 추천 숙소 2~3안(options, 객실 1개 1박 가격), before는 출국 전 체크리스트, prep은 준비물(필수품/전자기기/의류/미용/기타 카테고리별), info는 시차·날씨·전압·환율 등 기본정보.\n\n' +
+    '- legs는 항공을 편도 구간별로 (가는 편, 오는 편; 다구간이면 구간 추가). 구간마다 date(출발일 YYYY-MM-DD, 정확한 날짜를 모르면 ""), route("ICN→XXX" 공항 IATA 코드), options에 후보 항공편 1~3안: airline(항공사·편명), depart·arrive(각각 출발지·도착지 현지 시각 HH:MM — 시차는 앱이 계산하니 직접 계산하지 마), cost(1인 편도 원화 [최소,최대]), memo. 경유 항공편은 segs에 구간별로 {airline, from, to(공항 IATA 코드), depart, arrive(각 공항 현지 시각)}를 순서대로 넣고, 직항은 segs를 생략.\n' +
+    '- stays는 숙박 구간별로 area, nights, checkin·checkout(날짜 YYYY-MM-DD, 모르면 ""), 추천 숙소 2~3안(options: name, cost=객실 1개 1박 원화 [최소,최대], checkinTime·checkoutTime(HH:MM), feat=특징 한 줄, memo). nights는 실제 숙박 수.\n' +
+    '- before는 출국 전/후 체크리스트로, 각 항목 맨 앞에 반드시 [출국 전], [출국 후], [기타] 중 하나를 붙여줘 (예약·서류·결제·온라인 체크인은 [출국 전], 공항·현지 도착 후 할 일은 [출국 후], 그 외 [기타]).\n' +
+    '- prep은 준비물 카테고리별(필수품/기내용품/전자기기/의류/미용/기타 등).\n' +
+    '- info는 입국 서류·비자·사전 예약·현지 필수 팁 등 이 여행에만 해당하는 안내 4~6개를 "제목: 내용"(제목 30자 이내) 형태로. 시차·날씨·전압·환율·긴급연락처·물가·에티켓은 앱이 자동으로 보여주니 넣지 마.\n' +
+    '- summary는 한 줄 요약(현지 체류 기준 박수나 "N박 M일" 표기는 넣지 말 것).\n\n' +
     '[출력 형식] 설명 없이 아래 JSON 하나만 코드블록으로 출력해줘 (주석·말줄임 금지):\n' +
     '```json\n{\n "city":"' + x.city + '","nights":' + x.nights + ',"people":' + x.people + ',"summary":"한 줄 요약",\n' +
-    ' "info":["시차: …","날씨: …","전압: …","환율: …"],\n' +
-    ' "flights":[{"label":"A안 직항","route":"ICN→XXX","airline":"","depart":"08:00","arrive":"11:00","cost":[300000,450000],"memo":"1인 왕복"}],\n' +
-    ' "stays":[{"area":"지역","nights":' + x.nights + ',"options":[{"name":"호텔명","cost":[90000,130000],"memo":"위치·특징(객실1개/1박)"}]}],\n' +
-    ' "before":["여권 유효기간 확인","…"],\n' +
+    ' "info":["입국 서류: …","사전 예약: …"],\n' +
+    ' "legs":[\n' +
+    '  {"title":"가는 편","route":"ICN→XXX","date":"2026-09-01","options":[\n' +
+    '   {"airline":"항공사 KE000","depart":"09:00","arrive":"12:30","cost":[150000,250000],"memo":"직항"},\n' +
+    '   {"airline":"항공사 OZ000 + 항공사 OZ001","depart":"21:00","arrive":"10:20","cost":[120000,180000],"memo":"경유 1회","segs":[{"airline":"OZ000","from":"ICN","to":"SIN","depart":"21:00","arrive":"02:30"},{"airline":"OZ001","from":"SIN","to":"XXX","depart":"08:00","arrive":"10:20"}]}]},\n' +
+    '  {"title":"오는 편","route":"XXX→ICN","date":"2026-09-06","options":[{"airline":"항공사 KE000","depart":"13:00","arrive":"20:30","cost":[150000,250000],"memo":""}]}],\n' +
+    ' "stays":[{"area":"지역","nights":' + x.nights + ',"checkin":"2026-09-01","checkout":"2026-09-04","options":[{"name":"호텔명","cost":[90000,130000],"checkinTime":"15:00","checkoutTime":"11:00","feat":"역 도보 3분 · 조식 포함","memo":"객실 1개/1박"}]}],\n' +
+    ' "before":["[출국 전] 여권 유효기간 확인","[출국 전] 항공권·숙소 예약","[출국 후] 공항 유심 수령","[기타] 현지 이동편 알아보기"],\n' +
     ' "prep":[{"cat":"필수품","items":["여권","eSIM"]},{"cat":"전자기기","items":["충전기"]}],\n' +
     ' "days":[{"day":1,"title":"도착·시내","items":[\n' +
-    '  {"time":"09:00","title":"공항 출발","place":null,"cat":"transport","cost":[1500,2000],"cur":"JPY","prep":false,"memo":"…","group":null,"alt":null},\n' +
-    '  {"time":"12:30","title":"점심 – 식당명","place":"식당명","cat":"food","cost":[1200,1800],"cur":"JPY","prep":true,"memo":"예약 필수","group":"점심","alt":"A"},\n' +
-    '  {"time":"12:30","title":"점심 – 다른식당","place":"다른식당","cat":"food","cost":[1000,1500],"cur":"JPY","prep":false,"memo":"…","group":"점심","alt":"B"}\n' +
+    '  {"time":"13:30","title":"공항에서 시내 이동","place":null,"cat":"transport","cost":[1500,2000],"cur":"JPY","prep":false,"memo":"…","group":null,"alt":null},\n' +
+    '  {"time":"15:30","title":"점심 – 식당명","place":"식당명","cat":"food","cost":[1200,1800],"cur":"JPY","prep":true,"memo":"예약 필수","group":"점심","alt":"A"},\n' +
+    '  {"time":"15:30","title":"점심 – 다른식당","place":"다른식당","cat":"food","cost":[1000,1500],"cur":"JPY","prep":false,"memo":"…","group":"점심","alt":"B"}\n' +
     ' ]}]\n}\n```';
 }
 function openAIRecommend() {
@@ -10736,7 +10745,24 @@ function _parseAIJson(text) {
   if (!o || !Array.isArray(o.days)) return null;
   const v = { version: 2, city: o.city || '', nights: Number(o.nights) || Math.max(0, o.days.length - 1), people: Number(o.people) || 2, summary: o.summary || '', info: o.info || [], before: o.before || [], prep: (o.prep || []).map(p => ({ cat: p.cat || '기타', items: p.items || [] })), picks: {}, checks: {}, days: [], flights: [], stays: [] };
   v.flights = (o.flights || []).map(f => ({ label: f.label || f.route || '', route: f.route || '', airline: f.airline || '', depart: f.depart || '', arrive: f.arrive || '', cost: _toRange(f.cost), memo: f.memo || '' }));
-  v.stays = (o.stays || []).map(s => ({ area: s.area || '', nights: Number(s.nights) || 1, options: (s.options || []).map(p => ({ name: p.name || '', cost: _toRange(p.cost), memo: p.memo || '' })) }));
+  const _isoD = t => { const m = String(t || '').match(/(\d{4})[.\-\/]\s*(\d{1,2})[.\-\/]\s*(\d{1,2})/); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : ''; };
+  const _hm = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? String(+m[1]).padStart(2, '0') + ':' + m[2] : ''; };
+  if (Array.isArray(o.legs) && o.legs.length) {
+    v.legs = o.legs.map((l, li) => ({ title: l.title || (li === 0 ? '가는 편' : li === o.legs.length - 1 ? '오는 편' : '구간 ' + (li + 1)), route: String(l.route || '').replace(/\s*[-–>]+\s*/g, '→'), date: _isoD(l.date) ? _dtFmt(_isoD(l.date)) : '',
+      options: (l.options || []).map(p => {
+        const op = { airline: p.airline || '', depart: _hm(p.depart), arrive: _hm(p.arrive), dur: '', cost: _toRange(p.cost), date: '', memo: p.memo || '' };
+        if (Array.isArray(p.segs) && p.segs.length > 1) { op.segs = p.segs.map(g => ({ airline: g.airline || '', from: String(g.from || '').toUpperCase(), to: String(g.to || '').toUpperCase(), depart: _hm(g.depart), arrive: _hm(g.arrive) })); _viaSync(op); }
+        return op;
+      }) }));
+    v.flights = [];
+  }
+  v.stays = (o.stays || []).map(s => {
+    const ci = _isoD(s.checkin), co = _isoD(s.checkout);
+    return { area: s.area || '', nights: Number(s.nights) || 1, date: ci ? _dtFmt(ci) + (co ? ' ~ ' + _dtFmt(co, true) : '') : '', options: (s.options || []).map(p => {
+      const tm = [_hm(p.checkinTime) ? '체크인 ' + _hm(p.checkinTime) : '', _hm(p.checkoutTime) ? '체크아웃 ' + _hm(p.checkoutTime) : ''].filter(Boolean).join(' · ');
+      return { name: p.name || '', cost: _toRange(p.cost), feat: p.feat || '', memo: [tm, p.memo || ''].filter(Boolean).join(' · ') };
+    }) };
+  });
   o.days.forEach((d, di) => {
     const items = (d.items || []).map((it, ii) => ({ id: 'd' + (di + 1) + '-' + ii, time: it.time || '', title: it.title || it.place || '', place: it.place || null, cat: _normCat(it.cat), cost: _toRange(it.cost), _cur: it.cur, prep: !!it.prep, memo: it.memo || '', group: it.group || null, alt: it.alt ? String(it.alt).replace(/안$/, '').toUpperCase() : null }));
     items.forEach(x => { const cc = _curCode(x._cur); delete x._cur; if (cc && x.cost) { x.cur = cc; x.fx = x.cost; x.cost = null; } });
