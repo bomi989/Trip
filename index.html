@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v151</title><!-- v182 -->
+<title>나의 여행 지도 · v152</title><!-- v183 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10043,17 +10043,17 @@ function _gmAddPending() {
 async function _placesSearch(query, center) {
   try {
     const { Place } = await google.maps.importLibrary('places');
-    const req = { textQuery: query, fields: ['displayName', 'formattedAddress', 'location'], maxResultCount: 10, language: 'ko' };
+    const req = { textQuery: query, fields: ['id', 'displayName', 'formattedAddress', 'location'], maxResultCount: 10, language: 'ko' };
     if (center) req.locationBias = { center: center, radius: 30000 };
     const { places } = await Place.searchByText(req);
-    return (places || []).map(p => ({ name: p.displayName, address: p.formattedAddress || '', lat: p.location.lat(), lng: p.location.lng() }));
+    return (places || []).map(p => ({ id: p.id || '', name: p.displayName, address: p.formattedAddress || '', lat: p.location.lat(), lng: p.location.lng() }));
   } catch (e1) { console.warn('Places(New) 실패, 기존 방식으로 재시도:', e1); window._placesNewErr = (e1 && (e1.message || e1.code)) || String(e1); }
   return await new Promise((resolve, reject) => {
     const svc = new google.maps.places.PlacesService(document.createElement('div'));
     const req = { query: query, language: 'ko' };
     if (center) { req.location = center; req.radius = 30000; }
     svc.textSearch(req, (res, status) => {
-      if (status === 'OK' && res) resolve(res.slice(0, 10).map(r => ({ name: r.name, address: r.formatted_address || '', lat: r.geometry.location.lat(), lng: r.geometry.location.lng() })));
+      if (status === 'OK' && res) resolve(res.slice(0, 10).map(r => ({ id: r.place_id || '', name: r.name, address: r.formatted_address || '', lat: r.geometry.location.lat(), lng: r.geometry.location.lng() })));
       else if (status === 'ZERO_RESULTS') resolve([]);
       else reject(new Error('신규: ' + (window._placesNewErr || '?') + ' / 기존: ' + status));
     });
@@ -11597,7 +11597,7 @@ async function _v2FillCoords() {
         let r = []; try { r = await _placesSearch(q, c); } catch (e) { r = []; window._placesErr = (e && e.message) || String(e); }
         hit = c ? r.find(x => _hav(c, x) <= 150) : r[0]; if (hit) break;
       }
-      if (hit) v.days.forEach(d => d.items.forEach(x => { if (x.place === it.place && x.lat == null) { x.lat = hit.lat; x.lng = hit.lng; x.address = hit.address || ''; got++; } }));
+      if (hit) v.days.forEach(d => d.items.forEach(x => { if (x.place === it.place && x.lat == null) { x.lat = hit.lat; x.lng = hit.lng; x.address = hit.address || ''; x.pid = hit.id || ''; got++; } }));
     }
     try { if (need.length) _showToast('📍 장소 좌표 ' + got + '/' + need.length + '곳 찾음' + (c ? '' : ' (도시 기준점을 못 찾았어요)') + (got < need.length && window._placesErr ? ' · ' + String(window._placesErr).slice(0, 80) : ''), got ? '#34d399' : '#f59e0b'); } catch (e) {}
     if ((got || purged) && _v2ctx && _v2ctx.card === card) { _v2save(); _renderV2(true); }
@@ -11944,7 +11944,7 @@ function _resetPlanBlank(c) {
 
 // ── 좌표/파싱 도우미 ──
 function _coordOf(card, it) {
-  if (it.lat != null && it.lng != null) return { lat: it.lat, lng: it.lng };
+  if (it.lat != null && it.lng != null) return { lat: it.lat, lng: it.lng, pid: (it.pid && it.pid !== '-') ? it.pid : undefined };
   const it2 = cityItineraries[card]; const days = (it2 && it2.planSpots) || [];
   for (const d of days) for (const s of (d.spots || [])) if (s.name === it.place && s.lat != null) return { lat: s.lat, lng: s.lng };
   return null;
@@ -12089,7 +12089,7 @@ async function _v2pinLink(id) {
 }
 function _v2pinPick(id, k) {
   const f = _v2findItem(id), r = _v2pinRes[k]; if (!f || !r) return;
-  f.it.place = r.name; f.it.lat = r.lat; f.it.lng = r.lng; f.it.address = r.address || ''; f.it.nopin = false;
+  f.it.place = r.name; f.it.pid = r.id || ''; f.it.lat = r.lat; f.it.lng = r.lng; f.it.address = r.address || ''; f.it.nopin = false;
   _v2ctx.v.routeCache = {}; const m = document.getElementById('v2pinm'); if (m) m.remove();
   _v2save(); _renderV2(true);
 }
@@ -12403,7 +12403,7 @@ function _stDetail(name) {
 
 // ── 이동시간 · 거리 (구글 Directions 실제 경로) ──
 let _rtBusy = false, _rtDenied = '';
-function _rtKey(a, b) { return [a.lat, a.lng, b.lat, b.lng].map(x => (+x).toFixed(5)).join(','); }
+function _rtKey(a, b) { return [a.lat, a.lng, b.lat, b.lng].map(x => (+x).toFixed(5)).join(',') + (a.pid && b.pid ? '|p' : ''); }
 function _mmin(m) { return m >= 60 ? Math.floor(m / 60) + '시간 ' + (m % 60 ? m % 60 + '분' : '') : m + '분'; }
 function _dayPairs(card, v, d) {
   const out = []; let prev = null;
@@ -12416,7 +12416,7 @@ function _legConn(card, v, d, ii, nm) {
   let nx = null, nk = -1; for (let k = ii; k < d.items.length; k++) { if (ok(k)) { nx = ok(k); nk = k; break; } }
   if (!nx) return '';
   const b = nx, x = d.items[nk], lbl = nm && nm[d.items[ii - 1].id] && nm[x.id] ? nm[d.items[ii - 1].id].n + '→' + nm[x.id].n : '';
-  const url = 'https://www.google.com/maps/dir/?api=1&origin=' + prev.lat + ',' + prev.lng + '&destination=' + b.lat + ',' + b.lng + '&travelmode=transit';
+  const url = 'https://www.google.com/maps/dir/?api=1&origin=' + prev.lat + ',' + prev.lng + '&destination=' + b.lat + ',' + b.lng + (prev.pid && b.pid ? '&origin_place_id=' + prev.pid + '&destination_place_id=' + b.pid : '') + '&travelmode=transit';
   const e = (v.routeCache || {})[_rtKey(prev, b)]; const link = '<a href="' + url + '" target="_blank" rel="noopener">구글 지도 ↗</a>';
   if (!e) return '<div class="v2leg"><span>↓' + (lbl ? ' ' + lbl : '') + '</span><span>' + (_rtDenied ? '경로를 불러오지 못했어요' : '이동시간 계산 중…') + '</span>' + link + '</div>';
   const t = m => m > 0 ? _mmin(m) : '—';
@@ -12433,18 +12433,33 @@ function _v2retryCoords() { if (!_v2ctx) return; _rtDenied = ''; Object.keys(_v2
 async function _routeFill() {
   if (_rtBusy || _rtDenied || !_v2ctx || _v2tab !== 'plan') return;
   const { card, v } = _v2ctx; v.routeCache = v.routeCache || {};
-  const days = _v2dayAll ? v.days : [v.days[_v2mapDay]].filter(Boolean); const todo = [];
-  days.forEach(d => _dayPairs(card, v, d).forEach(p => { const k = _rtKey(p[0], p[1]); if (!v.routeCache[k] && !todo.some(t => t.k === k)) todo.push({ k, a: p[0], b: p[1] }); }));
-  if (!todo.length) return; _rtBusy = true; let did = 0;
+  const days = _v2dayAll ? v.days : [v.days[_v2mapDay]].filter(Boolean);
+  const calc = () => { const o = []; days.forEach(d => _dayPairs(card, v, d).forEach(p => { const k = _rtKey(p[0], p[1]); if (!v.routeCache[k] && !o.some(t => t.k === k)) o.push({ k, a: p[0], b: p[1] }); })); return o; };
+  const needPid = []; days.forEach(d => d.items.forEach(it => { if (it.place && !it.nopin && it.lat != null && it.pid == null) needPid.push(it); }));
+  let todo = calc();
+  if (!todo.length && !needPid.length) return; _rtBusy = true; let did = 0, pidDone = 0;
   try {
     if (_gmState === 'idle') _gmLoad(); if (_gmState === 'loading') await _gmPromise;
     if (_gmState !== 'ready' || !window.google || !google.maps) { _rtDenied = 'maps'; return; }
+    if (needPid.length) {
+      // 구글 지도 사이트처럼 장소 ID로 경로를 찾기 위해, 저장된 좌표 근처의 같은 장소 ID를 한 번 찾아 저장해 둔다
+      const c0 = await _v2CardCenter(card, v), city0 = _baseCityName(v.city || card), seen = {};
+      for (const it of needPid) {
+        const kk = it.place + '|' + it.lat + '|' + it.lng; if (seen[kk] !== undefined) { it.pid = seen[kk]; continue; }
+        let pid = '-';
+        try { const r = await _placesSearch(city0 + ' ' + it.place, c0); let best = null, bd = 1e9; r.forEach(x => { const dd = _hav({ lat: it.lat, lng: it.lng }, x); if (x.id && dd < bd) { bd = dd; best = x; } }); if (best && bd <= 0.4) pid = best.id; } catch (e) {}
+        seen[kk] = pid; it.pid = pid; pidDone++; await new Promise(r => setTimeout(r, 100));
+      }
+      todo = calc();
+    }
     const lib = await google.maps.importLibrary('routes'); let svc = null; const Route = lib && lib.Route;
-    const legacy = (a, b, mode) => new Promise(res => { try { svc = svc || new google.maps.DirectionsService(); svc.route({ origin: { lat: a.lat, lng: a.lng }, destination: { lat: b.lat, lng: b.lng }, travelMode: google.maps.TravelMode[mode] }, (r, st) => { if (st === 'OK' && r && r.routes[0]) { const l = r.routes[0].legs[0]; res({ m: Math.max(1, Math.round(l.duration.value / 60)), km: l.distance.value / 1000 }); } else res({ err: st }); }); } catch (e) { res({ err: 'LEGACY_UNAVAILABLE' }); } });
-    const one = async (a, b, mode) => {
+    const legacy = (a, b, mode, usep) => new Promise(res => { try { svc = svc || new google.maps.DirectionsService(); svc.route({ origin: usep ? { placeId: a.pid } : { lat: a.lat, lng: a.lng }, destination: usep ? { placeId: b.pid } : { lat: b.lat, lng: b.lng }, travelMode: google.maps.TravelMode[mode] }, (r, st) => { if (st === 'OK' && r && r.routes[0]) { const l = r.routes[0].legs[0]; res({ m: Math.max(1, Math.round(l.duration.value / 60)), km: l.distance.value / 1000 }); } else res({ err: st }); }); } catch (e) { res({ err: 'LEGACY_UNAVAILABLE' }); } });
+    const PL = (await google.maps.importLibrary('places')).Place;
+    const _ep = (a, usep) => usep ? new PL({ id: a.pid }) : { lat: a.lat, lng: a.lng };
+    const oneC = async (a, b, mode, usep) => {
       if (Route && Route.computeRoutes) {
         try {
-          const r = await Route.computeRoutes({ origin: { lat: a.lat, lng: a.lng }, destination: { lat: b.lat, lng: b.lng }, travelMode: (google.maps.TravelMode && google.maps.TravelMode[mode]) || mode, fields: ['durationMillis', 'distanceMeters'] });
+          const r = await Route.computeRoutes({ origin: _ep(a, usep), destination: _ep(b, usep), travelMode: (google.maps.TravelMode && google.maps.TravelMode[mode]) || mode, fields: ['durationMillis', 'distanceMeters'] });
           const x = r && r.routes && r.routes[0]; if (!x) return { err: 'ZERO_RESULTS' };
           let ms = x.durationMillis; if (ms == null && x.duration != null) ms = parseFloat(x.duration) * 1000; if (ms == null && x.legs && x.legs[0]) ms = x.legs[0].durationMillis;
           let dm = x.distanceMeters; if (dm == null && x.legs && x.legs[0]) dm = x.legs[0].distanceMeters;
@@ -12452,8 +12467,9 @@ async function _routeFill() {
           return { m: Math.max(1, Math.round(ms / 60000)), km: (dm || 0) / 1000 };
         } catch (e) { const msg = String(e && e.message || e); window._rtLast = msg; console.warn('computeRoutes', e); if (/ZERO_RESULTS|NOT_FOUND|no route/i.test(msg)) return { err: 'ZERO_RESULTS' }; if (/not enabled|denied|PERMISSION|403|blocked|referer/i.test(msg)) return { err: 'REQUEST_DENIED' }; return { err: 'ERR' }; }
       }
-      return legacy(a, b, mode);
+      return legacy(a, b, mode, usep);
     };
+    const one = async (a, b, mode) => { if (a.pid && b.pid) { const r = await oneC(a, b, mode, true); if (!r.err) return r; } return oneC(a, b, mode, false); };
     for (const t of todo) {
       const w = await one(t.a, t.b, 'WALKING'), tr = await one(t.a, t.b, 'TRANSIT'), dr = await one(t.a, t.b, 'DRIVING');
       const errs = [w, tr, dr].map(x => x.err).filter(Boolean);
@@ -12463,7 +12479,7 @@ async function _routeFill() {
     }
   } catch (e) { _rtDenied = String(e && e.message || e); }
   finally { _rtBusy = false; }
-  if (did && _v2ctx && _v2ctx.card === card) { _v2save(); _renderV2(true); }
+  if ((did || pidDone) && _v2ctx && _v2ctx.card === card) { _v2save(); _renderV2(true); }
   else if (_rtDenied && _v2ctx) { try { _showToast('🧭 이동시간을 불러오지 못했어요 (' + _rtDenied + (window._rtLast ? ': ' + String(window._rtLast).slice(0, 140) : '') + ')', '#f59e0b'); } catch (e) {} _renderV2(true); }
 }
 
