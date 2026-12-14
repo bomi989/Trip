@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v139</title><!-- v170 -->
+<title>나의 여행 지도 · v140</title><!-- v171 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1022,7 +1022,10 @@ body {
 .stcard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;min-width:0}
 .stt{font-size:14px;font-weight:800;margin-bottom:10px}
 .stsub{font-size:11.5px;color:var(--fg2);font-weight:700}
-.tlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.tlgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tlgrid .tlfull{grid-column:1/-1}
+@media(max-width:1000px){.tlgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tlgrid{grid-template-columns:minmax(0,1fr)}}
 .tlgrid .stcard{margin-bottom:0}
 .tlph{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .tlp{background:var(--bg3);border-radius:10px;padding:9px 11px}
@@ -12469,18 +12472,21 @@ function _tzOff(tz, d) { try { const p = new Intl.DateTimeFormat('en-US', { time
 function _toolCountry(card) { const p = _findPlace(x => x.name === card); return p ? _countryOf(p) : { flag: '', name: '' }; }
 function _toolsHTML(card, v) {
   const c = _toolCountry(card), D = _CTRY[c.name], cur = _curLocal(card);
-  let h = '<div style="font-size:13px;color:var(--fg2);margin-bottom:10px">' + (c.flag || '🌐') + ' <b style="color:var(--fg)">' + _esc2(c.name || card) + '</b> 여행 도구' + (D ? '' : ' · 이 나라는 날씨·환율만 지원해요') + '</div><div class="tlgrid">';
-  h += '<div class="stcard"><div class="stt">🌤️ 현지 날씨</div><div id="tl-wx" style="font-size:12.5px;color:var(--fg2)">불러오는 중…</div></div>';
+  let h = '<div style="font-size:13px;color:var(--fg2);margin-bottom:10px">' + (c.flag || '🌐') + ' <b style="color:var(--fg)">' + _esc2(c.name || card) + '</b> 여행 도구' + (D ? '' : ' · 이 나라는 날씨·환율만 지원함') + '</div><div class="tlgrid">';
+  h += '<div class="stcard tlfull"><div class="stt">🌤️ 현지 날씨</div><div id="tl-wx" style="font-size:12.5px;color:var(--fg2)">불러오는 중…</div></div>';
+  const fxCard = '<div class="stcard' + (D ? '' : ' tlfull') + '"><div class="stt">💱 환율</div><div id="tl-fx" data-cur="' + (cur || '') + '" style="font-size:12.5px;color:var(--fg2)">' + (cur ? '불러오는 중…' : '현지 통화를 찾지 못함') + '</div></div>';
   if (D) {
     const now = new Date(), o = _tzOff(D[0], now), diff = o == null ? null : (o - 540) / 60;
-    h += '<div class="stcard"><div class="stt">🕐 시차</div>' + (diff == null ? '-' : '<div style="font-size:22px;font-weight:800">' + (diff === 0 ? '한국과 같아요' : '한국보다 ' + Math.floor(Math.abs(o - 540) / 60) + '시간' + (Math.abs(o - 540) % 60 ? ' ' + (Math.abs(o - 540) % 60) + '분' : '') + (diff < 0 ? ' 느려요' : ' 빨라요')) + '</div><div style="font-size:12.5px;color:var(--fg2);margin-top:4px">지금 현지 ' + now.toLocaleTimeString('ko-KR', { timeZone: D[0], hour: '2-digit', minute: '2-digit', hour12: false }) + ' · ' + now.toLocaleDateString('ko-KR', { timeZone: D[0], month: 'long', day: 'numeric', weekday: 'short' }) + '</div>') + (D[6] && /시간대/.test(D[6]) ? '<div style="font-size:11.5px;color:#f59e0b;margin-top:6px">' + _esc2(D[6]) + '</div>' : '') + '<div style="font-size:11px;color:var(--fg2);margin-top:6px">서머타임이 있으면 자동 반영돼요</div></div>';
+    h += '<div class="stcard"><div class="stt">🕐 시차</div>' + (diff == null ? '-' : '<div style="font-size:22px;font-weight:800">' + (diff === 0 ? '한국과 같음' : '한국보다 ' + Math.floor(Math.abs(o - 540) / 60) + '시간' + (Math.abs(o - 540) % 60 ? ' ' + (Math.abs(o - 540) % 60) + '분' : '') + (diff < 0 ? ' 느림' : ' 빠름')) + '</div><div style="font-size:12.5px;color:var(--fg2);margin-top:4px">현지 ' + now.toLocaleDateString('ko-KR', { timeZone: D[0], month: 'long', day: 'numeric', weekday: 'short' }) + ' ' + now.toLocaleTimeString('ko-KR', { timeZone: D[0], hour: '2-digit', minute: '2-digit', hour12: false }) + ', 서머타임은 자동으로 반영</div>') + (D[6] && /시간대/.test(D[6]) ? '<div style="font-size:11.5px;color:#f59e0b;margin-top:6px">' + _esc2(D[6]) + '</div>' : '') + '</div>';
     const same = /C|F/.test(D[2]) && D[1] >= 220, low = D[1] < 150;
-    h += '<div class="stcard"><div class="stt">🔌 전압 · 콘센트</div><div style="font-size:22px;font-weight:800">' + D[1] + 'V · ' + D[2].replace(/·/g, ' / ') + '타입</div><div style="font-size:12.5px;margin-top:6px;line-height:1.55;color:var(--fg2)">' + (same ? '한국과 같은 둥근 2핀(C/F) 형태가 맞아 대부분 그대로 써요.' : '한국 플러그와 모양이 달라 <b style="color:var(--fg)">멀티 어댑터</b>가 필요해요.') + (low ? '<br>전압이 낮아요. 충전기·노트북 어댑터에 <b style="color:var(--fg)">100-240V</b> 표기가 있으면 그대로 사용 가능, 드라이기·고데기는 주의하세요.' : '') + (D[6] && !/시간대/.test(D[6]) ? '<br>' + _esc2(D[6]) : '') + '</div></div>';
-    h += '<div class="stcard"><div class="stt">🚨 긴급 연락처</div><div style="font-size:14px;font-weight:800;line-height:1.6">' + _esc2(D[3]) + '</div><div style="font-size:12px;color:var(--fg2);margin-top:6px;line-height:1.55">해외 긴급 시 외교부 영사콜센터 <b style="color:var(--fg)">+82-2-3210-0404</b> (24시간) · 현지 번호는 출발 전 한 번 더 확인하세요.</div></div>';
+    h += '<div class="stcard"><div class="stt">🔌 전압</div><div style="font-size:22px;font-weight:800">' + D[1] + 'V · ' + D[2].replace(/·/g, ' / ') + '타입</div><div style="font-size:12.5px;margin-top:6px;line-height:1.55;color:var(--fg2)">' + (same ? '한국과 같은 둥근 2핀(C/F) 형태가 맞아 대부분 그대로 씀' : '한국 플러그와 모양이 달라 <b style="color:var(--fg)">멀티 어댑터</b>가 필요함') + (low ? '<br>전압이 낮음. 충전기·노트북 어댑터에 <b style="color:var(--fg)">100-240V</b> 표기가 있으면 그대로 사용 가능, 드라이기·고데기는 주의' : '') + (D[6] && !/시간대/.test(D[6]) ? '<br>' + _esc2(D[6]) : '') + '</div></div>';
+    h += '<div class="stcard"><div class="stt">🚨 긴급연락처</div><div style="font-size:14px;font-weight:800;line-height:1.6">' + _esc2(D[3]) + '</div></div>';
+    h += fxCard;
     const L = _LANG[D[4]];
-    h += '<div class="stcard" style="grid-column:1/-1"><div class="stt">💬 기본 회화 · ' + L[0] + '</div><div class="tlph">' + L[1].map(r => '<div class="tlp"><div style="font-size:11.5px;color:var(--fg2)">' + r[0] + '</div><div style="font-size:15px;font-weight:800;margin:2px 0">' + _esc2(r[1]) + '</div><div style="font-size:12px;color:var(--accent)">' + _esc2(r[2]) + '</div></div>').join('') + '</div></div>';
+    h += '<div class="stcard tlfull"><div class="stt">💬 기본 회화 · ' + L[0] + '</div><div class="tlph">' + L[1].map(r => '<div class="tlp"><div style="font-size:11.5px;color:var(--fg2)">' + r[0] + '</div><div style="font-size:15px;font-weight:800;margin:2px 0">' + _esc2(r[1]) + '</div><div style="font-size:12px;color:var(--accent)">' + _esc2(r[2]) + '</div></div>').join('') + '</div></div>';
   }
-  h += '<div class="stcard" style="grid-column:1/-1"><div class="stt">💱 실시간 환율 · 계산기</div><div id="tl-fx" data-cur="' + (cur || '') + '" style="font-size:12.5px;color:var(--fg2)">' + (cur ? '불러오는 중…' : '현지 통화를 찾지 못했어요') + '</div></div></div>';
+  if (!D) h += fxCard;
+  h += '</div>';
   return h;
 }
 let _fxLive = null;
@@ -12501,12 +12507,12 @@ async function _toolsLoad(card, v) {
     else {
       const s = new Date(td.start), e = new Date(td.end || td.start); const lastYr = s > new Date() ? s.getFullYear() - 1 : s.getFullYear(); const sh = y => { const x = new Date(y); return x; };
       const a = new Date(s); a.setFullYear(lastYr); const b = new Date(e); b.setFullYear(lastYr + (e.getFullYear() - s.getFullYear())); const f = d => d.toISOString().slice(0, 10);
-      const r = await (await fetch('https://archive-api.open-meteo.com/v1/archive?latitude=' + lat + '&longitude=' + lng + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&start_date=' + f(a) + '&end_date=' + f(b))).json(); daily = r.daily; label = lastYr + '년 같은 기간 실제 날씨 (예보는 출발 2주 전부터)';
+      const r = await (await fetch('https://archive-api.open-meteo.com/v1/archive?latitude=' + lat + '&longitude=' + lng + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&start_date=' + f(a) + '&end_date=' + f(b))).json(); daily = r.daily; label = '여행기간 날씨';
     }
     if (!daily || !daily.time) throw 0;
     const n = daily.time.length; const avg = k => { const a = daily[k].filter(x => x != null); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; };
     const mx = avg('temperature_2m_max'), mn = avg('temperature_2m_min');
-    wx.innerHTML = '<div style="font-size:11.5px;margin-bottom:6px">' + label + (mx != null ? ' · 평균 <b style="color:var(--fg)">' + Math.round(mn) + '° ~ ' + Math.round(mx) + '°</b>' : '') + '</div><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px">' + daily.time.slice(0, 14).map((t, i) => '<div style="flex:none;min-width:58px;text-align:center;background:var(--bg3);border-radius:10px;padding:7px 4px"><div style="font-size:10.5px">' + t.slice(5).replace('-', '/') + '</div><div style="font-size:20px">' + _WXI(daily.weather_code[i]) + '</div><div style="font-size:12px;font-weight:800;color:var(--fg)">' + Math.round(daily.temperature_2m_max[i]) + '°<span style="color:var(--fg2);font-weight:500"> ' + Math.round(daily.temperature_2m_min[i]) + '°</span></div><div style="font-size:10.5px;color:#38bdf8">' + (daily.precipitation_probability_max ? (daily.precipitation_probability_max[i] || 0) + '%' : (daily.precipitation_sum[i] || 0).toFixed(1) + 'mm') + '</div></div>').join('') + '</div>';
+    wx.innerHTML = '<div style="font-size:11.5px;margin-bottom:6px">' + label + (mx != null ? ' 평균 <b style="color:var(--fg)">' + Math.round(mn) + '° ~ ' + Math.round(mx) + '°</b>' : '') + '</div><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px">' + daily.time.slice(0, 14).map((t, i) => '<div style="flex:none;min-width:58px;text-align:center;background:var(--bg3);border-radius:10px;padding:7px 4px"><div style="font-size:10.5px">' + t.slice(5).replace('-', '/') + '</div><div style="font-size:20px">' + _WXI(daily.weather_code[i]) + '</div><div style="font-size:12px;font-weight:800;color:var(--fg)">' + Math.round(daily.temperature_2m_max[i]) + '°<span style="color:var(--fg2);font-weight:500"> ' + Math.round(daily.temperature_2m_min[i]) + '°</span></div><div style="font-size:10.5px;color:#38bdf8">' + (daily.precipitation_probability_max ? (daily.precipitation_probability_max[i] || 0) + '%' : (daily.precipitation_sum[i] || 0).toFixed(1) + 'mm') + '</div></div>').join('') + '</div>';
   } catch (e) { wx.textContent = '날씨를 불러오지 못했어요 (네트워크를 확인해 주세요)'; }
 }
 async function _fxLoad(box, cur) {
@@ -12514,8 +12520,8 @@ async function _fxLoad(box, cur) {
     if (!_fxLive || Date.now() - _fxLive.t > 36e5) { const r = await (await fetch('https://open.er-api.com/v6/latest/KRW')).json(); if (!r.rates) throw 0; _fxLive = { t: Date.now(), rates: r.rates, upd: r.time_last_update_utc || '' }; }
     const rate = _fxLive.rates[cur]; if (!rate) throw 0; const won = 1 / rate; window._fxWon = won;
     const fmt = n => n >= 100 ? Math.round(n).toLocaleString() : n.toFixed(2);
-    box.innerHTML = '<div style="font-size:20px;font-weight:800;color:var(--fg)">1 ' + cur + ' = ' + fmt(won) + '원</div><div style="font-size:11px;margin:2px 0 10px">' + (_fxLive.upd ? _esc2(_fxLive.upd.slice(0, 16)) + ' 기준 · ' : '') + '하루 1회 갱신되는 참고 환율 (카드 결제·환전 수수료 별도)</div>' +
-      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="fx-a" type="text" inputmode="decimal" placeholder="' + cur + '" oninput="_fxCalc(\'a\')" style="flex:1;min-width:110px;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;text-align:right;font-family:inherit"><span style="font-weight:800">' + cur + '</span><span>⇄</span><input id="fx-b" type="text" inputmode="decimal" placeholder="KRW" oninput="_fxCalc(\'b\')" style="flex:1;min-width:110px;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;text-align:right;font-family:inherit"><span style="font-weight:800">원</span></div>' +
+    box.innerHTML = '<div style="font-size:20px;font-weight:800;color:var(--fg)">1 ' + cur + ' = ' + fmt(won) + '원</div><div style="font-size:11px;margin:2px 0 10px">' + (_fxLive.upd ? _esc2(_fxLive.upd.slice(0, 16)) + ' 기준 · ' : '') + '하루 1회 갱신되는 참고 환율 (수수료 별도)</div>' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="fx-a" type="text" inputmode="decimal" placeholder="' + cur + '" oninput="_fxCalc(\'a\')" style="flex:1;min-width:70px;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;text-align:right;font-family:inherit"><span style="font-weight:800">' + cur + '</span><span>⇄</span><input id="fx-b" type="text" inputmode="decimal" placeholder="KRW" oninput="_fxCalc(\'b\')" style="flex:1;min-width:70px;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;text-align:right;font-family:inherit"><span style="font-weight:800">원</span></div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + [1, 10, 100, 1000, 10000].map(n => '<span onclick="document.getElementById(\'fx-a\').value=' + n + ';_fxCalc(\'a\')" style="cursor:pointer;font-size:11.5px;padding:3px 9px;border-radius:12px;background:var(--bg3);color:var(--fg)">' + n.toLocaleString() + ' ' + cur + ' = ' + fmt(n * won) + '원</span>').join('') + '</div>';
   } catch (e) { box.textContent = '환율을 불러오지 못했어요 (네트워크를 확인해 주세요)'; }
 }
