@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v128</title><!-- v159 -->
+<title>나의 여행 지도 · v129</title><!-- v160 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11768,7 +11768,16 @@ function _v2edit(di, ii, f, val) {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return;
   const it = _v2ctx.v.days[di].items[ii];
   if (f === 'time') it.time = _normTime(val) || (String(val).trim() ? it.time : '');
-  else if (f === 'title') it.title = String(val).trim() || it.title;
+  else if (f === 'title') {
+    const nt = String(val).trim() || it.title, old = it.title;
+    // 장소가 비어 있거나 제목과 같았다면, 바뀐 제목을 장소로 삼아 지도 좌표를 다시 찾는다
+    if (nt !== old && (!it.place || it.place === old) && nt !== '새 항목') {
+      it.place = nt.replace(/\s*[\(（][^)）]*[\)）]/g, '').replace(/\s*\+.*$/, '').trim() || nt;
+      it.lat = null; it.lng = null; it.address = '';
+      Object.keys(_v2geoTried).forEach(k => { if (k.indexOf(_v2ctx.card + '|' + it.place) === 0) delete _v2geoTried[k]; });
+    }
+    it.title = nt;
+  }
   else if (f === 'cost') { _setItemCost(_v2ctx.v, it, it.cur, _parseAmt(val)); }
   else if (f === 'memo') it.memo = String(val).trim();
   _v2save(); _renderV2(true);
