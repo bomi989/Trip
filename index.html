@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v111</title><!-- v142 -->
+<title>나의 여행 지도 · v112</title><!-- v143 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -2273,7 +2273,7 @@ function _buildPlaceModal(id, title, titleColor, borderColor, items) {
     Object.entries(countries).sort((x, y) => _regionCmp(x[0], y[0])).forEach(([region, cities]) => {
       html += `<div style="margin-bottom:14px;padding:12px 14px;background:#1a1d2e;border-radius:10px;border-left:3px solid ${borderColor}">
         <div style="font-size:17px;font-weight:600;color:${borderColor};margin-bottom:8px">${region} <span style="color:#9a9bb8;font-weight:400;font-size:14px">(${cities.length}곳)</span></div>
-        <div style="font-size:17px;color:#d1d5db;line-height:1.7">${cities.join(', ')}</div>
+        <div style="font-size:17px;color:#d1d5db;line-height:1.7">${cities.slice().sort(_regionCmp).join(', ')}</div>
       </div>`;
     });
     html += `</div>`;
@@ -2456,7 +2456,7 @@ function renderList(tab) {
     Object.entries(cont.countries).sort((x, y) => _regionCmp(x[0], y[0])).forEach(([region, items]) => {
       html += `<div class="region-group">
         <div class="region-label">${region}</div>`;
-      items.forEach(item => {
+      items.slice().sort((x, y) => _regionCmp(x.name, y.name)).forEach(item => {
         const isDone = _eff(item);
         html += `<div class="place-item">
           <div class="place-dot ${isDone ? 'done' : 'want'}"></div>
