@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v150</title><!-- v181 -->
+<title>나의 여행 지도 · v151</title><!-- v182 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11001,6 +11001,7 @@ function _v2syncTravel(silent) {
 function _v2hasAuto() { return !!(_v2ctx && _v2ctx.v.days.some(d => d.items.some(it => it.auto))); }
 
 function _v2pick(key, val) { _v2ctx.v.picks[key] = val; if (/^[ls]\d+$/.test(key) && _v2hasAuto()) { _v2syncTravel(true); return; } _v2save(); _renderV2(true); }
+function _v2itemPrep(id) { const f = _v2findItem(id); if (!f) return; f.it.prep = !f.it.prep; if (!f.it.prep && _v2ctx.v.checks) delete _v2ctx.v.checks[id]; _v2save(); _renderV2(true); }
 function _v2check(key) { const c = _v2ctx.v.checks; c[key] = !c[key]; _v2save(); _renderV2(true); }
 function _v2tabSet(t) { _v2tab = t; _renderV2(); }
 function _chip(on, txt, fn) { return '<span onclick="' + fn + '" style="cursor:pointer;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid ' + (on ? 'var(--accent)' : 'var(--border)') + ';background:' + (on ? 'var(--accent)' : 'transparent') + ';color:' + (on ? '#fff' : 'var(--fg2)') + '">' + txt + '</span>'; }
@@ -12162,7 +12163,7 @@ function _planTabHTML(card, v, mode, act) {
       const badge = bs0 ? (bs0.lat != null ? '<span ' + (saved ? 'onclick="_v2pinOff(\'' + x.id + '\')" ' : '') + 'title="누르면 지도 좌표를 사용하지 않아요 (회색 원으로 변경)" style="' + bd + _pc + 'background:#ea4335;color:#fff">' + bs0.n + '</span>' : '<span ' + (saved ? 'onclick="_v2pinOff(\'' + x.id + '\')" ' : '') + 'title="지도 좌표를 아직 못 찾았어요 (구글 지도에서 찾는 중이거나 검색 실패). 누르면 좌표를 사용하지 않아요" style="' + bd + _pc + 'border:2px dashed #ea4335;color:#ea4335">' + bs0.n + '</span>') : '<span ' + (saved ? 'onclick="_v2pinLink(\'' + x.id + '\')" ' : '') + 'title="' + (saved ? '누르면 장소를 검색해 연결해요' : '') + '" style="' + bd + _pc + 'border:2px solid var(--border);color:var(--fg2)"></span>';
       const alt = x.alt ? '<span onclick="_v2pick(\'' + d.day + '|' + _esc2(x.group) + '\',\'' + x.alt + '\')" style="cursor:pointer">' + _chip(on, x.alt + '안', '') + '</span>' : '';
       const mapLink = x.place ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((v.city || '') + ' ' + x.place) + '" target="_blank" rel="noopener" style="text-decoration:none">🗺️</a>' : '';
-      const prep = x.prep ? '<span onclick="_v2check(\'' + x.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;background:' + (v.checks[x.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[x.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[x.id] ? '✓ 준비완료' : '준비필요') + '</span>' : '';
+      const prep = x.prep ? '<span onclick="_v2check(\'' + x.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;background:' + (v.checks[x.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[x.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[x.id] ? '✓ 준비완료' : '준비필요') + '</span>' + (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="준비필요 표시 해제" style="cursor:pointer;font-size:11px;color:var(--fg2);padding:0 2px">✕</span>' : '') : (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="사전 예약·준비가 필요한 항목으로 표시" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;border:1px dashed var(--border);color:var(--fg2);opacity:.75">＋ 준비</span>' : '');
       const a = act[x.id];
       const costStr = x.cur ? (x.fx ? _fxR(x.cur, x.fx[0], x.fx[1]) : '') : (x.cost ? _wonF(x.cost[0], x.cost[1]) : '');
       const conv = x.cur ? (x.cost ? '<span style="color:var(--fg2)">≈ ' + _wonF(x.cost[0], x.cost[1]) + '</span>' : (x.fx ? '<span style="color:#f59e0b;font-weight:700">환율 입력 필요</span>' : '')) : '';
@@ -12173,7 +12174,7 @@ function _planTabHTML(card, v, mode, act) {
       const altSel = saved ? '<select onchange="_v2setAlt(' + di + ',' + ii + ',this.value)" title="A안: 새 묶음 시작 · B/C안: 바로 위 항목의 대안(둘 중 하나만 예산에 반영돼요)" style="' + _sel + 'color:' + (x.alt ? 'var(--accent)' : 'var(--fg2)') + '">' + [['', 'A/B안 없음'], ['A', 'A안'], ['B', 'B안'], ['C', 'C안']].map(o => '<option value="' + o[0] + '"' + ((x.alt || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>' : '';
       const aVal = a ? (x.cur ? (a.fxcur === x.cur ? a.fxamt : '') : a.krw) : '';
       const actIn = saved && on && hasCost ? '<input type="text" inputmode="decimal" placeholder="실제(' + (x.cur ? (_CURS[x.cur] || x.cur) : '원') + ')" value="' + (aVal || '') + '" onchange="_v2actual(\'' + x.id + '\',this.value)" style="width:118px;padding:4px 7px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:11.5px;text-align:right;font-family:inherit">' : '';
-      h += _legConn(card, v, d, x);
+      h += _legConn(card, v, d, ii, nm);
       h += '<div class="v2item" data-di="' + di + '" data-ii="' + ii + '" style="opacity:' + (on ? 1 : .5) + '"><div class="v2row">' + badge +
         (saved ? _timeSel('_v2edit(' + di + ',' + ii + ',\'time\',_tsv(this))', x.time) : '<span style="text-align:center;font-size:13px">' + _esc2(x.time || '') + '</span>') +
         '<input value="' + _esc2(x.title) + '" onchange="_v2edit(' + di + ',' + ii + ',\'title\',this.value)" style="' + inp + 'width:100%;font-weight:700"' + dis + '>' +
@@ -12409,16 +12410,17 @@ function _dayPairs(card, v, d) {
   d.items.forEach(x => { if (!x.place || x.nopin || !_picked(v, d, x)) return; const c = _coordOf(card, x); if (!c) return; if (prev) out.push([prev, c]); prev = c; });
   return out;
 }
-function _legConn(card, v, d, x) {
-  if (!x.place || x.nopin || !_picked(v, d, x)) return ''; const b = _coordOf(card, x); if (!b) return '';
-  const i = d.items.indexOf(x); let prev = null;
-  for (let k = i - 1; k >= 0; k--) { const p = d.items[k]; if (p.place && !p.nopin && _picked(v, d, p)) { prev = _coordOf(card, p); break; } }
-  if (!prev) return '';
+function _legConn(card, v, d, ii, nm) {
+  const ok = k => { const q = d.items[k]; return q && q.place && !q.nopin && _picked(v, d, q) && _coordOf(card, q); };
+  const prev = ii > 0 && ok(ii - 1); if (!prev) return '';
+  let nx = null, nk = -1; for (let k = ii; k < d.items.length; k++) { if (ok(k)) { nx = ok(k); nk = k; break; } }
+  if (!nx) return '';
+  const b = nx, x = d.items[nk], lbl = nm && nm[d.items[ii - 1].id] && nm[x.id] ? nm[d.items[ii - 1].id].n + '→' + nm[x.id].n : '';
   const url = 'https://www.google.com/maps/dir/?api=1&origin=' + prev.lat + ',' + prev.lng + '&destination=' + b.lat + ',' + b.lng + '&travelmode=transit';
   const e = (v.routeCache || {})[_rtKey(prev, b)]; const link = '<a href="' + url + '" target="_blank" rel="noopener">구글 지도 ↗</a>';
-  if (!e) return '<div class="v2leg"><span>↓</span><span>' + (_rtDenied ? '경로를 불러오지 못했어요' : '이동시간 계산 중…') + '</span>' + link + '</div>';
+  if (!e) return '<div class="v2leg"><span>↓' + (lbl ? ' ' + lbl : '') + '</span><span>' + (_rtDenied ? '경로를 불러오지 못했어요' : '이동시간 계산 중…') + '</span>' + link + '</div>';
   const t = m => m > 0 ? _mmin(m) : '—';
-  return '<div class="v2leg"><span>↓</span><span>' + (e.km ? (e.km < 10 ? e.km.toFixed(1) : Math.round(e.km)) + 'km' : '') + '</span><span>🚶 ' + t(e.walk) + '</span><span>🚌 ' + t(e.transit) + '</span><span>🚗 ' + t(e.drive) + '</span>' + link + '</div>';
+  return '<div class="v2leg"><span>↓' + (lbl ? ' ' + lbl : '') + '</span><span>' + (e.km ? (e.km < 10 ? e.km.toFixed(1) : Math.round(e.km)) + 'km' : '') + '</span><span>🚶 ' + t(e.walk) + '</span><span>🚌 ' + t(e.transit) + '</span><span>🚗 ' + t(e.drive) + '</span>' + link + '</div>';
 }
 function _dayMoveSum(card, v, d) {
   const P = _dayPairs(card, v, d); let km = 0, tr = 0, n = 0, miss = 0;
