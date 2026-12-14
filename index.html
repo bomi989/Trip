@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v130</title><!-- v161 -->
+<title>나의 여행 지도 · v131</title><!-- v162 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11782,7 +11782,18 @@ let _v2col = {}, _v2mapDay = 0, _v2dayAll = false;
 function _v2edit(di, ii, f, val) {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return;
   const it = _v2ctx.v.days[di].items[ii];
-  if (f === 'time') it.time = _normTime(val) || (String(val).trim() ? it.time : '');
+  if (f === 'time') {
+    const ot = it.time; it.time = _normTime(val) || (String(val).trim() ? it.time : '');
+    // 시간을 바꾸면 하루 안에서 시간순 자리로 옮긴다 (A/B안 묶음 항목과 시간 비운 항목은 제자리)
+    if (it.time && it.time !== ot && !it.group) {
+      const arr = _v2ctx.v.days[di].items; arr.splice(ii, 1);
+      let pos = arr.length;
+      for (let k = 0; k < arr.length; k++) { if (arr[k].time && arr[k].time > it.time) { pos = k; break; } }
+      // 같은 묶음(A/B안) 한가운데로 끼어들지 않게 묶음 앞으로 보정
+      while (pos > 0 && pos < arr.length && arr[pos].group && arr[pos - 1].group === arr[pos].group) pos--;
+      arr.splice(pos, 0, it);
+    }
+  }
   else if (f === 'title') {
     const nt = String(val).trim() || it.title, old = it.title;
     // 제목을 고치면 그 제목을 장소로 삼아 지도 좌표를 다시 찾는다
