@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v131</title><!-- v162 -->
+<title>나의 여행 지도 · v132</title><!-- v163 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11372,6 +11372,8 @@ async function _v2FillCoords() {
   const { card, v } = _v2ctx; let need = []; let _auto = 0;
   // 야놀자 가져오기 등: 장소 칸은 비어 있고 메모에 '📍 위치'만 있는 항목은 제목을 장소로 지정
   v.days.forEach(d => d.items.forEach(it => { if (!it.place && /^\s*📍/.test(it.memo || '') && it.title) { it.place = String(it.title).replace(/^\s*[\[(][^\])]*[\])]\s*/, '').trim(); if (it.place) _auto++; } }));
+  // 직접 추가해서 장소 칸이 빈 항목도 제목을 장소로 삼는다 (항공·숙소·이동 등과 '새 항목'은 제외)
+  v.days.forEach(d => d.items.forEach(it => { if (!it.place && it.title && it.title !== '새 항목' && !/^(flight|hotel|transport|insurance|visa)$/.test(it.cat || '')) { const pl = String(it.title).replace(/\s*[\(（][^)）]*[\)）]/g, '').replace(/\s*\+.*$/, '').trim(); if (pl) { it.place = pl; _auto++; } } }));
   if (_auto) { _v2save(); _renderV2(true); return; }
   const calcNeed = () => { const o = []; v.days.forEach(d => d.items.forEach(it => { if (it.place && !_coordOf(card, it) && (_v2geoTried[card + '|' + it.place] || 0) < 2) o.push(it); })); return o; };
   need = calcNeed();
