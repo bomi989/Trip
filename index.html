@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v109</title><!-- v140 -->
+<title>나의 여행 지도 · v110</title><!-- v141 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -881,9 +881,10 @@ body {
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--accent);
-  padding: 8px 16px 2px;
+  padding: 8px 16px 6px;
   border-top: 1px solid var(--border);
   margin-top: 4px;
+  position: sticky; top: -8px; z-index: 2; background: var(--card);
 }
 .cont-group:first-child .cont-label { border-top: none; }
 .region-group {
@@ -2218,6 +2219,12 @@ const _contIconMap = {
   '오세아니아': '🦘', 'Oceania': '🦘',
   '아프리카': '🌍', 'Africa': '🌍',
 };
+const _contFilterEmoji = { '아시아':'🏝️', '유럽':'🏰', '아메리카':'🗽', '북아메리카':'🗽', '남아메리카':'🗽', '오세아니아':'🦘', '아프리카':'🛖', 'Asia':'🏝️', 'Europe':'🏰', 'Americas':'🗽', 'America':'🗽', 'Oceania':'🦘', 'Africa':'🛖' };
+function _contNorm(label) { // '🌏 아시아' → {icon:'🏝️', text:'아시아'} (갤러리 필터와 같은 이모티콘)
+  const raw = String(label || '').trim();
+  const text = raw.replace(/^[^\p{L}\p{N}]+/u, '').trim() || raw;
+  return { icon: _contFilterEmoji[text] || (raw.match(/^[^\p{L}\p{N}\s]+/u) || ['🌐'])[0], text: text };
+}
 function _getContIcon(c) {
   // contLabel이 '🌏 아시아' 형식이면 첫 번째 이모지 추출
   const emojiMatch = c && c.match(/^([\uD800-\uDBFF][\uDC00-\uDFFF]|\p{Emoji_Presentation})/u);
@@ -2240,24 +2247,22 @@ function _buildPlaceModal(id, title, titleColor, borderColor, items) {
   // 대륙 순서 정렬 (아시아→유럽→아메리카→오세아니아→아프리카→기타)
   const _contOrder = ['아시아','Asia','유럽','Europe','아메리카','Americas','America','북아메리카','남아메리카','오세아니아','Oceania','아프리카','Africa'];
   const sortedConts = Object.keys(contMap).sort((a,b) => {
-    const ia = _contOrder.indexOf(a); const ib = _contOrder.indexOf(b);
+    const ia = _contOrder.indexOf(_contNorm(a).text); const ib = _contOrder.indexOf(_contNorm(b).text);
     return (ia===-1?99:ia) - (ib===-1?99:ib);
   });
 
-  let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px">
+  const headHtml = `<div style="flex:none;display:flex;justify-content:space-between;align-items:center;padding:22px 26px 14px;border-bottom:1px solid #2d3155">
     <div style="font-size:23px;font-weight:700;color:${titleColor}">${title}</div>
     <button onclick="document.getElementById('${id}').remove()" style="cursor:pointer;font-size:26px;color:#9a9bb8;padding:4px 12px;border-radius:8px;background:#2d3155;border:none;line-height:1">✕</button>
   </div>`;
+  let html = '';
 
   sortedConts.forEach(cont => {
     const countries = contMap[cont];
     const totalInCont = Object.values(countries).reduce((s,c)=>s+c.length,0);
-    // contLabel이 '🌏 아시아' 형식이면 아이콘+텍스트 분리, 아니면 아이콘 매핑
-    const emojiMatch = cont.match(/^([\uD800-\uDBFF][\uDC00-\uDFFF]|\p{Emoji_Presentation})\s*/u);
-    const icon = emojiMatch ? emojiMatch[0].trim() : _getContIcon(cont);
-    const contText = emojiMatch ? cont.slice(emojiMatch[0].length) : cont;
-    html += `<div style="margin-bottom:22px">
-      <div style="font-size:18px;font-weight:700;color:#a78bfa;margin-bottom:12px;padding-bottom:8px;border-bottom:1.5px solid #2d3155;display:flex;align-items:center;gap:8px">
+    const _cn = _contNorm(cont); const icon = _cn.icon; const contText = _cn.text;
+    html += `<div style="margin-bottom:12px">
+      <div style="position:sticky;top:0;z-index:2;background:#1e2235;padding-top:10px;font-size:18px;font-weight:700;color:#a78bfa;margin-bottom:12px;padding-bottom:8px;border-bottom:1.5px solid #2d3155;display:flex;align-items:center;gap:8px">
         <span style="font-size:22px">${icon}</span>${contText}
         <span style="font-size:15px;color:#9a9bb8;font-weight:400">${totalInCont}곳</span>
       </div>`;
@@ -2275,7 +2280,7 @@ function _buildPlaceModal(id, title, titleColor, borderColor, items) {
   modal = document.createElement('div');
   modal.id = id;
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto';
-  modal.innerHTML = `<div style="background:#1e2235;border:1px solid #2d3155;border-radius:16px;padding:24px 26px;max-width:620px;width:100%;max-height:88vh;overflow-y:auto;margin:auto">${html}</div>`;
+  modal.innerHTML = `<div style="background:#1e2235;border:1px solid #2d3155;border-radius:16px;max-width:620px;width:100%;max-height:88vh;margin:auto;display:flex;flex-direction:column;overflow:hidden">${headHtml}<div style="flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 26px 22px">${html}</div></div>`;
   modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
   document.body.appendChild(modal);
 }
@@ -2442,7 +2447,7 @@ function renderList(tab) {
   let html = '';
   Object.values(contMap).forEach(cont => {
     html += `<div class="cont-group">
-      <div class="cont-label">${cont.label}</div>`;
+      <div class="cont-label">${(() => { const n = _contNorm(cont.label); return n.icon + ' ' + n.text; })()}</div>`;
     Object.entries(cont.countries).forEach(([region, items]) => {
       html += `<div class="region-group">
         <div class="region-label">${region}</div>`;
