@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v135</title><!-- v166 -->
+<title>나의 여행 지도 · v136</title><!-- v167 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11127,24 +11127,68 @@ function _v2dateSet(kind, i, val) {
   else { const st = v.stays[i]; const d = new Date(val + 'T00:00:00'); d.setDate(d.getDate() + (st.nights || 1)); const out = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); st.date = _dtFmt(val) + ' ~ ' + _dtFmt(out, true); }
   _v2save(); _renderV2(true);
 }
-function _viaTotal(o) { const g = o.segs || []; let t = 0; g.forEach((x, k) => { t += _durMin(x.depart, x.arrive) || 0; if (k < g.length - 1) t += _durMin(x.arrive, g[k + 1].depart) || 0; }); return t; }
+const _TZG = { 'Asia/Seoul':'ICN GMP PUS CJU TAE KWJ CJJ USN RSU', 'Asia/Tokyo':'NRT HND KIX ITM FUK CTS OKA NGO KOJ KMJ NGS HIJ SDJ TAK MYJ OIT UKB KMQ AOJ UBJ KKJ', 'Asia/Taipei':'TPE TSA KHH RMQ', 'Asia/Hong_Kong':'HKG', 'Asia/Macau':'MFM', 'Asia/Shanghai':'PVG SHA PEK PKX CAN SZX CTU XIY TAO HGH NKG WUH CKG KMG XMN DLC SHE TSN', 'Asia/Manila':'MNL CEB CRK KLO', 'Asia/Singapore':'SIN', 'Asia/Kuala_Lumpur':'KUL PEN LGK', 'Asia/Kuching':'BKI KCH', 'Asia/Makassar':'DPS LOP UPG', 'Asia/Jakarta':'CGK SUB JOG', 'Asia/Bangkok':'BKK DMK HKT CNX USM KBV', 'Asia/Ho_Chi_Minh':'SGN HAN DAD CXR PQC HPH VII', 'Asia/Phnom_Penh':'PNH REP KOS', 'Asia/Vientiane':'VTE LPQ', 'Asia/Yangon':'RGN', 'Asia/Kolkata':'DEL BOM BLR MAA CCU HYD', 'Asia/Kathmandu':'KTM', 'Asia/Colombo':'CMB', 'Indian/Maldives':'MLE', 'Asia/Ulaanbaatar':'ULN', 'Asia/Almaty':'ALA', 'Asia/Tashkent':'TAS', 'Asia/Dubai':'DXB AUH', 'Asia/Qatar':'DOH', 'Europe/Istanbul':'IST SAW', 'Europe/London':'LHR LGW STN MAN EDI', 'Europe/Paris':'CDG ORY NCE LYS', 'Europe/Amsterdam':'AMS', 'Europe/Berlin':'FRA MUC BER', 'Europe/Rome':'FCO MXP VCE NAP', 'Europe/Madrid':'MAD BCN', 'Europe/Zurich':'ZRH GVA', 'Europe/Vienna':'VIE', 'Europe/Prague':'PRG', 'Europe/Budapest':'BUD', 'Europe/Lisbon':'LIS OPO', 'Europe/Athens':'ATH', 'Europe/Helsinki':'HEL', 'Europe/Moscow':'SVO DME', 'Europe/Warsaw':'WAW', 'Europe/Brussels':'BRU', 'Europe/Copenhagen':'CPH', 'Europe/Stockholm':'ARN', 'Europe/Oslo':'OSL', 'Europe/Dublin':'DUB', 'America/New_York':'JFK EWR BOS IAD ATL MIA', 'America/Chicago':'ORD DFW IAH', 'America/Denver':'DEN', 'America/Los_Angeles':'LAX SFO SEA LAS SAN', 'America/Vancouver':'YVR', 'America/Toronto':'YYZ', 'Pacific/Honolulu':'HNL', 'Pacific/Guam':'GUM', 'Pacific/Saipan':'SPN', 'Australia/Sydney':'SYD MEL CBR', 'Australia/Brisbane':'BNE OOL', 'Australia/Perth':'PER', 'Pacific/Auckland':'AKL', 'Africa/Cairo':'CAI', 'Africa/Johannesburg':'JNB CPT', 'Africa/Nairobi':'NBO', 'Africa/Casablanca':'CMN', 'America/Mexico_City':'MEX', 'America/Cancun':'CUN', 'America/Sao_Paulo':'GRU', 'America/Lima':'LIM', 'America/Bogota':'BOG', 'America/Santiago':'SCL', 'America/Argentina/Buenos_Aires':'EZE' };
+const _TZ = {}; Object.keys(_TZG).forEach(z => _TZG[z].split(' ').forEach(c => { _TZ[c] = z; }));
+const _apTzCache = {};
+function _apTz(code, iso) {
+  const z = _TZ[String(code || '').toUpperCase()]; if (!z) return null;
+  const key = z + '|' + iso; if (key in _apTzCache) return _apTzCache[key];
+  let r = null;
+  try {
+    const d = new Date(iso + 'T12:00:00Z'); const p = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).forEach(x => { p[x.type] = x.value; });
+    r = Math.round((Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - d.getTime()) / 60000);
+  } catch (e) { r = null; }
+  return (_apTzCache[key] = r);
+}
+function _isoOfMin(u) { return new Date(u * 60000).toISOString().slice(0, 10); }
+function _flightTimes(l, o) {
+  if (!o) return null;
+  const rm = String((l && l.route) || '').match(/([A-Z]{3})\s*[→>\-–]+\s*([A-Z]{3})/);
+  const cd = x => (/^[A-Za-z]{3}$/.test(String(x || '').trim()) ? String(x).trim().toUpperCase() : '');
+  const segs = (o.segs && o.segs.length > 1) ? o.segs : [{ depart: o.depart, arrive: o.arrive, from: rm ? rm[1] : '', to: rm ? rm[2] : '' }];
+  const pm = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+  const dateTxt = (l && l.date) || o.date || ''; let base = _dtParse(dateTxt); const hasDate = !!base;
+  if (!base) { const n = new Date(); base = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
+  const d0 = Date.UTC(+base.slice(0, 4), +base.slice(5, 7) - 1, +base.slice(8, 10)) / 60000;
+  const md = x => ((x % 1440) + 1440) % 1440;
+  const out = []; let prevArr = null;
+  for (let k = 0; k < segs.length; k++) {
+    const x = segs[k], dp = pm(x.depart), ar = pm(x.arrive); if (dp == null || ar == null) return null;
+    const of = _apTz(cd(x.from), base) || 0, ot = _apTz(cd(x.to), base) || 0;
+    const depU = k === 0 ? d0 + dp - of : prevArr + md((dp - of) - prevArr);
+    const arrU = depU + (md((ar - ot) - (dp - of)) || 1440);
+    out.push({ depU, arrU, of, ot, dur: arrU - depU, lay: 0 }); prevArr = arrU;
+  }
+  out.forEach((q, k) => { if (k < out.length - 1) q.lay = out[k + 1].depU - q.arrU; q.depISO = _isoOfMin(q.depU + q.of); q.arrISO = _isoOfMin(q.arrU + q.ot); });
+  const first = out[0], last = out[out.length - 1];
+  return { segs: out, total: last.arrU - first.depU, hasDate, depISO: first.depISO, arrISO: last.arrISO, dayOff: k => Math.round((Date.parse(out[k].arrISO) - Date.parse(first.depISO)) / 86400000), depOff: k => Math.round((Date.parse(out[k].depISO) - Date.parse(first.depISO)) / 86400000) };
+}
+function _legDateText(l, o) {
+  const base = (l && l.date) || (o && o.date) || ''; if (!base) return '';
+  const ft = _flightTimes(l, o); const iso = _dtParse(base);
+  if (!ft || !ft.hasDate || !iso) return base;
+  return ft.arrISO !== ft.depISO ? _dtFmt(ft.depISO) + ' ~ ' + _dtFmt(ft.arrISO, true) : _dtFmt(ft.depISO);
+}
+function _viaTotal(o, l) { const ft = _flightTimes(l, o); if (ft) return ft.total; const g = o.segs || []; let t = 0; g.forEach((x, k) => { t += _durMin(x.depart, x.arrive) || 0; if (k < g.length - 1) t += _durMin(x.arrive, g[k + 1].depart) || 0; }); return t; }
 function _viaSync(o) { const g = o.segs; if (!g || !g.length) return; o.depart = g[0].depart || ''; o.arrive = g[g.length - 1].arrive || ''; const al = []; g.forEach(x => { if (x.airline && al.indexOf(x.airline) < 0) al.push(x.airline); }); if (al.length) o.airline = al.join(' + '); o.dur = ''; }
 function _v2viaOn(i, j) {
   const l = _v2ctx.v.legs[i], o = l.options[j]; const rm = String(l.route || '').match(/([A-Z]{3})\s*[→>\-–]+\s*([A-Z]{3})/);
-  o.segs = [{ airline: o.airline || '', from: rm ? rm[1] : '', to: '경유지', depart: o.depart || '', arrive: '' }, { airline: '', from: '경유지', to: rm ? rm[2] : '', depart: '', arrive: o.arrive || '' }];
+  o.segs = [{ airline: o.airline || '', from: rm ? rm[1] : '', to: '', depart: o.depart || '', arrive: '' }, { airline: '', from: '', to: rm ? rm[2] : '', depart: '', arrive: o.arrive || '' }];
   _v2save(); _renderV2(true);
 }
 function _v2viaOff(i, j) { const o = _v2ctx.v.legs[i].options[j]; const f = (o.segs || [])[0]; if (f && f.airline) o.airline = f.airline; delete o.segs; _v2save(); _renderV2(true); }
 function _v2segAdd(i, j) { const o = _v2ctx.v.legs[i].options[j]; const last = o.segs[o.segs.length - 1]; o.segs.push({ airline: '', from: last.to || '', to: '', depart: '', arrive: '' }); _v2save(); _renderV2(true); }
 function _v2segDel(i, j, k) { const o = _v2ctx.v.legs[i].options[j]; if (o.segs.length <= 2) return _v2viaOff(i, j); o.segs.splice(k, 1); _viaSync(o); _v2save(); _renderV2(true); }
 function _segHTML(i, j, o) {
-  const g = o.segs, ed = _ED(); const tm = (txt, ap, k, kt, ka) => '<div style="text-align:center;min-width:56px"><div style="font-size:16px;font-weight:800">' + (ed ? _timeSel('_v2ce(\'LS\',' + i + ',' + (j * 100 + k) + ',\'' + kt + '\',_tsv(this))', txt) : _esc2(txt || '--:--')) + '</div><div style="font-size:11px;color:var(--fg2);font-weight:700">' + (ed ? _ce('LS', i, j * 100 + k, ka, ap, '공항') : _esc2(ap || '')) + '</div></div>';
-  let h = '<div style="margin:10px 0 4px"><div style="font-size:12.5px;font-weight:800;color:var(--fg);margin-bottom:6px">총 ' + (_durTxt(_viaTotal(o)) || '-') + ' · 경유 ' + (g.length - 1) + '회</div>';
+  const g = o.segs, ed = _ED(), l = _v2ctx.v.legs[i], ft = _flightTimes(l, o); const apv = x => (x === '경유지' ? '' : x || '');
+  const tm = (txt, ap, k, kt, ka, plus) => '<div style="text-align:center;min-width:56px"><div style="font-size:16px;font-weight:800">' + (ed ? _timeSel('_v2ce(\'LS\',' + i + ',' + (j * 100 + k) + ',\'' + kt + '\',_tsv(this))', txt) : _esc2(txt || '--:--')) + '</div><div style="font-size:11px;color:var(--fg2);font-weight:700">' + (ed ? _ce('LS', i, j * 100 + k, ka, apv(ap), '공항', 'display:inline-block;min-width:3.2em;padding:0 2px') : _esc2(apv(ap))) + (plus > 0 ? ' <span style="color:#f59e0b">+' + plus + '일</span>' : '') + '</div></div>';
+  let h = '<div style="margin:10px 0 4px"><div style="font-size:12.5px;font-weight:800;color:var(--fg);margin-bottom:6px">총 ' + (_durTxt(_viaTotal(o, l)) || '-') + ' · 경유 ' + (g.length - 1) + '회</div>';
   g.forEach((x, k) => {
-    const sd = _durTxt(_durMin(x.depart, x.arrive));
+    const sd = ft ? _durTxt(ft.segs[k].dur) : _durTxt(_durMin(x.depart, x.arrive));
     h += '<div style="background:var(--bg3);border-radius:10px;padding:9px 11px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800"><span>🛫 ' + (ed ? _ce('LS', i, j * 100 + k, 'airline', x.airline, '항공사·편명') : _esc2(x.airline || '-')) + '</span>' + (ed ? _eBtn('삭제', '_v2segDel(' + i + ',' + j + ',' + k + ')', true) : '') + '</div>' +
-      '<div style="display:flex;align-items:center;gap:8px;margin-top:6px">' + tm(x.depart, x.from, k, 'depart', 'from') + '<div style="flex:1;position:relative;height:2px;background:var(--border)"><span style="position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:10.5px;color:var(--fg2);white-space:nowrap">' + _esc2(sd) + '</span></div>' + tm(x.arrive, x.to, k, 'arrive', 'to') + '</div></div>';
-    if (k < g.length - 1) { const lay = _durMin(x.arrive, g[k + 1].depart); h += '<div style="text-align:center;font-size:11.5px;color:#f59e0b;font-weight:700;margin:5px 0">⏱ ' + (lay ? _durTxt(lay) : '-') + ' 공항 내 경유' + (x.to ? ' · ' + _esc2(x.to) : '') + '</div>'; }
+      '<div style="display:flex;align-items:center;gap:8px;margin-top:6px">' + tm(x.depart, x.from, k, 'depart', 'from', ft ? ft.depOff(k) : 0) + '<div style="flex:1;position:relative;height:2px;background:var(--border)"><span style="position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:10.5px;color:var(--fg2);white-space:nowrap">' + _esc2(sd) + '</span></div>' + tm(x.arrive, x.to, k, 'arrive', 'to', ft ? ft.dayOff(k) : 0) + '</div></div>';
+    if (k < g.length - 1) { const lay = ft ? ft.segs[k].lay : _durMin(x.arrive, g[k + 1].depart); h += '<div style="text-align:center;font-size:11.5px;color:#f59e0b;font-weight:700;margin:5px 0">⏱ ' + (lay ? _durTxt(lay) : '-') + ' 공항 내 경유' + (apv(x.to) ? ' · ' + _esc2(apv(x.to)) : '') + '</div>'; }
   });
   return h + (ed ? '<div style="margin-top:6px">' + _eBtn('＋ 경유 구간 추가', '_v2segAdd(' + i + ',' + j + ')') + '</div>' : '') + '</div>';
 }
@@ -11209,7 +11253,7 @@ function _ce(kind, i, j, key, text, ph, style) {
 }
 function _durMin(a, b) { const p = x => { const m = String(x || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; }; const x = p(a), y = p(b); if (x == null || y == null) return null; let d = y - x; if (d <= 0) d += 1440; return d; }
 function _durTxt(m) { return m ? (m >= 60 ? Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '') : m + '분') : ''; }
-function _optDur(o) { if (o.segs && o.segs.length > 1) return _durTxt(_viaTotal(o)); return _durTxt(_durMin(o.depart, o.arrive)) || o.dur || ''; }
+function _optDur(o, l) { if (o.segs && o.segs.length > 1) return _durTxt(_viaTotal(o, l)); const ft = _flightTimes(l, o); return (ft ? _durTxt(ft.total) : _durTxt(_durMin(o.depart, o.arrive))) || o.dur || ''; }
 function _optMid(o) { return o && o.cost ? (o.cost[0] + o.cost[1]) / 2 : null; }
 function _avgOf(a) { a = a.filter(x => x != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
 function _won1(n) { return n == null ? '-' : _wonN(Math.round(n)) + '원'; }
@@ -11226,8 +11270,18 @@ function _v2legs(v) {
   return v.legs;
 }
 function _v2ce(kind, i, j, key, txt) {
-  const v = _v2ctx.v; txt = String(txt || '').replace(/ /g, ' ').replace(/\s*\n\s*/g, ' ').trim();
-  if (kind === 'LS') { const o = v.legs[i].options[Math.floor(j / 100)], g = o && o.segs && o.segs[j % 100]; if (!g) return; g[key] = (key === 'from' || key === 'to') && /^[a-z]{3}$/i.test(txt) ? txt.toUpperCase() : txt; _viaSync(o); _v2save(); _renderV2(true); return; }
+  const v = _v2ctx.v; txt = String(txt || '').replace(/ /g, ' ').replace(key === 'memo' ? /[ \t]*\n[ \t]*/g : /\s*\n\s*/g, key === 'memo' ? '\n' : ' ').trim();
+  if (kind === 'LS') {
+    const o = v.legs[i].options[Math.floor(j / 100)], k = j % 100, g = o && o.segs && o.segs[k]; if (!g) return;
+    const old = g[key]; g[key] = (key === 'from' || key === 'to') && /^[a-z]{3}$/i.test(txt) ? txt.toUpperCase() : txt;
+    // 경유: 앞 구간 도착지 ↔ 다음 구간 출발지는 같은 공항이므로 서로 맞춘다 (비어 있거나 직전 값과 같았을 때만)
+    const same = (a, b) => !a || a === '경유지' || a === b;
+    if (key === 'to' && o.segs[k + 1] && same(o.segs[k + 1].from, old)) o.segs[k + 1].from = g.to;
+    if (key === 'from' && k > 0 && same(o.segs[k - 1].to, old)) o.segs[k - 1].to = g.from;
+    _viaSync(o);
+    { const l = v.legs[i], a = o.segs[0].from, b = o.segs[o.segs.length - 1].to; if (/^[A-Z]{3}$/.test(a) && /^[A-Z]{3}$/.test(b)) l.route = a + '→' + b; }
+    _v2save(); _renderV2(true); return;
+  }
   const o = kind === 'L' ? ((v.legs[i] || {}).options || [])[j] : kind === 'S' ? ((v.stays[i] || {}).options || [])[j] : kind === 'LH' ? v.legs[i] : v.stays[i];
   if (!o) return;
   if (key === 'cost') { const r = _parseWon(txt); o.cost = r ? [r[0], r[1]] : null; _v2save(); _renderV2(true); return; }
@@ -11248,14 +11302,18 @@ function _v2infoAdd() { const v = _v2ctx.v; v.info = v.info || []; v.info.push('
 
 const _cardBox = on => 'cursor:' + (_ED() ? 'default' : 'pointer') + ';border:' + (on ? '2px solid var(--accent)' : '1px solid var(--border)') + ';background:' + (on ? 'rgba(99,102,241,.08)' : 'var(--bg2)') + ';border-radius:14px;padding:13px 15px;margin-bottom:10px';
 const _pill = (on, t) => '<span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:' + (on ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (on ? '#fff' : 'var(--fg2)') + ';white-space:nowrap">' + t + '</span>';
-function _rowTxt(icon, kind, i, j, key, text, ph, color) { if (!text && !_ED()) return ''; return '<div style="font-size:12px;color:' + (color || 'var(--fg2)') + ';margin-top:7px;line-height:1.5">' + icon + ' ' + _ce(kind, i, j, key, text, ph) + '</div>'; }
+function _ceML(kind, i, j, key, text, ph) {
+  text = text == null ? '' : String(text); if (!_ED()) return _esc2(text);
+  return '<span contenteditable="true" data-ph="' + ph + '" onclick="event.stopPropagation()" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();document.execCommand(\'insertLineBreak\')}" onblur="_v2ce(\'' + kind + '\',' + i + ',' + j + ',\'' + key + '\',this.innerText.replace(/\\n+$/,\'\'))" style="display:inline-block;width:calc(100% - 24px);vertical-align:top;white-space:pre-wrap">' + _esc2(text) + '</span>';
+}
+function _rowTxt(icon, kind, i, j, key, text, ph, color) { if (!text && !_ED()) return ''; return '<div style="font-size:12px;color:' + (color || 'var(--fg2)') + ';margin-top:7px;line-height:1.5;white-space:pre-wrap">' + icon + ' ' + (key === 'memo' ? _ceML(kind, i, j, key, text, ph) : _ce(kind, i, j, key, text, ph)) + '</div>'; }
 function _legCard(l, i, o, j, on, act) {
   const rm = String(l.route || '').match(/([A-Z]{3})\s*[→>\-–]+\s*([A-Z]{3})/); const from = rm ? rm[1] : '출발', to = rm ? rm[2] : '도착';
   const t = (tm, ap, key) => '<div style="text-align:center;min-width:62px"><div style="font-size:17px;font-weight:800">' + (_ED() ? _timeSel('_v2ce(\'L\',' + i + ',' + j + ',\'' + key + '\',_tsv(this))', tm) : _esc2(tm || '--:--')) + '</div><div style="font-size:11.5px;color:var(--fg2);font-weight:700">' + ap + '</div></div>';
-  const dur = _optDur(o);
+  const dur = _optDur(o, l); const _ft = _flightTimes(l, o); const _pl = (_ft && !(o.segs && o.segs.length > 1)) ? _ft.dayOff(0) : 0;
   return '<div ' + (_ED() ? '' : 'onclick="_v2pick(\'l' + i + '\',' + j + ')"') + ' style="' + _cardBox(on) + '">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:13.5px;font-weight:800">🛫 ' + (o.segs && o.segs.length > 1 ? _esc2(o.airline || '') : _ce('L', i, j, 'airline', o.airline, '항공사·편명')) + ' ' + (_ED() ? (o.segs && o.segs.length > 1 ? _eBtn('직항으로', '_v2viaOff(' + i + ',' + j + ')') : _eBtn('경유로 바꾸기', '_v2viaOn(' + i + ',' + j + ')')) : '<span style="font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:' + (o.segs && o.segs.length > 1 ? 'rgba(245,158,11,.18);color:#f59e0b' : 'rgba(34,197,94,.15);color:#22c55e') + '">' + (o.segs && o.segs.length > 1 ? '경유 ' + (o.segs.length - 1) + '회' : '직항') + '</span>') + '</span>' + (_ED() ? _eBtn('🗑', '_v2lOptDel(' + i + ',' + j + ')', true) : _pill(on, on ? '✔ 선택됨' : '선택')) + '</div>' +
-    (o.segs && o.segs.length > 1 ? _segHTML(i, j, o) : '<div style="display:flex;align-items:center;gap:10px;margin:12px 0 8px">' + t(o.depart, from, 'depart') + '<div style="flex:1;position:relative;height:2px;background:var(--border)"><span style="position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--bg2);padding:0 6px;font-size:13px">✈️</span>' + (dur ? '<span style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:10.5px;color:var(--fg2);white-space:nowrap">' + _esc2(dur) + '</span>' : '') + '</div>' + t(o.arrive, to, 'arrive') + '</div>') +
+    (o.segs && o.segs.length > 1 ? _segHTML(i, j, o) : '<div style="display:flex;align-items:center;gap:10px;margin:12px 0 8px">' + t(o.depart, from, 'depart') + '<div style="flex:1;position:relative;height:2px;background:var(--border)"><span style="position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--bg2);padding:0 6px;font-size:13px">✈️</span>' + (dur ? '<span style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:10.5px;color:var(--fg2);white-space:nowrap">' + _esc2(dur) + '</span>' : '') + '</div>' + t(o.arrive, to + (_pl > 0 ? ' <span style="color:#f59e0b">+' + _pl + '일</span>' : ''), 'arrive') + '</div>') +
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-top:14px"><span style="font-size:11px;color:var(--fg2);font-weight:700;padding-top:3px">1인 편도</span><div style="display:flex;flex-direction:column;align-items:flex-end"><span style="font-size:15px;font-weight:800;color:var(--accent)">' + (_ED() ? _ce('L', i, j, 'cost', o.cost ? (o.cost[0] === o.cost[1] ? o.cost[0] : o.cost[0] + '~' + o.cost[1]) : '', '금액(원)') : (_v2ctx.mode === 'saved' ? _priceIn(on && (act || {})['flight' + i] ? (parseInt((act || {})['flight' + i].krw) || 0) : _optMid(o), '_v2priceSet(\'F\',' + i + ',' + j + ',this.value)') : (o.cost ? _wonR(o.cost[0], o.cost[1]) : '금액 미입력'))) + '</span></div></div>' +
     _rowTxt('💬', 'L', i, j, 'memo', o.memo, '메모') + '</div>';
 }
@@ -11298,8 +11356,8 @@ function _tripViewHTML(card, v, act) {
   // ── 항공
   h += '<div class="v2cols"><div><div style="font-size:15px;font-weight:800;margin-bottom:10px">✈️ 항공권 <span style="font-size:12px;color:var(--fg2);font-weight:600">(1인 · 편도별)</span></div>';
   legs.forEach((l, i) => {
-    const sel = (l.options || [])[pk['l' + i] || 0]; const d = sel ? _optDur(sel) : '';
-    h += '<div style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:800;color:var(--accent)">📍 ' + _ce('LH', i, 0, 'title', l.title, '구간') + '</span>' + ((l.route || ed) ? '<span style="font-size:11.5px;color:var(--fg2);font-weight:700">' + _ce('LH', i, 0, 'route', l.route, 'ICN→XXX') + '</span>' : '') + ((d) ? '<span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(99,102,241,.15);color:var(--accent)">편도 ' + _esc2(d) + '</span>' : '') + '<span style="font-size:11.5px;color:var(--fg2)">📅 ' + _dateIn('L', i, l.date || (sel && sel.date) || '', '일자') + '</span>' + (ed ? '<span style="flex:1"></span>' + _eBtn('구간 삭제', '_v2legDel(' + i + ')', true) : '') + '</div>';
+    const sel = (l.options || [])[pk['l' + i] || 0]; const d = sel ? _optDur(sel, l) : '';
+    h += '<div style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:800;color:var(--accent)">📍 ' + _ce('LH', i, 0, 'title', l.title, '구간') + '</span>' + ((l.route || ed) ? '<span style="font-size:11.5px;color:var(--fg2);font-weight:700">' + _ce('LH', i, 0, 'route', l.route, 'ICN→XXX') + '</span>' : '') + ((d) ? '<span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(99,102,241,.15);color:var(--accent)">편도 ' + _esc2(d) + '</span>' : '') + '<span style="font-size:11.5px;color:var(--fg2)">📅 ' + _dateIn('L', i, _legDateText(l, sel), '일자') + '</span>' + (ed ? '<span style="flex:1"></span>' + _eBtn('구간 삭제', '_v2legDel(' + i + ')', true) : '') + '</div>';
     (l.options || []).forEach((o, j) => { h += _legCard(l, i, o, j, (pk['l' + i] || 0) === j, act); });
     if (ed) h += '<div style="margin-bottom:12px">' + _eBtn('＋ 항공편 후보 추가', '_v2lOptAdd(' + i + ')') + '</div>';
   });
