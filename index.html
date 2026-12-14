@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v120</title><!-- v151 -->
+<title>나의 여행 지도 · v121</title><!-- v152 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1374,6 +1374,14 @@ body {
 .badge-icon { font-size: 55px; margin-bottom: 6px; }
 .badge-name { font-size: 16px; font-weight: 700; margin-bottom: 3px; color: var(--fg); }
 .badge-desc { font-size: 14px; color: var(--fg2); }
+/* 뱃지: 컴퓨터 / 아이패드(769~1180px) / 폰(768px 이하)별 크기 */
+@media (min-width:769px) and (max-width:1180px){
+  .badge-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+  .badge-card{padding:10px 8px}
+  .badge-icon{font-size:40px;margin-bottom:4px}
+  .badge-name{font-size:14px}
+  .badge-desc{font-size:12px}
+}
 .gallery-card-links {
   margin-top: auto;
   padding-top: 14px;
@@ -7465,23 +7473,6 @@ function renderRecPage() {
           <div class="rec-style-label">평균 여행 예산</div>
           <div class="rec-style-val">${A.avgCost ? A.avgCost.toLocaleString()+'만원' : '-'}</div>
         </div>
-      </div>
-    </div>
-
-    <!-- 스타일 성향 -->
-    <div class="rec-section">
-      <div class="rec-section-title">🎯 여행 성향</div>
-      <div style="display:flex;flex-direction:column;gap:10px">
-        ${Object.entries(A.styleScore).map(([style, score]) => `
-          <div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:18px">
-              <span>${styleIcons[style]||'✦'} ${style}</span>
-              <span style="color:var(--fg2)">${score}회</span>
-            </div>
-            <div class="rec-bar-wrap">
-              <div class="rec-bar" style="width:${Math.round(score/A.maxScore*100)}%"></div>
-            </div>
-          </div>`).join('')}
       </div>
     </div>
 
