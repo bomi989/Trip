@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v117</title><!-- v148 -->
+<title>나의 여행 지도 · v118</title><!-- v149 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12029,7 +12029,7 @@ function renderStats() {
   let h = '<div class="stcard"><div style="display:flex;gap:8px;flex-wrap:wrap">' + chip('다녀온 곳', T.length + '곳') + chip('나라', countries.length + '개국') + chip('대륙', conts.length + '개') + chip('평균 체류', avgDays ? avgDays.toFixed(1) + '일' : '-') + chip('기록된 총 경비', sumCost ? _wonN(sumCost) + '원' : '-') + '</div></div>';
   // 취향 통계
   const flagOf = n => (T.find(x => x.country === n) || {}).flag || '';
-  h += _stCard('🌍 자주 방문한 곳', '<div class="stsub">대륙별</div>' + _hbars(conts.map((c, i) => ({ label: _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))) + '<div class="stsub" style="margin-top:12px">나라별 TOP ' + Math.min(5, countries.length) + '</div>' + _hbars(countries.slice(0, 5).map((c, i) => ({ label: flagOf(c[0]) + ' ' + _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))));
+  h += _stCard('🌍 자주 방문한 곳', '<div class="stsub">대륙별</div>' + _hbars(conts.map((c, i) => ({ label: _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))) + '<div class="stsub" style="margin-top:26px">나라별 TOP ' + Math.min(5, countries.length) + '</div>' + _hbars(countries.slice(0, 5).map((c, i) => ({ label: flagOf(c[0]) + ' ' + _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))));
   const comps = cnt(T, x => x.comp), yrs = cnt(T.filter(x => x.start), x => x.start.slice(0, 4)).sort((a, b) => a[0] < b[0] ? -1 : 1);
   const mon = new Array(12).fill(0); T.forEach(x => { if (x.start) { const m = parseInt(x.start.slice(5, 7)); if (m) mon[m - 1]++; } });
   let mh = ''; if (mon.some(v => v)) { const mx = Math.max.apply(null, mon); mh = '<div class="stsub">월별</div><div class="stmon">' + mon.map((v, i) => '<div class="stmc" title="' + (i + 1) + '월 · ' + v + '곳"><div class="stmbar"><div class="stmb" style="height:' + (v ? Math.max(3, v / mx * 100) : 1) + '%;background:' + (v ? 'var(--accent)' : 'var(--bg3)') + '"></div></div><span>' + (i + 1) + '</span></div>').join('') + '</div>'; }
@@ -12064,7 +12064,7 @@ function _stDetail(name) {
       if (rows.length) {
         const mx = Math.max.apply(null, rows.map(c => Math.max(B.cats[c].max, B.cats[c].act)).concat([1]));
         right += '<div class="stsub">예산 vs 실제</div>' + rows.map(c => { const o = B.cats[c], m = _CATS[c] || _CATS.etc, over = o.eMax && o.act > o.eMax + 0.5; return '<div style="margin:9px 0;font-size:12.5px"><div style="display:flex;justify-content:space-between"><span>' + m[0] + ' ' + m[1] + '</span><span style="color:var(--fg2)">예산 ' + _wonR(o.min, o.max) + ' · 실제 <b style="color:' + (over ? '#ef4444' : 'var(--fg)') + '">' + (o.act ? _wonN(o.act) + '원' : '-') + '</b></span></div>' +
-          '<div style="position:relative;height:9px;background:var(--bg3);border-radius:6px;margin-top:4px"><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.max / mx * 100).toFixed(1) + '%;background:' + m[2] + ';opacity:.35;border-radius:6px"></div><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.act / mx * 100).toFixed(1) + '%;background:' + (over ? '#ef4444' : m[2]) + ';border-radius:6px"></div></div></div>'; }).join('');
+          '<div style="position:relative;height:9px;background:var(--bg3);border-radius:6px;margin-top:4px;overflow:hidden"><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.max / mx * 100).toFixed(1) + '%;min-width:' + (o.max ? 9 : 0) + 'px;background:' + m[2] + ';opacity:.35;border-radius:6px"></div><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.act / mx * 100).toFixed(1) + '%;min-width:' + (o.act ? 9 : 0) + 'px;background:' + (over ? '#ef4444' : m[2]) + ';border-radius:6px"></div></div></div>'; }).join('');
       }
     } catch (e) {}
   }
