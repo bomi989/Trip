@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v180</title><!-- v211 -->
+<title>나의 여행 지도 · v181</title><!-- v212 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12612,11 +12612,10 @@ function renderStats() {
   const opts = T.filter(x => x.cost > 0).sort((a, b) => (b.hasLedger - a.hasLedger) || (b.cost - a.cost));
   h += _stCard('🔎 경비 분석', opts.length ? '<select id="st-sel" onchange="_stDetail(this.value)" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit">' + opts.map(x => '<option value="' + _esc2(x.name) + '">' + x.flag + ' ' + _esc2(x.name) + ' · ' + _wonN(x.cost) + '원</option>').join('') + '</select><div id="st-detail" style="margin-top:12px"></div>' : '<div style="color:var(--fg2);font-size:12.5px">경비가 기록된 여행이 없어요.</div>', true);
   const _parts = h.split('<!--SEC-->'), sumH = _parts[0], tripH = _parts[1] || '', costH = sumH + (_parts[2] || '');
-  const _subs = [['cost', '💰 경비'], ['trip', '🌍 여행 패턴'], ['log', '🗓 방문 기록'], ['badge', '🏅 뱃지']];
+  const _subs = [['cost', '💰 경비'], ['trip', '🌍 여행 패턴'], ['badge', '🏅 뱃지']];
   el.innerHTML = '<div class="stsubnav">' + _subs.map(x => '<button data-k="' + x[0] + '" onclick="_stSubSet(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>' +
     '<div class="stsec cost" data-k="cost">' + costH + '</div>' +
-    '<div class="stsec trip" data-k="trip">' + tripH + '</div>' +
-    '<div class="stsec log" data-k="log"><div class="rec-section strec" id="st-flags"></div><div class="rec-section strec" id="st-year"></div></div>' +
+    '<div class="stsec trip" data-k="trip">' + tripH + '<div class="rec-section strec" id="st-flags"></div><div class="rec-section strec" id="st-year"></div></div>' +
     '<div class="stsec badge" data-k="badge"><div class="rec-section strec" id="st-badge"></div></div>';
   try { renderVisitedFlags(document.getElementById('st-flags')); renderYearStats(document.getElementById('st-year')); renderBadges(document.getElementById('st-badge')); } catch (e) { console.warn('stats sections', e); }
   _stSubSet(_stSub);
