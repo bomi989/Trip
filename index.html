@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v159</title><!-- v190 -->
+<title>나의 여행 지도 · v160</title><!-- v191 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11601,12 +11601,13 @@ const _PRC = {
 function _pn(t) { return String(t || '').toLowerCase().replace(/[\(（][^)）]*[\)）]/g, '').replace(/[×x]\s*\d+/g, '').replace(/[\s·\/,~+\-]/g, ''); }
 function _prepCountry(name) {
   name = String(name || ''); const bn = _baseCityName(name);
+  try { const rg = String((travelDates[name] || {}).region || '').replace(/^\S+\s/, '').trim(); if (_CTRY[rg]) return rg; } catch (e) {}
   try { const r = _findPlace(x => x.name === name || x.name === bn); if (r) { const c = _countryOf(r).name; if (_CTRY[c]) return c; } } catch (e) {}
   for (const k of Object.keys(_CTRY)) if (name.indexOf(k) >= 0) return k;
   return '';
 }
 function _prepMonth(name) {
-  const td = travelDates[name] || {}; let m = String(td.start || '').match(/^\d{4}-(\d{1,2})/); if (m) return +m[1];
+  const td = travelDates[name] || {}; let m = String(td.start || '').match(/^\d{4}\s*[-.\/]\s*(\d{1,2})/); if (m && +m[1] >= 1 && +m[1] <= 12) return +m[1];
   for (const id of ['air-when', 'cv2-when']) { const e = document.getElementById(id); const mm = e && String(e.value).match(/(\d{1,2})\s*월/); if (mm) return +mm[1]; }
   return 0;
 }
