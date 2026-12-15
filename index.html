@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v162</title><!-- v193 -->
+<title>나의 여행 지도 · v163</title><!-- v194 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10297,6 +10297,31 @@ function _updatePlanLinkStatus() {
   _setPlanCity = function () { o.apply(this, arguments); _updatePlanLinkStatus(); };
 })();
 
+function _nd(n, d) { n = Number(n) || 0; return n === 0 ? '당일치기' : n + '박 ' + (d || n + 1) + '일'; }
+let _planAddMode = false;
+function planAddNew() {
+  const has = _planDays.some(d => d.spots && d.spots.length);
+  if (has && !confirm('지금 작업 중인 플랜을 닫고 다른 도시를 시작할까요?\n(카드에 저장하지 않은 변경은 사라져요)')) return;
+  _planDays = []; _planSelectedDay = 0; try { _savePlanDays(); } catch (e) {}
+  _planCurrentCity = null; _planAddMode = true;
+  try { renderPlanPage(); } catch (e) {}
+  const inp = document.getElementById('plan-city-input'); if (inp) { inp.value = ''; inp.focus(); }
+  _showToast('도시를 검색하세요. 저장된 카드가 있으면 자동으로 연결해서 일정을 보여드려요', '#34d399');
+}
+(function () {
+  const o = _setPlanCity;
+  _setPlanCity = function (city) {
+    o.apply(this, arguments);
+    if (!_planAddMode) return; _planAddMode = false;
+    const card = _matchCard(city.name), it = card && cityItineraries[card];
+    let spots = it && it.planSpots && it.planSpots.length ? JSON.parse(JSON.stringify(it.planSpots)) : (it && it.v2 ? _spotsFromV2(card, it.v2) : []);
+    if (!(spots || []).some(d => d.spots && d.spots.length)) spots = [];
+    _planDays = spots; _planSelectedDay = 0;
+    if (it && it.v2) { _planAIMap[city.name] = Object.assign(JSON.parse(JSON.stringify(it.v2)), { fresh: false }); try { _persistPlanAI(); } catch (e) {} }
+    try { _savePlanDays(); _renderPlanDaysList(); _updatePlanEmbed(); _updatePlanLinkStatus(); } catch (e) {}
+    _showToast(it ? '「' + card + '」 카드와 연동했어요' + (spots.length ? ' · 저장된 일정을 불러왔어요' : '') : '저장된 카드가 없어서 빈 화면으로 시작해요', '#34d399');
+  };
+})();
 function _ensurePlanActions() {
   const old = document.getElementById('plan-actions'); if (old) old.remove();
   const list = document.getElementById('plan-days-list'); if (!list) return;
@@ -10309,7 +10334,8 @@ function _ensurePlanActions() {
     '<button style="' + b + 'background:var(--accent);color:#fff;border-color:var(--accent)" onclick="previewPlanDetail()">💾 카드 저장</button>' +
     '<button style="' + b + '" onclick="loadPlanFromCard()">📂 카드 불러오기</button>' +
     '<button style="' + b + '" onclick="openPlanInGoogleMaps()">🗺️ 구글 지도</button>' +
-    '<button style="' + b + '" onclick="openExportMenu()">📤 지도용 파일</button></div>';
+    '<button style="' + b + '" onclick="openExportMenu()">📤 지도용 파일</button>' +
+    '<button style="' + b + 'grid-column:1 / -1;border-style:dashed;color:var(--accent)" onclick="planAddNew()" title="지금 작업을 닫고 다른 도시를 새로 시작해요">➕ 추가</button></div>';
   list.parentNode.insertBefore(bar, list);
   _updatePlanLinkStatus();
 }
@@ -10452,7 +10478,7 @@ function _prompt1(x) {
 function _prompt2(x) {
   const days = x.days || (x.nights + 1);
   const pr2 = '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보(영업시간·휴무일·요금·예약 필요 여부·항공 스케줄)를 검색해서 아래 조건의 상세 여행 계획을 만들어줘.\n\n' +
-    '여행지: ' + x.city + '\n일수: ' + x.nights + '박 ' + days + '일 (현지 체류 ' + x.nights + '박 — 경유·레이오버 숙박은 제외 / 출발일~귀국일 총 ' + days + '일 — 이동·경유로 보내는 날도 DAY로 포함)\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n예산 수준: ' + x.level + '\n\n' +
+    '여행지: ' + x.city + '\n일수: ' + (x.nights === 0 && days <= 1 ? '당일치기 (숙박 없음, DAY1 하나)' : x.nights + '박 ' + days + '일 (현지 체류 ' + x.nights + '박 — 경유·레이오버 숙박은 제외 / 출발일~귀국일 총 ' + days + '일 — 이동·경유로 보내는 날도 DAY로 포함)') + '\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n예산 수준: ' + x.level + '\n\n' +
     '[작성 규칙]\n' +
     '- days 배열은 DAY1부터 DAY' + days + '까지 정확히 ' + days + '개로 만들어줘 (이동·경유가 대부분인 날도 하나의 DAY로).\n' +
     '- DAY별로 시간대(HH:MM)를 포함해 이동·식사·관광·휴식을 빠짐없이 촘촘히 (하루 10~16개 항목). 첫날은 공항 도착 후 입국·시내 이동, 마지막날은 체크아웃 후 공항 이동까지 포함. 단, 항공 출발·도착과 숙소 체크인·체크아웃 항목은 앱이 legs·stays 정보로 자동 입력하므로 days에 따로 넣지 마.\n' +
@@ -10565,13 +10591,13 @@ function _airPick(i, silent) {
 function _airRefText() {
   const o = window._air1; if (!o || _airSel == null || !o.options || !o.options[_airSel]) return '';
   const x = o.options[_airSel], L = ['[참고: 실제 여행 후기를 바탕으로 한 사전 조사 — 선택한 일정안] 이 내용을 일정 구성에 반영해줘.'];
-  L.push('선택: ' + (x.id || '') + '안 ' + (x.nights || 0) + '박 ' + (x.days || '') + '일' + (x.title ? ' — ' + x.title : '') + (x.pace ? ' (' + x.pace + ')' : ''));
+  L.push('선택: ' + (x.id || '') + '안 ' + _nd(x.nights, x.days) + (x.title ? ' — ' + x.title : '') + (x.pace ? ' (' + x.pace + ')' : ''));
   if (x.reason) L.push('추천 이유: ' + x.reason);
   (x.reviews || []).slice(0, 4).forEach(r => L.push('후기 요약: ' + (r.source || '') + (r.trip ? ' (' + r.trip + ')' : '') + ' ' + (r.summary || '')));
   if (o.season) L.push('시즌: 추천 ' + (o.season.best || '-') + ' / 피할 시기 ' + (o.season.avoid || '-'));
   if (o.flight) L.push('항공 참고: ' + o.flight);
   if (Array.isArray(o.stayAreas) && o.stayAreas.length) L.push('숙소 지역 참고: ' + o.stayAreas.map(a => a.area + (a.price ? ' ' + a.price : '') + (a.note ? ' (' + a.note + ')' : '')).join(' / '));
-  const el = document.getElementById('air-refline'); if (el) el.textContent = '📌 ' + (x.id || '') + '안(' + (x.nights || 0) + '박 ' + (x.days || '') + '일) 선택 내용이 아래 프롬프트에 포함돼요';
+  const el = document.getElementById('air-refline'); if (el) el.textContent = '📌 ' + (x.id || '') + '안(' + _nd(x.nights, x.days) + ') 선택 내용이 아래 프롬프트에 포함돼요';
   return L.join('\n') + '\n';
 }
 // ── 연관지 AI 추천 → 다른 카드와 같은 형식(시간대별 상세 일정)으로 만들기 ──
@@ -10989,7 +11015,7 @@ function _openV2(card, v, mode) {
   { const _n = _v2Nights(card, v); if (v.nights !== _n) { v.nights = _n; if (mode === 'saved') { try { _v2save(); } catch (e) {} } } }
   if (mode === 'saved' && _v2autoCur(card, v)) { try { _v2save(); } catch (e) {} }
   const d = _findPlace(x => x.name === card);
-  document.getElementById('ci-city-name').textContent = card + (v.nights != null ? ' · ' + v.nights + '박 ' + ((v.nights || 0) + 1) + '일' : '');
+  document.getElementById('ci-city-name').textContent = card + (v.nights != null ? ' · ' + _nd(v.nights) : '');
   document.getElementById('ci-city-sub').textContent = (mode === 'preview' ? '미리보기 (아직 저장 전)' : (d && d.done ? '✅ 다녀온 여행' : '🌟 버킷리스트')) + (String(v.summary || '').replace(/^\s*\d+\s*박\s*\d+\s*일\s*[·•,]?\s*/, '').trim() ? ' · ' + String(v.summary).replace(/^\s*\d+\s*박\s*\d+\s*일\s*[·•,]?\s*/, '') : '');
   currentCityItin = card;
   _v2tab = 'plan';
@@ -11670,7 +11696,7 @@ function _prepAutoQty() {
   if (!(N > 0)) { try { _showToast('박 수를 알 수 없어요', '#f59e0b'); } catch (e) {} return; }
   let n = 0; (v.prep || []).forEach(g => (g.items || []).forEach((t, i) => { const q = _prepQtyFor(t, N); if (q > 1 && _qtyOf(t) === 1) { g.items[i] = _qtyJoin(t, q); n++; } }));
   _v2save(); _renderV2(true);
-  try { _showToast(n ? '🔢 ' + N + '박 기준으로 ' + n + '개 항목의 수량을 채웠어요' : '수량을 채울 항목이 없어요 (이미 입력했거나 해당 항목 없음)', n ? '#22c55e' : '#f59e0b'); } catch (e) {}
+  try { _showToast(n ? '🔢 ' + (N + '박') + ' 기준으로 ' + n + '개 항목의 수량을 채웠어요' : '수량을 채울 항목이 없어요 (이미 입력했거나 해당 항목 없음)', n ? '#22c55e' : '#f59e0b'); } catch (e) {}
 }
 function _prepFillBase() {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return; const v = _v2ctx.v, card = _v2ctx.card;
@@ -11702,7 +11728,7 @@ function _prepHTML(v) {
     if (!idx.length && !_v2prepEdit) h += '<div style="font-size:12px;color:var(--fg2);padding:6px 0">없음</div>';
     h += '</div>' + (_v2prepEdit ? _addRow('_prepAddB.bind(null,\'' + c[0] + '\')', c[1].replace(/^\S+\s/, '') + ' 항목 추가') : '') + '</div>';
   });
-  h += '</div><div><div style="font-size:15px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">🧳 준비물 <span style="font-size:12px;color:var(--fg2);font-weight:600">(' + (_v2prepEdit ? '이름·항목을 고치거나 추가/삭제' : '눌러서 체크') + ')</span>' + (saved ? '<span onclick="_prepFillBase()" title="기본 준비물과 이 나라·계절에 맞는 준비물 중 빠진 것만 추가해요 (이미 있는 항목·체크는 그대로)" style="cursor:pointer;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent);margin-left:auto">＋ 기본 준비물 채우기</span><span onclick="_prepAutoQty()" title="속옷·양말·상의·하의·마스크·마스크팩 수량을 박 수에 맞춰 채워요 (이미 수량을 입력한 항목은 그대로)" style="cursor:pointer;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent)">🔢 일수에 맞게 수량</span>' : '') + '</div><div class="v2autog">';
+  h += '</div><div><div style="font-size:15px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">🧳 준비물 <span style="font-size:12px;color:var(--fg2);font-weight:600">(' + (_v2prepEdit ? '이름·항목을 고치거나 추가/삭제' : '눌러서 체크') + ')</span>' + (saved ? '<span onclick="_prepFillBase()" title="기본 준비물과 이 나라·계절에 맞는 준비물 중 빠진 것만 추가해요 (이미 있는 항목·체크는 그대로)" style="cursor:pointer;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent);margin-left:auto">＋ 기본 준비물 채우기</span><span onclick="_prepAutoQty()" title="속옷·양말·상의·하의·마스크·마스크팩 수량을 박 수에 맞춰 채워요 (이미 수량을 입력한 항목은 그대로)" style="cursor:pointer;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent)">🔢 수량조정</span>' : '') + '</div><div class="v2autog">';
   (v.prep || []).forEach((g, gi) => {
     const its = g.items || []; const gd = its.filter((t, i) => v.checks['p' + gi + '-' + i]).length;
     h += '<div style="background:var(--bg2);border:1px solid ' + (its.length && gd === its.length ? 'rgba(34,197,94,.5)' : 'var(--border)') + ';border-radius:14px;padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">' +
