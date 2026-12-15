@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v187</title><!-- v218 -->
+<title>나의 여행 지도 · v188</title><!-- v219 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10953,7 +10953,11 @@ function _budgetCompare(card, v) {
     const c = _normCat(a.cat); const d = a.day || '준비';
     [get(cats, c), get(days, d), T].forEach(o => { o.act += k; });
   });
-  return { cats, days, T, lines, extras: act.filter(a => !a.pid || !lines.some(l => l.pid === a.pid)) };
+  // 여행이 끝났으면(완료 표시 또는 종료일 지남) 일부만 입력했더라도 전체 예산 기준으로 비교한다
+  const td = travelDates[card] || {}, endD = new Date(String(td.end || '').replace(/\./g, '-').replace(/-+$/, '')), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const full = td.done === 'done' || td.done === true || (!isNaN(endD) && endD < t0);
+  if (full) [T].concat(Object.values(cats), Object.values(days)).forEach(o => { o.eMin = o.min; o.eMax = o.max; });
+  return { cats, days, T, lines, full, extras: act.filter(a => !a.pid || !lines.some(l => l.pid === a.pid)) };
 }
 function _status(o) {
   if (!o.act) return ['미입력', 'var(--fg2)'];
