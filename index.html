@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v191</title><!-- v222 -->
+<title>나의 여행 지도 · v192</title><!-- v223 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11101,7 +11101,7 @@ function _itemRow(v, d, it, act) {
   const c = _CATS[it.cat] || _CATS.etc;
   const alt = it.alt ? true : false, on = _picked(v, d, it);
   const mapLink = it.place ? ' <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((v.city || '') + ' ' + it.place) + '" target="_blank" rel="noopener" style="text-decoration:none">🗺️</a>' : '';
-  const prep = it.prep ? ' <span onclick="_v2check(\'' + it.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 6px;border-radius:6px;background:' + (v.checks[it.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[it.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[it.id] ? '준비완료' : '준비필요') + '</span>' : '';
+  const prep = it.prep ? ' <span onclick="_v2check(\'' + it.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 6px;border-radius:6px;background:' + (v.checks[it.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[it.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[it.id] ? '✓ 준비완료' : '준비필요') + '</span>' : '';
   const pickBtn = alt ? '<span onclick="_v2pick(\'' + d.day + '|' + _esc2(it.group) + '\',\'' + it.alt + '\')" style="cursor:pointer;margin-right:4px">' + _chip(on, it.alt + '안', '') + '</span>' : '';
   return '<div style="display:grid;grid-template-columns:46px 1fr auto;gap:8px;padding:9px 10px;border-top:1px solid var(--border);opacity:' + (on ? 1 : .5) + '">' +
     '<div style="font-size:12px;font-weight:700;color:var(--accent)">' + _esc2(it.time || '') + '</div>' +
@@ -12451,7 +12451,7 @@ function _planTabHTML(card, v, mode, act) {
       const badge = bs0 ? (bs0.lat != null ? '<span ' + (saved ? 'onclick="_v2pinOff(\'' + x.id + '\')" ' : '') + 'title="누르면 지도 좌표를 사용하지 않아요 (회색 원으로 변경)" style="' + bd + _pc + 'background:#ea4335;color:#fff">' + bs0.n + '</span>' : '<span ' + (saved ? 'onclick="_v2pinOff(\'' + x.id + '\')" ' : '') + 'title="지도 좌표를 아직 못 찾았어요 (구글 지도에서 찾는 중이거나 검색 실패). 누르면 좌표를 사용하지 않아요" style="' + bd + _pc + 'border:2px dashed #ea4335;color:#ea4335">' + bs0.n + '</span>') : '<span ' + (saved ? 'onclick="_v2pinLink(\'' + x.id + '\')" ' : '') + 'title="' + (saved ? '누르면 장소를 검색해 연결해요' : '') + '" style="' + bd + _pc + 'border:2px solid var(--border);color:var(--fg2)"></span>';
       const alt = x.alt ? '<span onclick="_v2pick(\'' + d.day + '|' + _esc2(x.group) + '\',\'' + x.alt + '\')" style="cursor:pointer">' + _chip(on, x.alt + '안', '') + '</span>' : '';
       const mapLink = x.place ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((v.city || '') + ' ' + x.place) + '" target="_blank" rel="noopener" style="text-decoration:none">🗺️</a>' : '';
-      const prep = x.prep ? '<span onclick="_v2check(\'' + x.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;background:' + (v.checks[x.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[x.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[x.id] ? '준비완료' : '준비필요') + '</span>' + (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="준비필요 표시 해제" style="cursor:pointer;font-size:11px;color:var(--fg2);padding:0 2px">✕</span>' : '') : (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="사전 예약·준비가 필요한 항목으로 표시" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;border:1px dashed var(--border);color:var(--fg2);opacity:.75">＋ 준비</span>' : '');
+      const prep = x.prep ? '<span onclick="_v2check(\'' + x.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;background:' + (v.checks[x.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[x.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[x.id] ? '✓ 준비완료' : '준비필요') + '</span>' + (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="준비필요 표시 해제" style="cursor:pointer;font-size:11px;color:var(--fg2);padding:0 2px">✕</span>' : '') : (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="사전 예약·준비가 필요한 항목으로 표시" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;border:1px dashed var(--border);color:var(--fg2);opacity:.75">＋ 준비</span>' : '');
       const a = act[x.id];
       const costStr = x.cur ? (x.fx ? _fxR(x.cur, x.fx[0], x.fx[1]) : '') : (x.cost ? _wonF(x.cost[0], x.cost[1]) : '');
       const conv = x.cur ? (x.cost ? '<span style="color:var(--fg2)">≈ ' + _wonF(x.cost[0], x.cost[1]) + '</span>' : (x.fx ? '<span style="color:#f59e0b;font-weight:700">환율 입력 필요</span>' : '')) : '';
