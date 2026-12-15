@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v177</title><!-- v208 -->
+<title>나의 여행 지도 · v178</title><!-- v209 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -988,10 +988,12 @@ body {
 .st2{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
 @media (max-width:768px){.st2{grid-template-columns:1fr}}
 @media (min-width:769px){
-  #stats-body{zoom:1.5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
-  #stats-body>.stwide{grid-column:1/-1}
-  #stats-body>.stcard{margin-bottom:0}
-  #stats-body>.stcard:first-child{grid-column:1/-1}
+  #stats-body{zoom:1.5}
+  .stsec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+  .stsec>.stwide{grid-column:1/-1}
+  .stsec>.stcard{margin-bottom:0}
+  .stsec.trip>.stcard:first-child{grid-column:1/-1}
+  .stsec>.strec{grid-column:1/-1;zoom:.6667}
   #tag-mgr-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:14px;align-items:stretch}
   #tag-mgr-list>div{margin-bottom:0!important;background:var(--card)!important;padding:20px!important;border-radius:12px!important}
   #tags-page .tmgr-chip{font-size:20px!important;padding:6px 14px!important;margin:3px!important}
@@ -1019,6 +1021,11 @@ body {
 @media(max-width:520px){.cmprow{grid-template-columns:64px 1fr 62px}.cmprow .cs{display:none}}
 .dtp{position:relative;cursor:pointer;border-bottom:1px dashed var(--fg2)}
 .dtp input{position:absolute;left:0;bottom:0;width:100%;height:1px;opacity:0;pointer-events:none}
+.stsubnav{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto}
+.stsubnav button{flex:1;white-space:nowrap;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-weight:800;cursor:pointer}
+.stsubnav button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.stsec{display:none}.stsec.on{display:block}
+@media (min-width:769px){.stsec.on{display:grid}}
 .stcard{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;min-width:0}
 .stt{font-size:14px;font-weight:800;margin-bottom:10px}
 .stsub{font-size:11.5px;color:var(--fg2);font-weight:700}
@@ -1645,7 +1652,7 @@ body {
   <div class="nav-tab active" data-page="map" onclick="showPage('map')">Home</div>
   <div class="nav-tab" data-page="gallery" onclick="showPage('gallery')">Gallery</div>
   <div class="nav-tab" data-page="plan" onclick="showPage('plan')">Plan</div>
-  <div class="nav-tab" data-page="stats" onclick="showPage('stats')">Finance</div>
+  <div class="nav-tab" data-page="stats" onclick="showPage('stats')">Stats</div>
   <div class="nav-tab" data-page="recommend" onclick="showPage('recommend')">Discover</div>
   <div class="nav-tab" data-page="tags" onclick="showPage('tags')">Tags</div>
 </div>
@@ -1741,7 +1748,7 @@ body {
 </div>
 
 <!-- 태그 관리 페이지 -->
-<div class="gallery-page" id="stats-page"><div style="padding:0 0 80px"><div class="rec-section-title">📊 경비 분석</div><div id="stats-body"></div></div></div>
+<div class="gallery-page" id="stats-page"><div style="padding:0 0 80px"><div class="rec-section-title">📊 Stats</div><div id="stats-body"></div></div></div>
 <div class="gallery-page" id="tags-page">
   <div style="padding:0 0 80px;">
     <div class="rec-section-title" style="display:flex;align-items:center;justify-content:space-between;">
@@ -7564,23 +7571,11 @@ function renderRecPage() {
       </div>
     </div>
 
-    <!-- 방문 국가 국기 -->
-    <div class="rec-section" id="visited-flags-section"></div>
-
-    <!-- 연도별 통계 -->
-    <div class="rec-section" id="year-stats-section"></div>
-
-    <!-- 여행 뱃지 -->
-    <div class="rec-section" id="badge-section"></div>
-
     <div style="text-align:center;padding:20px 0 10px">
       <button class="rec-analyze-btn" onclick="recAnalyzed=false;renderRecPage()" style="font-size:24px;padding:12px 28px">
         🔄 다시 분석하기
       </button>
     </div>`;
-  renderVisitedFlags(document.getElementById('visited-flags-section'));
-  renderYearStats(document.getElementById('year-stats-section'));
-  renderBadges(document.getElementById('badge-section'));
 }
 
 function runAnalysis() {
@@ -12604,6 +12599,7 @@ function renderStats() {
   const yh = yrs.length ? '<div class="stsub">연도별</div>' + _hbars(yrs.map(y => ({ label: y[0] + '년', val: y[1], sub: y[1] + '곳' })), { lw: '56px' }) : '';
   const mh2 = mh;
   h += _stCard('📅 여행시기', (yh || mh2) ? '<div class="st2 st2s"><div>' + yh + '</div><div class="stmonwrap">' + mh2 + '</div></div>' : '<div style="color:var(--fg2);font-size:12.5px">여행 날짜가 입력된 카드가 없어요.</div>', true);
+  h += '<!--SEC-->';
   // 경비 분석
   const catTot = {}; let catSum = 0, daySum = 0; T.forEach(x => { if (!x.hasLedger) return; if (x.days) daySum += x.days; Object.keys(x.cats).forEach(c => { catTot[c] = (catTot[c] || 0) + x.cats[c]; catSum += x.cats[c]; }); });
   const catItems = Object.keys(catTot).sort((a, b) => catTot[b] - catTot[a]).map(c => { const m = _CATS[c] || _CATS.etc; return { label: m[0] + ' ' + m[1], val: catTot[c], color: m[2] }; });
@@ -12615,7 +12611,22 @@ function renderStats() {
   h += _stCard('📊 1일 평균 경비', per.length ? '<div style="font-size:12px;color:var(--fg2);margin:-4px 0 10px;flex:none">전체 평균 <b style="color:var(--fg)">' + _wonN(avgAll) + '원</b> / 일</div><div class="stfill-box"><div class="stfill-in">' + per.map((x, i) => '<div class="cmprow"><div class="cn" title="' + _esc2(x.n) + '">' + _esc2(x.n) + '</div><div class="cb"><i style="width:' + Math.max(2, x.avg / pmx * 100).toFixed(1) + '%;background:' + (x.avg > avgAll ? 'var(--accent)' : '#64748b') + '"></i><u style="left:' + (avgAll / pmx * 100).toFixed(1) + '%"></u></div><div class="cv">' + _wonN(x.avg) + '원</div></div>').join('') + '</div></div>' : '<div style="color:var(--fg2);font-size:12.5px">경비와 여행일수가 둘 다 있는 여행이 필요해요.</div>', 'fill');
   const opts = T.filter(x => x.cost > 0).sort((a, b) => (b.hasLedger - a.hasLedger) || (b.cost - a.cost));
   h += _stCard('🔎 경비 분석', opts.length ? '<select id="st-sel" onchange="_stDetail(this.value)" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit">' + opts.map(x => '<option value="' + _esc2(x.name) + '">' + x.flag + ' ' + _esc2(x.name) + ' · ' + _wonN(x.cost) + '원</option>').join('') + '</select><div id="st-detail" style="margin-top:12px"></div>' : '<div style="color:var(--fg2);font-size:12.5px">경비가 기록된 여행이 없어요.</div>', true);
-  el.innerHTML = h; if (opts.length) _stDetail(opts[0].name);
+  const _parts = h.split('<!--SEC-->'), tripH = _parts[0], costH = _parts[1] || '';
+  const _subs = [['cost', '💰 경비'], ['trip', '🌍 여행 패턴'], ['log', '🗓 방문 기록'], ['badge', '🏅 뱃지']];
+  el.innerHTML = '<div class="stsubnav">' + _subs.map(x => '<button data-k="' + x[0] + '" onclick="_stSubSet(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>' +
+    '<div class="stsec cost" data-k="cost">' + costH + '</div>' +
+    '<div class="stsec trip" data-k="trip">' + tripH + '</div>' +
+    '<div class="stsec log" data-k="log"><div class="rec-section strec" id="st-flags"></div><div class="rec-section strec" id="st-year"></div></div>' +
+    '<div class="stsec badge" data-k="badge"><div class="rec-section strec" id="st-badge"></div></div>';
+  try { renderVisitedFlags(document.getElementById('st-flags')); renderYearStats(document.getElementById('st-year')); renderBadges(document.getElementById('st-badge')); } catch (e) { console.warn('stats sections', e); }
+  _stSubSet(_stSub);
+  if (opts.length) _stDetail(opts[0].name);
+}
+let _stSub = 'cost';
+function _stSubSet(k) {
+  _stSub = k;
+  document.querySelectorAll('#stats-body .stsubnav button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  document.querySelectorAll('#stats-body .stsec').forEach(d => d.classList.toggle('on', d.dataset.k === k));
 }
 function _stDetail(name) {
   const box = document.getElementById('st-detail'); if (!box) return; const t = _statTrips().find(x => x.name === name); if (!t) { box.innerHTML = ''; return; }
