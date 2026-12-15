@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v178</title><!-- v209 -->
+<title>나의 여행 지도 · v179</title><!-- v210 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12641,8 +12641,8 @@ function _stDetail(name) {
       const B = _budgetCompare(name, it.v2); const rows = Object.keys(B.cats).filter(c => B.cats[c].max || B.cats[c].act).sort((a, b) => (B.cats[b].act + B.cats[b].max) - (B.cats[a].act + B.cats[a].max));
       if (rows.length) {
         const mx = Math.max.apply(null, rows.map(c => Math.max(B.cats[c].max, B.cats[c].act)).concat([1]));
-        right += '<div class="stsub">예산 vs 실제</div>' + rows.map(c => { const o = B.cats[c], m = _CATS[c] || _CATS.etc, over = o.eMax && o.act > o.eMax + 0.5; return '<div style="margin:9px 0;font-size:12.5px"><div style="display:flex;justify-content:space-between"><span>' + m[0] + ' ' + m[1] + '</span><span style="color:var(--fg2)">예산 ' + _wonR(o.min, o.max) + ' · 실제 <b style="color:' + (over ? '#ef4444' : 'var(--fg)') + '">' + (o.act ? _wonN(o.act) + '원' : '-') + '</b></span></div>' +
-          '<div style="position:relative;height:9px;background:var(--bg3);border-radius:6px;margin-top:4px;overflow:hidden"><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.max / mx * 100).toFixed(1) + '%;min-width:' + (o.max ? 9 : 0) + 'px;background:' + m[2] + ';opacity:.35;border-radius:6px"></div><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.act / mx * 100).toFixed(1) + '%;min-width:' + (o.act ? 9 : 0) + 'px;background:' + (over ? '#ef4444' : m[2]) + ';border-radius:6px"></div></div></div>'; }).join('');
+        right += '<div class="stsub">예산 vs 실제</div>' + rows.map(c => { const o = B.cats[c], m = _CATS[c] || _CATS.etc, over = o.eMax && o.act > o.eMax + 0.5; return '<div style="margin:9px 0;font-size:12.5px"><div style="display:flex;justify-content:space-between"><span>' + m[0] + ' ' + m[1] + '</span><span style="color:var(--fg2)">' + (function () { const st = _status(o); return (o.act && st[0] !== '예산 없음') ? '<span style="color:' + st[1] + ';font-weight:700">' + st[0].replace(/[+−]\s?/, '') + '</span> · ' : ''; })() + '실제 <b style="color:var(--fg)">' + (o.act ? _wonN(o.act) + '원' : '-') + '</b></span></div>' +
+          '<div style="position:relative;height:9px;background:var(--bg3);border-radius:6px;margin-top:4px;overflow:hidden"><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.max / mx * 100).toFixed(1) + '%;min-width:' + (o.max ? 9 : 0) + 'px;background:' + m[2] + ';opacity:.35;border-radius:6px"></div><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.act / mx * 100).toFixed(1) + '%;min-width:' + (o.act ? 9 : 0) + 'px;background:' + m[2] + ';border-radius:6px"></div></div></div>'; }).join('');
       }
     } catch (e) {}
   }
