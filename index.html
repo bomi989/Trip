@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v181</title><!-- v212 -->
+<title>나의 여행 지도 · v182</title><!-- v213 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10954,8 +10954,9 @@ function _budgetCompare(card, v) {
 function _status(o) {
   if (!o.act) return ['미입력', 'var(--fg2)'];
   if (!o.eMax && !o.eMin) return ['예산 없음', 'var(--fg2)'];
-  if (o.act > o.eMax * 1.0 + 0.5) return ['초과 +' + _wonN(o.act - o.eMax) + '원', '#ef4444'];
-  if (o.act < o.eMin) return ['절약 −' + _wonN(o.eMin - o.act) + '원', '#22c55e'];
+  // 예산 대비 %로 표시, 5% 미만의 작은 차이는 범위 내로 본다
+  if (o.eMax > 0 && o.act > o.eMax) { const p = Math.round((o.act - o.eMax) / o.eMax * 100); if (p >= 5) return ['초과 ' + p + '%', '#ef4444']; }
+  else if (o.eMin > 0 && o.act < o.eMin) { const p = Math.round((o.eMin - o.act) / o.eMin * 100); if (p >= 5) return ['절약 ' + p + '%', '#22c55e']; }
   return ['범위 내', '#38bdf8'];
 }
 const _DAYSORT = k => k === '준비' ? 0 : (parseInt(String(k).replace(/\D/g, '')) || 99);
@@ -12640,7 +12641,7 @@ function _stDetail(name) {
       const B = _budgetCompare(name, it.v2); const rows = Object.keys(B.cats).filter(c => B.cats[c].max || B.cats[c].act).sort((a, b) => (B.cats[b].act + B.cats[b].max) - (B.cats[a].act + B.cats[a].max));
       if (rows.length) {
         const mx = Math.max.apply(null, rows.map(c => Math.max(B.cats[c].max, B.cats[c].act)).concat([1]));
-        right += '<div class="stsub">예산 vs 실제</div>' + rows.map(c => { const o = B.cats[c], m = _CATS[c] || _CATS.etc, over = o.eMax && o.act > o.eMax + 0.5; return '<div style="margin:9px 0;font-size:12.5px"><div style="display:flex;justify-content:space-between"><span>' + m[0] + ' ' + m[1] + '</span><span style="color:var(--fg2)">' + (function () { const st = _status(o); return (o.act && st[0] !== '예산 없음') ? '<span style="color:' + st[1] + ';font-weight:700">' + st[0].replace(/[+−]\s?/, '') + '</span> · ' : ''; })() + '실제 <b style="color:var(--fg)">' + (o.act ? _wonN(o.act) + '원' : '-') + '</b></span></div>' +
+        right += '<div class="stsub">예산 vs 실제</div>' + rows.map(c => { const o = B.cats[c], m = _CATS[c] || _CATS.etc, over = o.eMax && o.act > o.eMax + 0.5; return '<div style="margin:9px 0;font-size:12.5px"><div style="display:flex;justify-content:space-between"><span>' + m[0] + ' ' + m[1] + '</span><span style="color:var(--fg2)">' + (function () { const st = _status(o); return (o.act && st[0] !== '예산 없음') ? '<span style="color:' + st[1] + ';font-weight:700">' + st[0] + '</span> · ' : ''; })() + '실제 <b style="color:var(--fg)">' + (o.act ? _wonN(o.act) + '원' : '-') + '</b></span></div>' +
           '<div style="position:relative;height:9px;background:var(--bg3);border-radius:6px;margin-top:4px;overflow:hidden"><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.max / mx * 100).toFixed(1) + '%;min-width:' + (o.max ? 9 : 0) + 'px;background:' + m[2] + ';opacity:.35;border-radius:6px"></div><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.act / mx * 100).toFixed(1) + '%;min-width:' + (o.act ? 9 : 0) + 'px;background:' + m[2] + ';border-radius:6px"></div></div></div>'; }).join('');
       }
     } catch (e) {}
