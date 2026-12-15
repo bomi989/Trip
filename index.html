@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v185</title><!-- v216 -->
+<title>나의 여행 지도 · v187</title><!-- v218 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -2054,8 +2054,8 @@ body {
  #ci-box.wide .v2tabsbar>div:first-child{gap:4px!important;margin-bottom:8px!important;overflow:visible!important}
  #ci-box.wide .v2tabsbar button{font-size:13px!important;padding:8px 2px!important;min-width:0;border-radius:9px!important;letter-spacing:-.3px}
  .v2plan{display:flex!important;flex-direction:column;gap:14px}
- .v2right{order:-1}
- .v2left{order:1}
+ .v2left{order:-1}
+ .v2right{order:1}
  .v2right .v2item{padding:10px 8px}
  .v2mapbox{height:200px}
  .v2dh{flex-wrap:wrap}
@@ -2072,7 +2072,7 @@ body {
 #ci-box.wide .v2tabsbar{padding-bottom:2px!important}
 #ci-box.wide .v2tabsbar>div:first-child{margin-bottom:4px!important}
 #ci-box.wide .v2tabsbar button{padding:5px 2px!important;font-size:12.5px!important}
-#ci-box.wide .v2-mapchip{font-size:12.5px!important;padding:5px 14px!important;line-height:1.3!important}
+#ci-box.wide .v2-mapchip{font-size:12.5px!important;padding:5px 0!important;line-height:1.3!important;min-width:68px;width:68px;text-align:center;box-sizing:border-box;white-space:nowrap}
 #ci-box.wide #ci-ai-bar .v2bgrp{display:contents}
 @media(min-width:960px){
  #ci-box.wide #ci-ai-bar{padding-right:4px!important}
@@ -10479,6 +10479,7 @@ function _prompt2(x) {
     '- place에는 구글지도에서 검색되는 정확한 장소명(현지어/영문 병기 가능), 이동·휴식처럼 장소가 아니면 null.\n' +
     '- cat은 flight/hotel/food/transport/activity/shopping/insurance/visa/etc 중 하나.\n' +
     '- prep:true는 사전 예약·결제·준비가 필요한 항목.\n' +
+    '- pre는 출국 전 한국에서 미리 쓰는 비용 중 days에 넣기 애매한 것 (여행자보험, 비자·전자입국신고·관광세 등 입국 수수료, eSIM·유심, 환전 수수료 등)을 1인 기준 원화 cost:[최소,최대]로 2~5개. 비자 면제·무료면 그 항목은 빼고, cat은 insurance/visa/etc 중 하나.\n' +
     '- legs는 항공을 편도 구간별로 (가는 편, 오는 편; 다구간이면 구간 추가). 구간마다 date(출발일 YYYY-MM-DD, 정확한 날짜를 모르면 ""), route("ICN→XXX" 공항 IATA 코드), options에 후보 항공편 1~3안: airline(항공사·편명), depart·arrive(각각 출발지·도착지 현지 시각 HH:MM — 시차는 앱이 계산하니 직접 계산하지 마), cost(1인 편도 원화 [최소,최대]), memo. 경유 항공편은 segs에 구간별로 {airline, from, to(공항 IATA 코드), depart, arrive(각 공항 현지 시각)}를 순서대로 넣고, 직항은 segs를 생략.\n' +
     '- stays는 숙박 구간별로 area, nights, checkin·checkout(날짜 YYYY-MM-DD, 모르면 ""), 추천 숙소 2~3안(options: name, cost=객실 1개 1박 원화 [최소,최대], checkinTime·checkoutTime(HH:MM), feat=특징 한 줄, memo). nights는 실제 숙박 수.\n' +
     '- before는 출국 전/후 체크리스트를 기본적인 것만 6~10개, 항목당 짧게 (여권 유효기간, 항공·숙소 예약, 여행자보험, 환전·카드, eSIM, 온라인 체크인, 비자·입국서류 등). 세부 단계나 장소별 팁은 쓰지 마. 각 항목 맨 앞에 반드시 [출국 전], [출국 후], [기타] 중 하나를 붙여줘 (예약·서류·결제·온라인 체크인은 [출국 전], 공항·현지 도착 후 할 일은 [출국 후], 그 외 [기타]).\n' +
@@ -10496,6 +10497,7 @@ function _prompt2(x) {
     ' "stays":[{"area":"지역","nights":' + x.nights + ',"checkin":"2026-09-01","checkout":"2026-09-04","options":[{"name":"호텔명","cost":[90000,130000],"checkinTime":"15:00","checkoutTime":"11:00","feat":"역 도보 3분 · 조식 포함","memo":"객실 1개/1박"}]}],\n' +
     ' "before":["[출국 전] 여권 유효기간 확인","[출국 전] 항공권·숙소 예약","[출국 전] 여행자보험","[출국 전] 환전·카드","[출국 후] 공항 유심 수령"],\n' +
     ' "prep":[{"cat":"의류","items":["방수 자켓"]},{"cat":"기타","items":["고산병약"]}],\n' +
+    ' "pre":[{"title":"여행자보험","cat":"insurance","cost":[15000,25000]},{"title":"eSIM 5일","cat":"etc","cost":[8000,12000]}],\n' +
     ' "days":[{"day":1,"title":"도착·시내","items":[\n' +
     '  {"time":"13:30","title":"공항에서 시내 이동","place":null,"cat":"transport","cost":[1500,2000],"cur":"JPY","prep":false,"memo":"…","group":null,"alt":null},\n' +
     '  {"time":"15:30","title":"점심 – 식당명","place":"식당명","cat":"food","cost":[1200,1800],"cur":"JPY","prep":true,"memo":"예약 필수","group":"점심","alt":"A"},\n' +
@@ -10827,6 +10829,7 @@ function _parseAIJson(text) {
   let o; try { o = JSON.parse(s); } catch (e) { return null; }
   if (!o || !Array.isArray(o.days)) return null;
   const v = { version: 2, city: o.city || '', nights: Number(o.nights) || Math.max(0, o.days.length - 1), people: Number(o.people) || 2, summary: o.summary || '', info: o.info || [], before: o.before || [], prep: _prepMerge(_prepBuild(_prepCountry(o.city || ''), _prepMonth(o.city || ''), Number(o.nights) || Math.max(0, (o.days || []).length - 1)), (o.prep || []).map(p => ({ cat: p.cat || '기타', items: p.items || [] }))), picks: {}, checks: {}, days: [], flights: [], stays: [] };
+  v.pre = (Array.isArray(o.pre) ? o.pre : []).filter(q => q && q.title).slice(0, 8).map((q, i) => ({ id: 'pre' + Date.now().toString(36) + i, title: String(q.title).slice(0, 40), cat: _normCat(q.cat), cost: _toRange(q.cost) }));
   v.flights = (o.flights || []).map(f => ({ label: f.label || f.route || '', route: f.route || '', airline: f.airline || '', depart: f.depart || '', arrive: f.arrive || '', cost: _toRange(f.cost), memo: f.memo || '' }));
   const _isoD = t => { const m = String(t || '').match(/(\d{4})[.\-\/]\s*(\d{1,2})[.\-\/]\s*(\d{1,2})/); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : ''; };
   const _hm = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? String(+m[1]).padStart(2, '0') + ':' + m[2] : ''; };
@@ -10915,6 +10918,7 @@ function _costLines(v) {
   (v.days || []).forEach(d => (d.items || []).forEach(it => {
     if (it.cost && _picked(v, d, it)) L.push({ pid: it.id, cat: it.cat || 'etc', day: 'DAY' + d.day, title: it.title, min: it.cost[0], max: it.cost[1] });
   }));
+  (v.pre || []).forEach(q => { if (q && q.cost) L.push({ pid: q.id, cat: q.cat || 'etc', day: '준비', title: q.title || '사전 준비 비용', min: q.cost[0], max: q.cost[1] }); });
   return L;
 }
 function _actualItems(card) { const u = getUserLedger(card); return (u && u.items) || []; }
@@ -11216,6 +11220,49 @@ function _v2setCur(di, ii, cur) {
   _v2save(); _renderV2(true);
 }
 
+// ── 사전 준비 비용 (보험·비자·eSIM 등 DAY와 상관없는 출국 전 비용) ──
+const _PRE_CATS = ['insurance', 'visa', 'transport', 'activity', 'shopping', 'etc'];
+function _preCostHTML(card, v, act) {
+  const saved = _v2ctx && _v2ctx.mode === 'saved', pre = v.pre || [];
+  if (!saved && !pre.length) return '';
+  const inp = 'padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:12.5px;font-family:inherit;min-width:0;';
+  let h = '<div style="margin-top:18px;background:var(--bg3);border-radius:14px;padding:14px 15px"><div style="font-size:15px;font-weight:800;margin-bottom:4px">🧾 사전 준비 비용 <span style="font-size:12px;color:var(--fg2);font-weight:600">(1인 · 출국 전 결제)</span></div>' +
+    '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin-bottom:10px">일정에 없는 보험·비자·eSIM 같은 비용이에요. 예산 vs 실제의 “사전 준비”에 들어가요. 예산은 <b>30000</b> 또는 <b>3~5만</b>처럼 입력하세요.</div>';
+  h += pre.map(q => {
+    const a = act[q.id], bud = q.cost ? (q.cost[0] === q.cost[1] ? String(q.cost[0]) : q.cost[0] + '~' + q.cost[1]) : '';
+    const c = _CATS[q.cat] || _CATS.etc;
+    if (!saved) return '<div style="display:flex;gap:8px;padding:6px 0;font-size:13px"><span>' + c[0] + ' ' + _esc2(q.title) + '</span><span style="margin-left:auto;color:var(--fg2)">' + (q.cost ? _wonF(q.cost[0], q.cost[1]) : '-') + '</span></div>';
+    return '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0">' +
+      '<select onchange="_v2preSet(\'' + q.id + '\',\'cat\',this.value)" style="' + inp + 'width:104px">' + _PRE_CATS.map(k => '<option value="' + k + '"' + (k === (q.cat || 'etc') ? ' selected' : '') + '>' + _CATS[k][0] + ' ' + _CATS[k][1] + '</option>').join('') + '</select>' +
+      '<input type="text" value="' + _esc2(q.title) + '" placeholder="항목 (예: 여행자보험)" onchange="_v2preSet(\'' + q.id + '\',\'title\',this.value)" style="' + inp + 'flex:1 1 130px">' +
+      '<input type="text" inputmode="numeric" value="' + bud + '" placeholder="예산(원)" onchange="_v2preSet(\'' + q.id + '\',\'cost\',this.value)" style="' + inp + 'flex:1 1 130px;text-align:right">' +
+      '<input type="text" inputmode="numeric" value="' + (a ? a.krw : '') + '" placeholder="실제(원)" onchange="_v2actual(\'' + q.id + '\',this.value)" style="' + inp + 'flex:1 1 100px;text-align:right">' +
+      '<span onclick="_v2preDel(\'' + q.id + '\')" style="cursor:pointer;color:var(--fg2);padding:4px 6px">✕</span></div>';
+  }).join('');
+  if (saved) h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
+    [['🛡️ 여행자보험', 'insurance'], ['🪪 비자·입국 수수료', 'visa'], ['📶 eSIM·유심', 'etc'], ['💱 환전 수수료', 'etc'], ['＋ 직접 추가', 'etc']].map(x => '<button onclick="_v2preAdd(\'' + (x[0].startsWith('＋') ? '' : x[0].replace(/^\S+\s/, '')) + '\',\'' + x[1] + '\')" style="padding:6px 11px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:12px;font-weight:700;cursor:pointer">' + x[0] + '</button>').join('') + '</div>';
+  return h + '</div>';
+}
+function _v2preAdd(title, cat) {
+  if (!_v2ctx || _v2ctx.mode !== 'saved') return; const v = _v2ctx.v;
+  (v.pre = v.pre || []).push({ id: 'pre' + Date.now().toString(36) + Math.floor(Math.random() * 99), title: title || '', cat: cat || 'etc', cost: null });
+  _v2save(); _renderV2(true);
+}
+function _v2preDel(id) {
+  if (!_v2ctx || _v2ctx.mode !== 'saved') return; const { card, v } = _v2ctx;
+  v.pre = (v.pre || []).filter(q => q.id !== id);
+  try { _setActualRaw(card, id, 0, { title: '', cat: 'etc', day: '준비' }); _syncCostToCard(card); } catch (e) {}
+  _v2save(); _renderV2(true);
+}
+function _v2preSet(id, key, val) {
+  if (!_v2ctx || _v2ctx.mode !== 'saved') return; const { card, v } = _v2ctx;
+  const q = (v.pre || []).find(x => x.id === id); if (!q) return;
+  if (key === 'cost') q.cost = _parseWon(val); else if (key === 'cat') q.cat = val; else q.title = String(val || '').trim();
+  _v2save();
+  const a = _actualItems(card).find(x => x.pid === id);
+  if (a && key !== 'cost') { _v2actual(id, a.krw); return; }
+  _renderV2(true);
+}
 function _actInput(pid, act) {
   if (_v2ctx.mode !== 'saved') return '';
   return '<input type="text" inputmode="numeric" placeholder="실제(원)" value="' + (act ? act.krw : '') + '" onclick="event.stopPropagation()" onchange="_v2actual(\'' + pid + '\',this.value)" style="width:118px;margin-top:6px;padding:4px 7px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:12px;text-align:right;font-family:inherit">';
@@ -11501,7 +11548,7 @@ function _tripViewHTML(card, v, act) {
   });
   if (!(v.stays || []).length) h += '<div style="font-size:12px;color:var(--fg2);margin-bottom:8px">숙소 정보가 없어요</div>';
   if (ed) h += '<div style="margin-bottom:10px">' + _eBtn('＋ 지역 추가', '_v2sAdd()') + '</div>';
-  return h + _v2CompareLinks('hotel', card, v) + '</div></div>';
+  return h + _v2CompareLinks('hotel', card, v) + '</div></div>' + _preCostHTML(card, v, act);
 }
 
 // ── 준비물 ──
@@ -11896,7 +11943,8 @@ function _v2actual(pid, val) {
   const { card, v } = _v2ctx; if (_v2ctx.mode !== 'saved') return;
   let item = null, dayLbl = '';
   v.days.forEach(d => d.items.forEach(it => { if (it.id === pid) { item = it; dayLbl = 'DAY' + d.day; } }));
-  const meta = item ? { title: item.title, cat: item.cat || 'etc', day: dayLbl } : (_costLines(v).find(l => l.pid === pid) || { title: pid, cat: 'etc', day: '준비' });
+  const _pp = (v.pre || []).find(x => x.id === pid);
+  const meta = item ? { title: item.title, cat: item.cat || 'etc', day: dayLbl } : _pp ? { title: _pp.title || '사전 준비 비용', cat: _pp.cat || 'etc', day: '준비' } : (_costLines(v).find(l => l.pid === pid) || { title: pid, cat: 'etc', day: '준비' });
   if (item && item.cur) {
     const amt = parseFloat(String(val).replace(/[^\d.]/g, '')) || 0; const rt = Number((v.rates || {})[item.cur]);
     if (amt > 0 && !(rt > 0)) { _showToast('먼저 ' + item.cur + ' 환율을 입력해 주세요 (왼쪽 💱 환율)', '#f59e0b'); _renderV2(true); return; }
@@ -11907,7 +11955,7 @@ function _v2actual(pid, val) {
   _renderV2(true);
 }
 function _allLines(v) {
-  const L = _costLines(v).filter(l => /^(flight|stay)/.test(l.pid));
+  const L = _costLines(v).filter(l => /^(flight|stay|pre)/.test(l.pid));
   v.days.forEach(d => d.items.forEach(it => { if (it.cost) L.push({ pid: it.id, cat: it.cat || 'etc', day: 'DAY' + d.day, title: (it.alt ? '[' + it.alt + '안] ' : '') + it.title, min: it.cost[0], max: it.cost[1] }); }));
   return L;
 }
