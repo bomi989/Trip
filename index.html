@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v158</title><!-- v189 -->
+<title>나의 여행 지도 · v159</title><!-- v190 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10465,8 +10465,8 @@ function _prompt2(x) {
     '- prep:true는 사전 예약·결제·준비가 필요한 항목.\n' +
     '- legs는 항공을 편도 구간별로 (가는 편, 오는 편; 다구간이면 구간 추가). 구간마다 date(출발일 YYYY-MM-DD, 정확한 날짜를 모르면 ""), route("ICN→XXX" 공항 IATA 코드), options에 후보 항공편 1~3안: airline(항공사·편명), depart·arrive(각각 출발지·도착지 현지 시각 HH:MM — 시차는 앱이 계산하니 직접 계산하지 마), cost(1인 편도 원화 [최소,최대]), memo. 경유 항공편은 segs에 구간별로 {airline, from, to(공항 IATA 코드), depart, arrive(각 공항 현지 시각)}를 순서대로 넣고, 직항은 segs를 생략.\n' +
     '- stays는 숙박 구간별로 area, nights, checkin·checkout(날짜 YYYY-MM-DD, 모르면 ""), 추천 숙소 2~3안(options: name, cost=객실 1개 1박 원화 [최소,최대], checkinTime·checkoutTime(HH:MM), feat=특징 한 줄, memo). nights는 실제 숙박 수.\n' +
-    '- before는 출국 전/후 체크리스트로, 각 항목 맨 앞에 반드시 [출국 전], [출국 후], [기타] 중 하나를 붙여줘 (예약·서류·결제·온라인 체크인은 [출국 전], 공항·현지 도착 후 할 일은 [출국 후], 그 외 [기타]).\n' +
-    '- prep은 준비물 카테고리별(필수품/기내용품/전자기기/의류/미용/기타 등).\n' +
+    '- before는 출국 전/후 체크리스트를 기본적인 것만 6~10개, 항목당 짧게 (여권 유효기간, 항공·숙소 예약, 여행자보험, 환전·카드, eSIM, 온라인 체크인, 비자·입국서류 등). 세부 단계나 장소별 팁은 쓰지 마. 각 항목 맨 앞에 반드시 [출국 전], [출국 후], [기타] 중 하나를 붙여줘 (예약·서류·결제·온라인 체크인은 [출국 전], 공항·현지 도착 후 할 일은 [출국 후], 그 외 [기타]).\n' +
+    '- prep은 앱이 기본 준비물(여권·충전기·상비약·의류 등)과 이 나라·계절에 맞는 준비물을 자동으로 넣어주니, 이 여행에만 필요한 특수 준비물만 카테고리별로 3~8개 (예: 트레킹 장비, 사원·모스크 복장, 사전 예약 바우처). 기본 품목은 쓰지 마.\n' +
     '- info는 입국 서류·비자·사전 예약·현지 필수 팁 등 이 여행에만 해당하는 안내 4~6개를 "제목: 내용"(제목 30자 이내) 형태로. 시차·날씨·전압·환율·긴급연락처·물가·에티켓은 앱이 자동으로 보여주니 넣지 마.\n' +
     '- summary는 한 줄 요약(현지 체류 기준 박수나 "N박 M일" 표기는 넣지 말 것).\n\n' +
     '[출력 형식] 설명 없이 아래 JSON 하나만 코드블록으로 출력해줘 (주석·말줄임 금지):\n' +
@@ -10478,8 +10478,8 @@ function _prompt2(x) {
     '   {"airline":"항공사 OZ000 + 항공사 OZ001","depart":"21:00","arrive":"10:20","cost":[120000,180000],"memo":"경유 1회","segs":[{"airline":"OZ000","from":"ICN","to":"SIN","depart":"21:00","arrive":"02:30"},{"airline":"OZ001","from":"SIN","to":"XXX","depart":"08:00","arrive":"10:20"}]}]},\n' +
     '  {"title":"오는 편","route":"XXX→ICN","date":"2026-09-06","options":[{"airline":"항공사 KE000","depart":"13:00","arrive":"20:30","cost":[150000,250000],"memo":""}]}],\n' +
     ' "stays":[{"area":"지역","nights":' + x.nights + ',"checkin":"2026-09-01","checkout":"2026-09-04","options":[{"name":"호텔명","cost":[90000,130000],"checkinTime":"15:00","checkoutTime":"11:00","feat":"역 도보 3분 · 조식 포함","memo":"객실 1개/1박"}]}],\n' +
-    ' "before":["[출국 전] 여권 유효기간 확인","[출국 전] 항공권·숙소 예약","[출국 후] 공항 유심 수령","[기타] 현지 이동편 알아보기"],\n' +
-    ' "prep":[{"cat":"필수품","items":["여권","eSIM"]},{"cat":"전자기기","items":["충전기"]}],\n' +
+    ' "before":["[출국 전] 여권 유효기간 확인","[출국 전] 항공권·숙소 예약","[출국 전] 여행자보험","[출국 전] 환전·카드","[출국 후] 공항 유심 수령"],\n' +
+    ' "prep":[{"cat":"의류","items":["방수 자켓"]},{"cat":"기타","items":["고산병약"]}],\n' +
     ' "days":[{"day":1,"title":"도착·시내","items":[\n' +
     '  {"time":"13:30","title":"공항에서 시내 이동","place":null,"cat":"transport","cost":[1500,2000],"cur":"JPY","prep":false,"memo":"…","group":null,"alt":null},\n' +
     '  {"time":"15:30","title":"점심 – 식당명","place":"식당명","cat":"food","cost":[1200,1800],"cur":"JPY","prep":true,"memo":"예약 필수","group":"점심","alt":"A"},\n' +
@@ -10808,7 +10808,7 @@ function _parseAIJson(text) {
   s = s.slice(i, j + 1).replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, '$1');
   let o; try { o = JSON.parse(s); } catch (e) { return null; }
   if (!o || !Array.isArray(o.days)) return null;
-  const v = { version: 2, city: o.city || '', nights: Number(o.nights) || Math.max(0, o.days.length - 1), people: Number(o.people) || 2, summary: o.summary || '', info: o.info || [], before: o.before || [], prep: (o.prep || []).map(p => ({ cat: p.cat || '기타', items: p.items || [] })), picks: {}, checks: {}, days: [], flights: [], stays: [] };
+  const v = { version: 2, city: o.city || '', nights: Number(o.nights) || Math.max(0, o.days.length - 1), people: Number(o.people) || 2, summary: o.summary || '', info: o.info || [], before: o.before || [], prep: _prepMerge(_prepBuild(_prepCountry(o.city || ''), _prepMonth(o.city || '')), (o.prep || []).map(p => ({ cat: p.cat || '기타', items: p.items || [] }))), picks: {}, checks: {}, days: [], flights: [], stays: [] };
   v.flights = (o.flights || []).map(f => ({ label: f.label || f.route || '', route: f.route || '', airline: f.airline || '', depart: f.depart || '', arrive: f.arrive || '', cost: _toRange(f.cost), memo: f.memo || '' }));
   const _isoD = t => { const m = String(t || '').match(/(\d{4})[.\-\/]\s*(\d{1,2})[.\-\/]\s*(\d{1,2})/); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : ''; };
   const _hm = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? String(+m[1]).padStart(2, '0') + ':' + m[2] : ''; };
@@ -11549,6 +11549,115 @@ function _cbRow(v, k, t, gi, i) {
   return '<div onclick="_v2check(\'' + k + '\')" style="cursor:pointer;display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-top:1px solid var(--border)"><span style="flex:none;width:22px;height:22px;border-radius:7px;border:2px solid ' + (on ? '#22c55e' : 'var(--border)') + ';background:' + (on ? '#22c55e' : 'transparent') + ';color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-sizing:border-box">' + (on ? '✓' : '') + '</span><span style="font-size:13.5px;line-height:1.5;' + (on ? 'text-decoration:line-through;color:var(--fg2)' : '') + '">' + _esc2(t) + '</span></div>';
 }
 function _bar(done, total, color) { const pc = total ? Math.round(done * 100 / total) : 0; return '<div style="height:8px;border-radius:99px;background:var(--bg3);overflow:hidden"><div style="height:100%;width:' + pc + '%;background:' + (color || '#22c55e') + ';border-radius:99px;transition:width .3s"></div></div>'; }
+// ── 준비물 기본값 + 나라·계절별 추가/삭제 (발리 카드의 준비물을 바탕으로 정리) ──
+const _PREP_BASE = [
+  ['필수품', ['여권 (케이스, 볼펜)', '여권 사진 (여분)', '출력물 (여권, 항공, 숙소)', '바우처', '비상연락망', 'eSIM / 유심', '국제면허증 (렌트 시)', '현지 화폐 (지갑)', '카드 (여분 포함)']],
+  ['기내용품', ['헤드셋', '태블릿 (OTT)', '충전기', '종아리 압박 밴드', '온열안대', '인공눈물', '가습 마스크', '양치도구', '클렌징티슈 (미니)', '미스트 (공병)', '로션 (공병)', '립밤', '선크림 (미니)', '알콜패드', '휴대용품 (물티슈, 휴지, 소독티슈)', '기내슬리퍼']],
+  ['의류', ['상의 (반팔·긴팔)', '하의', '얇은 긴팔', '겉옷 (가디건, 바람막이)', '잠옷', '속옷', '양말', '가방', '선글라스', '모자', '마스크', '신발 (운동화, 샌들)', '머리끈', '액세서리']],
+  ['전자기기', ['핸드폰 (스트랩, 충전기)', '스마트워치 (충전기)', '카메라 (SD카드, 충전기)', '삼각대 (미니)', '보조배터리', '어댑터', '고데기 (미니)']],
+  ['미용', ['두피브러쉬(겸 빗)', '면도기', '면봉', '칫솔치약', '폼클렌징 (미니)', '스킨패드 (공병)', '로션 (공병)', '마스크팩', '선크림 (얼굴, 바디용)', '메이크업 도구', '헤어오일 (미니)']],
+  ['기타', ['우양산 (미니)', '접이용 옷걸이', '건수건 (+일회용 수건)', '샤워티슈', '탈취제 (공병)', '공병 (비상용)', '지퍼백', '상비약 (소화제, 두통약, 감기약, 지사제)', '연고 (미니)', '밴드', '여성위생용품']]
+];
+const _P_TROP = ['태국', '베트남', '필리핀', '싱가포르', '말레이시아', '인도네시아'];
+const _P_EUR = ['영국', '독일', '프랑스', '스페인', '포르투갈', '이탈리아', '바티칸', '스위스', '오스트리아', '네덜란드', '벨기에', '덴마크', '스웨덴', '노르웨이', '아이슬란드', '체코', '헝가리', '크로아티아', '그리스', '러시아'];
+const _P_RAIN = { '태국': [5, 10], '베트남': [5, 10], '필리핀': [6, 11], '싱가포르': [11, 1], '말레이시아': [10, 2], '인도네시아': [11, 3], '인도': [6, 9], '네팔': [6, 9] };
+// 나라별: '+' 추가 / '-' 삭제
+const _PRC = {
+  '일본': { '+': { '필수품': ['교통 IC카드 (모바일 Suica 등)'], '기타': ['동전지갑', '쓰레기 비닐봉지 (휴지통이 적음)', '핸드타월 (화장실에 없는 곳 많음)'] } },
+  '중국': { '+': { '필수품': ['알리페이 / 위챗페이 설정'], '전자기기': ['VPN / 로밍 eSIM (구글·카카오 차단)'] } },
+  '대만': { '+': { '필수품': ['교통 이지카드'], '기타': ['접이 우산'] } },
+  '홍콩': { '+': { '필수품': ['옥토퍼스 카드'], '기타': ['접이 우산'] }, '-': ['국제면허증 (렌트 시)'] },
+  '마카오': { '+': { '필수품': ['여권 (카지노 입장용)'] }, '-': ['국제면허증 (렌트 시)'] },
+  '싱가포르': { '+': { '기타': ['얇은 겉옷 (실내 에어컨)'] }, '-': ['국제면허증 (렌트 시)'] },
+  '인도네시아': { '+': { '의류': ['사원용 긴 바지·사롱'], '필수품': ['도착 비자 / 관광세 결제수단'] } },
+  '태국': { '+': { '의류': ['사원용 긴 바지·어깨 가리는 상의'] } },
+  '베트남': { '+': { '기타': ['모기 기피제 (강력형)'] } },
+  '인도': { '+': { '기타': ['생수·정수 알약', '장염약', '물티슈 (넉넉히)', '소액 현금'], '의류': ['사원용 긴 바지·스카프'] } },
+  '네팔': { '+': { '기타': ['고산병약 (처방)', '보온병', '핫팩', '정수 알약'], '의류': ['방풍 자켓', '등산화', '트레킹 양말'] } },
+  '볼리비아': { '+': { '기타': ['고산병약 (처방)', '보온병', '코카잎 차 (현지)'], '의류': ['방풍 자켓', '모자·선글라스 (강한 자외선)'] } },
+  '키르기스스탄': { '+': { '기타': ['고산병약 (처방)', '보온병'], '의류': ['방풍 자켓', '등산화'] } },
+  '몽골': { '+': { '기타': ['마스크 (먼지)', '보온병', '핫팩', '물티슈 (넉넉히)'], '의류': ['방풍 자켓', '모자·선글라스'] } },
+  '아랍에미리트': { '+': { '의류': ['스카프 (사원 방문용)', '긴팔·긴바지 (노출 자제)'], '기타': ['선크림 (SPF50+)', '얇은 겉옷 (실내 에어컨)'] } },
+  '이집트': { '+': { '의류': ['스카프 (모스크 방문용)', '긴팔·긴바지 (노출 자제)'], '기타': ['선크림 (SPF50+)', '생수·정수 알약', '장염약', '소액 현금 (팁)'] } },
+  '모로코': { '+': { '의류': ['스카프 (노출 자제)', '긴팔·긴바지'], '기타': ['선크림 (SPF50+)', '생수·정수 알약', '소액 현금 (팁)'] } },
+  '터키': { '+': { '의류': ['스카프 (모스크 방문용)'], '기타': ['소액 현금 (팁)'] } },
+  '탄자니아': { '+': { '의류': ['사파리용 베이지·카키 옷 (튀는 색 피하기)', '방풍 자켓'], '기타': ['모기 기피제 (강력형)', '말라리아 예방약 (처방)', '쌍안경', '소액 달러 (팁)'] } },
+  '호주': { '+': { '기타': ['선크림 (SPF50+)', '모기 기피제'], '의류': ['모자·선글라스'] } },
+  '뉴질랜드': { '+': { '의류': ['방수 자켓', '트레킹화 (입국 시 청결 검역)'], '기타': ['선크림 (SPF50+)'] } },
+  '미국': { '+': { '기타': ['여분 현금 (팁용 소액권)'], '필수품': ['ESTA 승인서 출력'] } },
+  '캐나다': { '+': { '기타': ['여분 현금 (팁용 소액권)', '모기 기피제'], '필수품': ['eTA 승인서 출력'] } },
+  '멕시코': { '+': { '기타': ['장염약', '소액 현금 (팁)', '생수 (수돗물 X)'] } },
+  '브라질': { '+': { '기타': ['모기 기피제', '소액 현금'], '필수품': ['복대 / 목걸이형 지갑'] } },
+  '아이슬란드': { '+': { '의류': ['방수 자켓·방수 바지', '방수 신발', '수영복 (온천)'], '기타': ['선글라스 (눈부심)'] } },
+  '노르웨이': { '+': { '의류': ['방수 자켓·방수 바지'] }, '-': ['현지 화폐 (지갑)'] },
+  '스웨덴': { '-': ['현지 화폐 (지갑)'] }, '덴마크': { '-': ['현지 화폐 (지갑)'] },
+  '그리스': { '+': { '의류': ['수영복', '아쿠아슈즈'], '기타': ['선크림 (SPF50+)'] } },
+  '크로아티아': { '+': { '의류': ['수영복', '아쿠아슈즈 (자갈 해변)'] } },
+  '스페인': { '+': { '필수품': ['복대 / 크로스백 (소매치기)'] } },
+  '이탈리아': { '+': { '의류': ['성당용 어깨·무릎 가리는 옷', '편한 신발 (돌길)'] } },
+  '바티칸': { '+': { '의류': ['성당용 어깨·무릎 가리는 옷'] } },
+  '러시아': { '+': { '필수품': ['현금 (해외 카드 제한)'] } }
+};
+function _pn(t) { return String(t || '').toLowerCase().replace(/[\(（][^)）]*[\)）]/g, '').replace(/[×x]\s*\d+/g, '').replace(/[\s·\/,~+\-]/g, ''); }
+function _prepCountry(name) {
+  name = String(name || ''); const bn = _baseCityName(name);
+  try { const r = _findPlace(x => x.name === name || x.name === bn); if (r) { const c = _countryOf(r).name; if (_CTRY[c]) return c; } } catch (e) {}
+  for (const k of Object.keys(_CTRY)) if (name.indexOf(k) >= 0) return k;
+  return '';
+}
+function _prepMonth(name) {
+  const td = travelDates[name] || {}; let m = String(td.start || '').match(/^\d{4}-(\d{1,2})/); if (m) return +m[1];
+  for (const id of ['air-when', 'cv2-when']) { const e = document.getElementById(id); const mm = e && String(e.value).match(/(\d{1,2})\s*월/); if (mm) return +mm[1]; }
+  return 0;
+}
+function _prepBuild(c, month) {
+  const D = _CTRY[c]; const add = {}, rem = [], A = (cat, arr) => { (add[cat] = add[cat] || []).push(...arr); };
+  const R = _PRC[c] || {}; Object.keys(R['+'] || {}).forEach(k => A(k, R['+'][k])); (R['-'] || []).forEach(x => rem.push(x));
+  const trop = _P_TROP.includes(c), south = D && D[5] && D[5][0] < 0;
+  if (trop) { A('의류', ['반팔·나시 (여분)', '수영복', '수영용품 (수모, 수경, 아쿠아슈즈)']); A('전자기기', ['방수장치 (카메라, 핸드폰용)', '미니 선풍기']); A('기타', ['모기 기피제', '돗자리']); }
+  if (_P_EUR.includes(c)) { A('필수품', ['복대 / 크로스백 (소매치기 대비)']); A('기타', ['접이 우산']); A('의류', ['편한 신발 (돌길)']); }
+  const rn = _P_RAIN[c]; if (rn && month) { const [a, b] = rn; const wet = a <= b ? (month >= a && month <= b) : (month >= a || month <= b); if (wet) { A('기타', ['우비 / 접이 우산', '방수 파우치 (핸드폰)']); A('의류', ['빨리 마르는 옷', '방수 신발 / 샌들']); } }
+  if (month && !trop) {
+    const mm = south ? ((month + 5) % 12) + 1 : month; // 남반구는 계절 반대
+    if (mm === 12 || mm <= 2) { A('의류', ['패딩 / 두꺼운 코트', '히트텍 (내의)', '니트·기모 상의', '목도리·장갑·비니', '방한화 / 기모 신발']); A('기타', ['핫팩', '핸드크림']); rem.push('미니 선풍기'); }
+    else if (mm >= 6 && mm <= 8) { A('의류', ['반팔·반바지 (여분)', '냉감 소재 옷']); A('전자기기', ['미니 선풍기']); A('기타', ['쿨링 타월']); }
+    else { A('의류', ['스카프 / 얇은 머플러']); A('기타', ['접이 우산']); }
+  }
+  // 전압·플러그: 한국과 같으면 어댑터 삭제, 다르면 타입 표기
+  const out = _PREP_BASE.map(g => ({ cat: g[0], items: g[1].slice() }));
+  if (D) {
+    const same = /C|F/.test(D[2]) && D[1] >= 220;
+    if (same) rem.push('어댑터'); else out.forEach(g => { g.items = g.items.map(t => t === '어댑터' ? '어댑터 (플러그 ' + D[2].replace(/·/g, '·') + '타입)' : t); });
+    if (D[1] < 150) out.forEach(g => { g.items = g.items.map(t => /^고데기/.test(t) ? '고데기 (미니, ' + D[1] + 'V 지원 여부 확인)' : t); });
+  }
+  const rk = rem.map(_pn);
+  out.forEach(g => { g.items = g.items.filter(t => !rk.includes(_pn(t))); });
+  const catOf = cat => { let g = out.find(x => x.cat === cat); if (!g) { g = { cat, items: [] }; out.push(g); } return g; };
+  Object.keys(add).forEach(cat => { const g = catOf(cat); add[cat].forEach(t => { if (!rk.includes(_pn(t)) && !g.items.some(x => _pn(x) === _pn(t))) g.items.push(t); }); });
+  return out.filter(g => g.items.length);
+}
+function _prepMerge(list, extra) {
+  const out = list.map(g => ({ cat: g.cat, items: (g.items || []).slice() }));
+  (extra || []).forEach(e => {
+    const cat = String(e.cat || '기타').replace(/[·\/].*$/, '').trim() || '기타';
+    let g = out.find(x => x.cat === cat || x.cat === e.cat); if (!g) { g = { cat: e.cat || cat, items: [] }; out.push(g); }
+    (e.items || []).forEach(t => { t = String(t || '').trim(); if (!t) return; const k = _pn(t); if (!k) return; if (!out.some(x => x.items.some(y => _pn(y) === k))) g.items.push(t); });
+  });
+  return out;
+}
+function _prepFillBase() {
+  if (!_v2ctx || _v2ctx.mode !== 'saved') return; const v = _v2ctx.v, card = _v2ctx.card;
+  const c = _prepCountry(card) || _prepCountry(v.city), m = _prepMonth(card);
+  const built = _prepBuild(c, m); v.prep = v.prep || []; let n = 0;
+  built.forEach(g => {
+    const cat = g.cat.replace(/[·\/].*$/, ''); let t = v.prep.find(x => x.cat === g.cat || String(x.cat).replace(/[·\/].*$/, '') === cat);
+    if (!t) { t = { cat: g.cat, items: [] }; v.prep.push(t); }
+    g.items.forEach(it => { const k = _pn(it); if (!v.prep.some(x => (x.items || []).some(y => _pn(y) === k))) { t.items.push(it); n++; } });
+  });
+  v.prep = v.prep.filter(x => (x.items || []).length || true);
+  _v2save(); _renderV2(true);
+  try { _showToast('🧳 ' + (c ? c + ' ' : '') + (m ? m + '월 ' : '') + '기본 준비물 ' + n + '개를 추가했어요', '#22c55e'); } catch (e) {}
+}
 function _prepHTML(v) {
   const saved = _v2ctx && _v2ctx.mode === 'saved'; if (!saved) _v2prepEdit = false;
   if (_beforeMigrate(v) && saved) { try { _v2save(); } catch (e) {} }
@@ -11566,7 +11675,7 @@ function _prepHTML(v) {
     if (!idx.length && !_v2prepEdit) h += '<div style="font-size:12px;color:var(--fg2);padding:6px 0">없음</div>';
     h += '</div>' + (_v2prepEdit ? _addRow('_prepAddB.bind(null,\'' + c[0] + '\')', c[1].replace(/^\S+\s/, '') + ' 항목 추가') : '') + '</div>';
   });
-  h += '</div><div><div style="font-size:15px;font-weight:800;margin-bottom:10px">🧳 준비물 <span style="font-size:12px;color:var(--fg2);font-weight:600">(' + (_v2prepEdit ? '이름·항목을 고치거나 추가/삭제' : '눌러서 체크') + ')</span></div><div class="v2autog">';
+  h += '</div><div><div style="font-size:15px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">🧳 준비물 <span style="font-size:12px;color:var(--fg2);font-weight:600">(' + (_v2prepEdit ? '이름·항목을 고치거나 추가/삭제' : '눌러서 체크') + ')</span>' + (saved ? '<span onclick="_prepFillBase()" title="기본 준비물과 이 나라·계절에 맞는 준비물 중 빠진 것만 추가해요 (이미 있는 항목·체크는 그대로)" style="cursor:pointer;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent);margin-left:auto">＋ 기본 준비물 채우기</span>' : '') + '</div><div class="v2autog">';
   (v.prep || []).forEach((g, gi) => {
     const its = g.items || []; const gd = its.filter((t, i) => v.checks['p' + gi + '-' + i]).length;
     h += '<div style="background:var(--bg2);border:1px solid ' + (its.length && gd === its.length ? 'rgba(34,197,94,.5)' : 'var(--border)') + ';border-radius:14px;padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">' +
