@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v163</title><!-- v194 -->
+<title>나의 여행 지도 · v164</title><!-- v195 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10456,15 +10456,20 @@ function _aiCtx() {
   const c = _planCurrentCity || {};
   return { city: _baseCityName(c.name || ''), origin: g('air-origin') || '서울(인천공항)', people: g('air-people') || '2', when: g('air-when') || '미정', style: g('air-style') || '대표 명소와 맛집의 균형', nights: parseInt(g('air-nights')) || 3, days: parseInt(g('air-days')) || 0, level: g('air-level') || '보통', dates: g('air-when'), ref: _airRefText() };
 }
+function _lvDesc(l) {
+  const m = { '가성비': '게스트하우스·저가 호텔(한국 기준 1박 5만 원대 안팎), 로컬 식당·길거리 음식, 대중교통 위주', '보통': '3~4성급 호텔(한국 기준 1박 10만 원대), 일반 식당, 대중교통+가끔 택시', '여유로움': '4~5성급 호텔(한국 기준 1박 20만 원대), 분위기 좋은 식당, 택시·전용 이동 자주', '럭셔리': '최상급 5성급·리조트(한국 기준 1박 40만 원 이상), 파인다이닝, 전용 차량·프라이빗 투어' };
+  return '예산 수준 "' + l + '" = 한국에서 같은 수준으로 여행할 때의 물가 감각을 기준으로 해석 (' + (m[l] || m['보통']) + '). 현지 물가가 달라도 그 나라에서 이 수준에 해당하는 등급·가격대로 맞춰줘.';
+}
 function _prompt1(x) {
   return '너는 꼼꼼한 여행 리서처야. 웹 검색으로 실제 여행자가 직접 쓴 후기를 찾아서, 그 후기를 근거로 이 여행지에 알맞은 여행 일수를 추천해줘.\n\n' +
-    '여행지: ' + x.city + '\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n\n' +
+    '여행지: ' + x.city + '\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n예산 수준: ' + x.level + '\n\n' +
     '[규칙]\n' +
+    '- ' + _lvDesc(x.level) + '\n' +
     '- 근거로 쓸 후기: 개인 블로그, 여행 카페·커뮤니티 글, 유튜브 여행 후기, 구글·트립어드바이저 리뷰, Reddit 등 실제 여행자가 쓴 글. 최근 2~3년 안의 후기를 우선해.\n' +
     '- 제외: AI가 생성했거나 AI가 요약한 글·답변, 광고·협찬 글, 여행사 패키지 상품 소개, 출처 없는 일반론. 후기를 못 찾으면 지어내지 말고 reviews를 비우고 reason에 "후기 부족"이라고 써줘.\n' +
     '- 후기마다 출처명, 가능하면 URL, 작성 시기(YYYY-MM), 그 후기의 일정 길이(N박 M일), 만족한 점·아쉬운 점을 확인해서 한 줄로 요약해.\n' +
     '- 일정안은 일수가 서로 다른 A, B, C 3가지로, A가 가장 추천하는 안이야. nights는 현지 체류 박수(경유·레이오버 숙박 제외), days는 출발일~귀국일 총 일수(이동·경유일 포함, 예: 7박 9일이면 nights 7, days 9).\n' +
-    '- budget은 후기에서 확인되는 1인 총경비를 바탕으로 한 [최소, 최대] 원화 정수야.\n' +
+    '- budget은 위 예산 수준에 맞춘 1인 총경비(항공 포함)의 [최소, 최대] 원화 정수야. 후기의 경비가 다른 수준이면 수준에 맞게 보정하고 reason에 한 줄로 밝혀줘.\n' +
     '- 계절·항공·숙소 정보도 후기와 최신 정보를 바탕으로 간단히 정리해줘.\n\n' +
     '[출력 형식] 설명 없이 아래 JSON 하나만 코드블록으로 출력해줘 (주석·말줄임 금지):\n' +
     '```json\n{\n "city":"' + x.city + '",\n "options":[\n' +
@@ -10478,7 +10483,7 @@ function _prompt1(x) {
 function _prompt2(x) {
   const days = x.days || (x.nights + 1);
   const pr2 = '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보(영업시간·휴무일·요금·예약 필요 여부·항공 스케줄)를 검색해서 아래 조건의 상세 여행 계획을 만들어줘.\n\n' +
-    '여행지: ' + x.city + '\n일수: ' + (x.nights === 0 && days <= 1 ? '당일치기 (숙박 없음, DAY1 하나)' : x.nights + '박 ' + days + '일 (현지 체류 ' + x.nights + '박 — 경유·레이오버 숙박은 제외 / 출발일~귀국일 총 ' + days + '일 — 이동·경유로 보내는 날도 DAY로 포함)') + '\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n예산 수준: ' + x.level + '\n\n' +
+    '여행지: ' + x.city + '\n일수: ' + (x.nights === 0 && days <= 1 ? '당일치기 (숙박 없음, DAY1 하나)' : x.nights + '박 ' + days + '일 (현지 체류 ' + x.nights + '박 — 경유·레이오버 숙박은 제외 / 출발일~귀국일 총 ' + days + '일 — 이동·경유로 보내는 날도 DAY로 포함)') + '\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n예산 수준: ' + x.level + '\n(' + _lvDesc(x.level) + ')\n\n' +
     '[작성 규칙]\n' +
     '- days 배열은 DAY1부터 DAY' + days + '까지 정확히 ' + days + '개로 만들어줘 (이동·경유가 대부분인 날도 하나의 DAY로).\n' +
     '- DAY별로 시간대(HH:MM)를 포함해 이동·식사·관광·휴식을 빠짐없이 촘촘히 (하루 10~16개 항목). 첫날은 공항 도착 후 입국·시내 이동, 마지막날은 체크아웃 후 공항 이동까지 포함. 단, 항공 출발·도착과 숙소 체크인·체크아웃 항목은 앱이 legs·stays 정보로 자동 입력하므로 days에 따로 넣지 마.\n' +
@@ -10531,7 +10536,8 @@ function openAIRecommend() {
     '<div><span style="' + lab + '">출발지</span><input id="air-origin" value="서울(인천공항)" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">인원</span><input id="air-people" type="number" min="1" value="2" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">시기</span><input id="air-when" placeholder="예: 2027년 2월 / 미정" style="' + inp + '"></div>' +
-    '<div><span style="' + lab + '">취향</span><input id="air-style" placeholder="미식, 온천, 쇼핑…" style="' + inp + '"></div></div>' +
+    '<div><span style="' + lab + '">취향</span><input id="air-style" placeholder="미식, 온천, 쇼핑…" style="' + inp + '"></div>' +
+    '<div><span style="' + lab + '">예산 수준</span><select id="air-level" style="' + inp + '"><option>가성비</option><option selected>보통</option><option>여유로움</option><option>럭셔리</option></select></div></div>' +
     '<div style="' + hd + '">1) 여행일수 추천</div>' +
     '<textarea id="air-p1" readonly rows="4" style="' + inp + '"></textarea>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'air-p1\')" style="' + btn + 'background:var(--accent);color:#fff">📋 복사</button>' + links + '</div>' +
@@ -10540,9 +10546,8 @@ function openAIRecommend() {
     '<div id="air-st1" style="font-size:12px;color:var(--fg2);margin-top:4px"></div><div id="air-opts"></div>' +
     '<div style="' + hd + '">2) 상세 일정</div>' +
     '<div id="air-refline" style="font-size:12px;color:var(--accent);margin-bottom:6px"></div>' +
-    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><span style="' + lab + '">박 수 (현지 체류)</span><input id="air-nights" type="number" min="0" max="20" value="3" style="' + inp + '"></div>' +
-    '<div><span style="' + lab + '">총 일 수</span><input id="air-days" type="number" min="1" max="30" value="4" style="' + inp + '"></div>' +
-    '<div><span style="' + lab + '">예산 수준</span><select id="air-level" style="' + inp + '"><option>가성비</option><option selected>보통</option><option>여유로움</option><option>럭셔리</option></select></div></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><span style="' + lab + '">박 수 (현지 체류)</span><input id="air-nights" type="number" min="0" max="20" value="3" style="' + inp + '"></div>' +
+    '<div><span style="' + lab + '">총 일 수</span><input id="air-days" type="number" min="1" max="30" value="4" style="' + inp + '"></div></div>' +
     '<textarea id="air-p2" readonly rows="5" style="' + inp + ';margin-top:8px"></textarea>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'air-p2\')" style="' + btn + 'background:var(--accent);color:#fff">📋 복사</button>' + links + '</div>' +
     '<div style="' + hd + '">3) AI 답변(JSON)</div>' +
