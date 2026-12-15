@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v182</title><!-- v213 -->
+<title>나의 여행 지도 · v183</title><!-- v214 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12592,14 +12592,29 @@ function renderStats() {
   let h = '<div class="stcard"><div style="display:flex;gap:8px;flex-wrap:wrap">' + chip('다녀온 곳', T.length + '곳') + chip('나라', countries.length + '개국') + chip('대륙', conts.length + '개') + chip('평균 체류', avgDays ? avgDays.toFixed(1) + '일' : '-') + chip('기록된 총 경비', sumCost ? _wonN(sumCost) + '원' : '-') + '</div></div><!--SEC-->';
   // 취향 통계
   const flagOf = n => (T.find(x => x.country === n) || {}).flag || '';
-  h += _stCard('🌍 자주 방문한 곳', '<div class="stsub">대륙별</div>' + _hbars(conts.map((c, i) => ({ label: _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))) + '<div class="stsub" style="margin-top:26px">나라별 TOP ' + Math.min(5, countries.length) + '</div>' + _hbars(countries.slice(0, 5).map((c, i) => ({ label: flagOf(c[0]) + ' ' + _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))));
+  h += _stCard('🗺️ 방문한 나라 <span style="font-size:13px;font-weight:600;color:var(--accent);margin-left:4px">' + countries.length + '개국</span>', '<div style="display:flex;flex-wrap:wrap;gap:8px">' + countries.map(c => '<span style="display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border-radius:999px;padding:5px 11px 5px 8px;font-size:12.5px"><span style="font-size:18px;line-height:1">' + (flagOf(c[0]) ? flagImg(flagOf(c[0])) : '🌐') + '</span>' + _esc2(c[0]) + '<b style="color:var(--fg2);font-weight:700">' + c[1] + '</b></span>').join('') + '</div>', true);
+  h += _stCard('🌍 자주 방문한 곳', '<div class="stsub">대륙별</div>' + _hbars(conts.map((c, i) => ({ label: _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))) + '<div class="stsub" style="margin-top:26px">나라별 TOP ' + Math.min(5, countries.length) + '</div>' + _hbars(countries.slice(0, 5).map((c, i) => ({ label: flagOf(c[0]) + ' ' + _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))), true);
   const comps = cnt(T, x => x.comp), yrs = cnt(T.filter(x => x.start), x => x.start.slice(0, 4)).sort((a, b) => a[0] < b[0] ? -1 : 1);
   const mon = new Array(12).fill(0); T.forEach(x => { if (x.start) { const m = parseInt(x.start.slice(5, 7)); if (m) mon[m - 1]++; } });
   let mh = ''; if (mon.some(v => v)) { const mx = Math.max.apply(null, mon); mh = '<div class="stsub">월별</div><div class="stmon">' + mon.map((v, i) => '<div class="stmc" title="' + (i + 1) + '월 · ' + v + '곳"><div class="stmbar"><div class="stmb" style="height:' + (v ? Math.max(3, v / mx * 100) : 1) + '%;background:' + (v ? 'var(--accent)' : 'var(--bg3)') + '"></div></div><span>' + (i + 1) + '</span></div>').join('') + '</div>'; }
-  h += _stCard('👥 동행', comps.length ? '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center">' + _donutSVG(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length] })), '동행', T.length + '곳') + _legend(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length], fmt: c[1] + '곳' }))) + '</div>' : '<div style="color:var(--fg2);font-size:12.5px">동행 정보가 입력된 카드가 없어요.</div>');
-  const yh = yrs.length ? '<div class="stsub">연도별</div>' + _hbars(yrs.map(y => ({ label: y[0] + '년', val: y[1], sub: y[1] + '곳' })), { lw: '56px' }) : '';
+  const compCard = _stCard('👥 동행', comps.length ? '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center">' + _donutSVG(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length] })), '동행', T.length + '곳') + _legend(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length], fmt: c[1] + '곳' }))) + '</div>' : '<div style="color:var(--fg2);font-size:12.5px">동행 정보가 입력된 카드가 없어요.</div>', true);
+  let yh = '', yearNote = '';
+  if (yrs.length) {
+    const contCol = {}; conts.forEach((c, i) => { contCol[c[0]] = PAL[i % PAL.length]; });
+    const ym = {}; T.filter(x => x.start).forEach(x => { const y = x.start.slice(0, 4); (ym[y] = ym[y] || {})[x.cont] = ((ym[y] || {})[x.cont] || 0) + 1; });
+    const ys = Object.keys(ym).sort(), tot = y => Object.keys(ym[y]).reduce((q, k) => q + ym[y][k], 0), ymx = Math.max.apply(null, ys.map(tot).concat([1]));
+    const used = conts.filter(c => ys.some(y => ym[y][c[0]]));
+    yh = '<div class="stsub">연도별 여행</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px;font-size:11.5px;color:var(--fg2)">' + used.map(c => '<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:9px;height:9px;border-radius:3px;background:' + contCol[c[0]] + ';display:inline-block"></i>' + _esc2(c[0]) + '</span>').join('') + '</div>' +
+      ys.map(y => '<div style="display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:12.5px"><div>' + y + '년</div><div style="height:10px;background:var(--bg3);border-radius:6px;overflow:hidden"><div style="display:flex;height:100%;width:' + Math.max(3, tot(y) / ymx * 100).toFixed(1) + '%;border-radius:6px;overflow:hidden">' +
+        Object.keys(ym[y]).sort((a, b) => ym[y][b] - ym[y][a]).map(k => '<div title="' + _esc2(k) + ' ' + ym[y][k] + '곳" style="width:' + (ym[y][k] / tot(y) * 100).toFixed(1) + '%;background:' + (contCol[k] || '#94a3b8') + '"></div>').join('') + '</div></div><div style="color:var(--fg2)">' + tot(y) + '곳</div></div>').join('');
+    const best = ys.slice().sort((a, b) => tot(b) - tot(a))[0];
+    yearNote = '가장 활발했던 해 <b style="color:var(--fg)">' + best + '년</b> (' + tot(best) + '곳)';
+  }
   const mh2 = mh;
-  h += _stCard('📅 여행시기', (yh || mh2) ? '<div class="st2 st2s"><div>' + yh + '</div><div class="stmonwrap">' + mh2 + '</div></div>' : '<div style="color:var(--fg2);font-size:12.5px">여행 날짜가 입력된 카드가 없어요.</div>', true);
+  const _bm = mon.some(v => v) ? mon.indexOf(Math.max.apply(null, mon)) + 1 : 0;
+  const _note = [yearNote, _bm ? '가장 많이 떠난 달 <b style="color:var(--fg)">' + _bm + '월</b> (' + mon[_bm - 1] + '곳)' : ''].filter(Boolean).join(' · ');
+  h += _stCard('📅 여행시기', (yh || mh2) ? (_note ? '<div style="font-size:12.5px;color:var(--fg2);margin:-4px 0 12px;line-height:1.7">' + _note + '</div>' : '') + '<div class="st2 st2s"><div>' + yh + '</div><div class="stmonwrap">' + mh2 + '</div></div>' : '<div style="color:var(--fg2);font-size:12.5px">여행 날짜가 입력된 카드가 없어요.</div>', true);
+  h += compCard;
   h += '<!--SEC-->';
   // 경비 분석
   const catTot = {}; let catSum = 0, daySum = 0; T.forEach(x => { if (!x.hasLedger) return; if (x.days) daySum += x.days; Object.keys(x.cats).forEach(c => { catTot[c] = (catTot[c] || 0) + x.cats[c]; catSum += x.cats[c]; }); });
@@ -12616,9 +12631,9 @@ function renderStats() {
   const _subs = [['cost', '💰 경비'], ['trip', '🌍 여행 패턴'], ['badge', '🏅 뱃지']];
   el.innerHTML = '<div class="stsubnav">' + _subs.map(x => '<button data-k="' + x[0] + '" onclick="_stSubSet(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>' +
     '<div class="stsec cost" data-k="cost">' + costH + '</div>' +
-    '<div class="stsec trip" data-k="trip">' + tripH + '<div class="rec-section strec" id="st-flags"></div><div class="rec-section strec" id="st-year"></div></div>' +
+    '<div class="stsec trip" data-k="trip">' + tripH + '</div>' +
     '<div class="stsec badge" data-k="badge"><div class="rec-section strec" id="st-badge"></div></div>';
-  try { renderVisitedFlags(document.getElementById('st-flags')); renderYearStats(document.getElementById('st-year')); renderBadges(document.getElementById('st-badge')); } catch (e) { console.warn('stats sections', e); }
+  try { renderBadges(document.getElementById('st-badge')); } catch (e) { console.warn('stats sections', e); }
   _stSubSet(_stSub);
   if (opts.length) _stDetail(opts[0].name);
 }
