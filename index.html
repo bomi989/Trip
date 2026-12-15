@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v173</title><!-- v204 -->
+<title>나의 여행 지도 · v174</title><!-- v205 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -7287,7 +7287,14 @@ function analyzeStyle() {
   const _mergedBase = travelData.map(d => _customByName[d.name] ? { ...d, tags: _customByName[d.name].tags || [] } : d);
   const _baseNames = new Set(travelData.map(d => d.name));
   const _uniqueCustom = _customPlaces.filter(p => !_baseNames.has(p.name));
-  const _allData = [..._mergedBase, ..._uniqueCustom];
+  // 같은 이름이 여러 개면 첫 항목만 사용 (홈 카운터와 동일), 태그는 합침
+  const _byName = new Map();
+  [..._mergedBase, ..._uniqueCustom].forEach(d => {
+    const f = _byName.get(d.name);
+    if (!f) _byName.set(d.name, { ...d, tags: (d.tags || []).slice() });
+    else (d.tags || []).forEach(t => { if (!f.tags.includes(t)) f.tags.push(t); });
+  });
+  const _allData = [..._byName.values()];
   const done = _allData.filter(d => {
     const td = travelDates[d.name];
     if (td && td.done !== undefined) return td.done === 'done' || td.done === true;
