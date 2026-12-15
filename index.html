@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v157</title><!-- v188 -->
+<title>나의 여행 지도 · v158</title><!-- v189 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10428,23 +10428,33 @@ function previewPlanDetail() {
 function _aiCtx() {
   const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   const c = _planCurrentCity || {};
-  return { city: _baseCityName(c.name || ''), origin: g('air-origin') || '서울(인천공항)', people: g('air-people') || '2', when: g('air-when') || '미정', style: g('air-style') || '대표 명소와 맛집의 균형', nights: parseInt(g('air-nights')) || 3, level: g('air-level') || '보통', dates: g('air-when') };
+  return { city: _baseCityName(c.name || ''), origin: g('air-origin') || '서울(인천공항)', people: g('air-people') || '2', when: g('air-when') || '미정', style: g('air-style') || '대표 명소와 맛집의 균형', nights: parseInt(g('air-nights')) || 3, days: parseInt(g('air-days')) || 0, level: g('air-level') || '보통', dates: g('air-when'), ref: _airRefText() };
 }
 function _prompt1(x) {
-  return '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보를 검색해서 답해줘.\n\n' +
+  return '너는 꼼꼼한 여행 리서처야. 웹 검색으로 실제 여행자가 직접 쓴 후기를 찾아서, 그 후기를 근거로 이 여행지에 알맞은 여행 일수를 추천해줘.\n\n' +
     '여행지: ' + x.city + '\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n\n' +
-    '아래를 간결하게 정리해줘 (목록/표 OK):\n' +
-    '1. 이 여행지에 적절한 여행 일수 2~3가지 (예: 3박4일, 4박5일) — 각각 소화 가능한 일정 강도, 추천 이유, 1인 예상 총예산(원)\n' +
-    '2. 추천 시즌과 피해야 할 시기 (날씨·성수기·행사)\n' +
-    '3. 항공권: 1인 왕복 대략 가격대(원), 저렴한 시기·요일 팁, 직항/경유 소요시간\n' +
-    '4. 숙소 위치로 좋은 지역 2~3곳과 1박 가격대(객실 1개 기준, 원)\n\n' +
-    '마지막 줄에 "어떤 일수로 상세 일정을 만들까요?"라고 물어봐줘.';
+    '[규칙]\n' +
+    '- 근거로 쓸 후기: 개인 블로그, 여행 카페·커뮤니티 글, 유튜브 여행 후기, 구글·트립어드바이저 리뷰, Reddit 등 실제 여행자가 쓴 글. 최근 2~3년 안의 후기를 우선해.\n' +
+    '- 제외: AI가 생성했거나 AI가 요약한 글·답변, 광고·협찬 글, 여행사 패키지 상품 소개, 출처 없는 일반론. 후기를 못 찾으면 지어내지 말고 reviews를 비우고 reason에 "후기 부족"이라고 써줘.\n' +
+    '- 후기마다 출처명, 가능하면 URL, 작성 시기(YYYY-MM), 그 후기의 일정 길이(N박 M일), 만족한 점·아쉬운 점을 확인해서 한 줄로 요약해.\n' +
+    '- 일정안은 일수가 서로 다른 A, B, C 3가지로, A가 가장 추천하는 안이야. nights는 현지 체류 박수(경유·레이오버 숙박 제외), days는 출발일~귀국일 총 일수(이동·경유일 포함, 예: 7박 9일이면 nights 7, days 9).\n' +
+    '- budget은 후기에서 확인되는 1인 총경비를 바탕으로 한 [최소, 최대] 원화 정수야.\n' +
+    '- 계절·항공·숙소 정보도 후기와 최신 정보를 바탕으로 간단히 정리해줘.\n\n' +
+    '[출력 형식] 설명 없이 아래 JSON 하나만 코드블록으로 출력해줘 (주석·말줄임 금지):\n' +
+    '```json\n{\n "city":"' + x.city + '",\n "options":[\n' +
+    '  {"id":"A","nights":6,"days":8,"title":"한 줄 제목","pace":"여유","reason":"추천 이유(후기 근거)","budget":[1500000,2200000],"reviews":[{"source":"출처명","url":"https://…","period":"2026-03","trip":"6박 8일","summary":"후기 요약 한 줄"}]},\n' +
+    '  {"id":"B","nights":4,"days":6,"title":"…","pace":"보통","reason":"…","budget":[1100000,1600000],"reviews":[]},\n' +
+    '  {"id":"C","nights":8,"days":10,"title":"…","pace":"빡빡","reason":"…","budget":[1900000,2800000],"reviews":[]}],\n' +
+    ' "season":{"best":"추천 시즌","avoid":"피할 시기와 이유"},\n' +
+    ' "flight":"1인 왕복 대략 가격대(원), 저렴한 시기·요일 팁, 직항/경유 소요시간",\n' +
+    ' "stayAreas":[{"area":"지역","price":"1박 가격대(객실 1개, 원)","note":"특징"}]\n}\n```';
 }
 function _prompt2(x) {
-  const days = x.nights + 1;
-  return '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보(영업시간·휴무일·요금·예약 필요 여부·항공 스케줄)를 검색해서 아래 조건의 상세 여행 계획을 만들어줘.\n\n' +
-    '여행지: ' + x.city + '\n일수: ' + x.nights + '박 ' + days + '일 (현지 체류 기준 — 경유·레이오버로 잠깐 머무는 날은 제외)\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n예산 수준: ' + x.level + '\n\n' +
+  const days = x.days || (x.nights + 1);
+  const pr2 = '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보(영업시간·휴무일·요금·예약 필요 여부·항공 스케줄)를 검색해서 아래 조건의 상세 여행 계획을 만들어줘.\n\n' +
+    '여행지: ' + x.city + '\n일수: ' + x.nights + '박 ' + days + '일 (현지 체류 ' + x.nights + '박 — 경유·레이오버 숙박은 제외 / 출발일~귀국일 총 ' + days + '일 — 이동·경유로 보내는 날도 DAY로 포함)\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n예산 수준: ' + x.level + '\n\n' +
     '[작성 규칙]\n' +
+    '- days 배열은 DAY1부터 DAY' + days + '까지 정확히 ' + days + '개로 만들어줘 (이동·경유가 대부분인 날도 하나의 DAY로).\n' +
     '- DAY별로 시간대(HH:MM)를 포함해 이동·식사·관광·휴식을 빠짐없이 촘촘히 (하루 10~16개 항목). 첫날은 공항 도착 후 입국·시내 이동, 마지막날은 체크아웃 후 공항 이동까지 포함. 단, 항공 출발·도착과 숙소 체크인·체크아웃 항목은 앱이 legs·stays 정보로 자동 입력하므로 days에 따로 넣지 마.\n' +
     '- 각 항목의 방문 시각은 영업시간·휴무일·식사 시간대·체류 소요시간·대중교통 이동시간을 반영해 현실적으로 정하고, 앞뒤 항목 시간이 겹치지 않게. 같은 날 안에서는 이동 동선이 가장 효율적인 순서로 배치해줘.\n' +
     '- 식사·카페·마사지·야경 등 선택지가 있는 곳은 같은 group에 alt "A","B","C"안으로 2~3개씩 제시 (A가 1순위 추천).\n' +
@@ -10475,6 +10485,7 @@ function _prompt2(x) {
     '  {"time":"15:30","title":"점심 – 식당명","place":"식당명","cat":"food","cost":[1200,1800],"cur":"JPY","prep":true,"memo":"예약 필수","group":"점심","alt":"A"},\n' +
     '  {"time":"15:30","title":"점심 – 다른식당","place":"다른식당","cat":"food","cost":[1000,1500],"cur":"JPY","prep":false,"memo":"…","group":"점심","alt":"B"}\n' +
     ' ]}]\n}\n```';
+  return x.ref ? pr2.replace('[작성 규칙]', x.ref + '\n[작성 규칙]') : pr2;
 }
 function openAIRecommend() {
   const c = _planCurrentCity;
@@ -10498,8 +10509,13 @@ function openAIRecommend() {
     '<div style="' + hd + '">1) 여행일수 추천</div>' +
     '<textarea id="air-p1" readonly rows="4" style="' + inp + '"></textarea>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'air-p1\')" style="' + btn + 'background:var(--accent);color:#fff">📋 복사</button>' + links + '</div>' +
+    '<span style="' + lab + ';margin-top:10px">1단계 AI 답변(JSON) 붙여넣기 → 일정안 A/B/C가 나와요</span>' +
+    '<textarea id="air-r1" rows="4" placeholder="AI가 준 ```json … ``` 전체를 붙여넣으세요" oninput="clearTimeout(window._air1t);window._air1t=setTimeout(_airParse1,400)" style="' + inp + '"></textarea>' +
+    '<div id="air-st1" style="font-size:12px;color:var(--fg2);margin-top:4px"></div><div id="air-opts"></div>' +
     '<div style="' + hd + '">2) 상세 일정</div>' +
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><span style="' + lab + '">박 수</span><input id="air-nights" type="number" min="0" max="20" value="3" style="' + inp + '"></div>' +
+    '<div id="air-refline" style="font-size:12px;color:var(--accent);margin-bottom:6px"></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><span style="' + lab + '">박 수 (현지 체류)</span><input id="air-nights" type="number" min="0" max="20" value="3" style="' + inp + '"></div>' +
+    '<div><span style="' + lab + '">총 일 수</span><input id="air-days" type="number" min="1" max="30" value="4" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">예산 수준</span><select id="air-level" style="' + inp + '"><option>가성비</option><option selected>보통</option><option>여유로움</option><option>럭셔리</option></select></div></div>' +
     '<textarea id="air-p2" readonly rows="5" style="' + inp + ';margin-top:8px"></textarea>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'air-p2\')" style="' + btn + 'background:var(--accent);color:#fff">📋 복사</button>' + links + '</div>' +
@@ -10508,8 +10524,55 @@ function openAIRecommend() {
     '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button onclick="_airApply()" style="' + btn + 'background:#22c55e;color:#fff">✅ AI 적용</button><span id="air-status" style="font-size:12px;color:var(--fg2)"></span></div></div>';
   document.body.appendChild(m);
   const upd = () => { const x = _aiCtx(); document.getElementById('air-p1').value = _prompt1(x); document.getElementById('air-p2').value = _prompt2(x); };
-  ['air-origin', 'air-people', 'air-when', 'air-style', 'air-nights', 'air-level'].forEach(id => { const e = document.getElementById(id); e.oninput = upd; e.onchange = upd; });
+  ['air-origin', 'air-people', 'air-when', 'air-style', 'air-nights', 'air-days', 'air-level'].forEach(id => { const e = document.getElementById(id); e.oninput = upd; e.onchange = upd; });
+  _airDaysTouched = false;
+  document.getElementById('air-days').addEventListener('input', () => { _airDaysTouched = true; });
+  document.getElementById('air-nights').addEventListener('input', () => { if (!_airDaysTouched) { document.getElementById('air-days').value = (parseInt(document.getElementById('air-nights').value) || 0) + 1; upd(); } });
+  window._airUpd = upd;
+  // 이전에 분석해 둔 1단계 답변 복원
+  try { const sv = JSON.parse(localStorage.getItem('air1_' + _baseCityName(c.name)) || 'null'); if (sv && sv.raw) { document.getElementById('air-r1').value = sv.raw; _airSel = sv.sel == null ? null : sv.sel; _airParse1(true); if (_airSel != null) _airPick(_airSel, true); } } catch (e) {}
   upd();
+}
+let _airSel = null, _airDaysTouched = false;
+function _airJson(raw) { try { const m = String(raw || '').match(/```(?:json)?\s*([\s\S]*?)```/i); const t = m ? m[1] : String(raw || ''); const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) return null; return JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; } }
+function _airStore() { try { localStorage.setItem('air1_' + _aiCtx().city, JSON.stringify({ raw: document.getElementById('air-r1').value, sel: _airSel })); } catch (e) {} }
+function _airParse1(silent) {
+  const raw = document.getElementById('air-r1').value, box = document.getElementById('air-opts'), st = document.getElementById('air-st1');
+  if (!raw.trim()) { box.innerHTML = ''; st.textContent = ''; window._air1 = null; return; }
+  const o = _airJson(raw);
+  if (!o || !Array.isArray(o.options) || !o.options.length) { st.textContent = '⚠️ JSON을 읽지 못했어요. ```json … ``` 전체를 그대로 붙여넣어 주세요'; box.innerHTML = ''; window._air1 = null; return; }
+  window._air1 = o; if (_airSel != null && !o.options[_airSel]) _airSel = null;
+  st.textContent = '✅ 일정안 ' + o.options.length + '개를 읽었어요. 마음에 드는 안을 선택하면 아래 2) 상세 일정에 반영돼요';
+  _airRender1(); if (!silent) _airStore();
+}
+function _airRender1() {
+  const o = window._air1, box = document.getElementById('air-opts'); if (!o || !box) return;
+  const url = u => /^https?:\/\//i.test(u || '') ? _esc2(u) : '';
+  box.innerHTML = o.options.map((x, i) => {
+    const on = _airSel === i, bud = Array.isArray(x.budget) && x.budget.length ? _wonR(Number(x.budget[0]) || 0, Number(x.budget[1]) || Number(x.budget[0]) || 0) : '';
+    const rv = (x.reviews || []).slice(0, 4).map(r => '<div style="font-size:11.5px;color:var(--fg2);line-height:1.5;margin-top:3px">• ' + (url(r.url) ? '<a href="' + url(r.url) + '" target="_blank" rel="noopener" style="color:var(--accent)">' + _esc2(r.source || '후기') + '</a>' : '<b>' + _esc2(r.source || '후기') + '</b>') + (r.period || r.trip ? ' <span style="opacity:.8">(' + _esc2([r.period, r.trip].filter(Boolean).join(' · ')) + ')</span>' : '') + ' ' + _esc2(r.summary || '') + '</div>').join('');
+    return '<div onclick="_airPick(' + i + ')" style="cursor:pointer;margin-top:8px;padding:10px 12px;border-radius:12px;border:' + (on ? '2px solid var(--accent)' : '1px solid var(--border)') + ';background:' + (on ? 'rgba(99,102,241,.1)' : 'var(--bg3)') + '">' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:' + (on ? 'var(--accent)' : 'var(--bg2)') + ';color:' + (on ? '#fff' : 'var(--fg2)') + '">' + _esc2(x.id || String.fromCharCode(65 + i)) + '안' + (on ? ' ✓ 선택됨' : '') + '</span><b style="font-size:14px">' + (Number(x.nights) || 0) + '박 ' + (Number(x.days) || (Number(x.nights) || 0) + 1) + '일</b>' + (x.pace ? '<span style="font-size:11.5px;color:var(--fg2)">' + _esc2(x.pace) + '</span>' : '') + (bud ? '<span style="font-size:12px;color:#f59e0b;margin-left:auto">1인 ' + bud + '</span>' : '') + '</div>' +
+      (x.title ? '<div style="font-size:13px;font-weight:700;margin-top:5px">' + _esc2(x.title) + '</div>' : '') + (x.reason ? '<div style="font-size:12px;color:var(--fg2);line-height:1.55;margin-top:3px">' + _esc2(x.reason) + '</div>' : '') + rv + '</div>';
+  }).join('');
+}
+function _airPick(i, silent) {
+  const o = window._air1; if (!o || !o.options[i]) return; const x = o.options[i]; _airSel = i;
+  const n = Number(x.nights) || 0, d = Number(x.days) || n + 1;
+  const ne = document.getElementById('air-nights'), de = document.getElementById('air-days'); if (ne) ne.value = n; if (de) { de.value = d; _airDaysTouched = true; }
+  _airRender1(); if (window._airUpd) window._airUpd(); if (!silent) _airStore();
+}
+function _airRefText() {
+  const o = window._air1; if (!o || _airSel == null || !o.options || !o.options[_airSel]) return '';
+  const x = o.options[_airSel], L = ['[참고: 실제 여행 후기를 바탕으로 한 사전 조사 — 선택한 일정안] 이 내용을 일정 구성에 반영해줘.'];
+  L.push('선택: ' + (x.id || '') + '안 ' + (x.nights || 0) + '박 ' + (x.days || '') + '일' + (x.title ? ' — ' + x.title : '') + (x.pace ? ' (' + x.pace + ')' : ''));
+  if (x.reason) L.push('추천 이유: ' + x.reason);
+  (x.reviews || []).slice(0, 4).forEach(r => L.push('후기 요약: ' + (r.source || '') + (r.trip ? ' (' + r.trip + ')' : '') + ' ' + (r.summary || '')));
+  if (o.season) L.push('시즌: 추천 ' + (o.season.best || '-') + ' / 피할 시기 ' + (o.season.avoid || '-'));
+  if (o.flight) L.push('항공 참고: ' + o.flight);
+  if (Array.isArray(o.stayAreas) && o.stayAreas.length) L.push('숙소 지역 참고: ' + o.stayAreas.map(a => a.area + (a.price ? ' ' + a.price : '') + (a.note ? ' (' + a.note + ')' : '')).join(' / '));
+  const el = document.getElementById('air-refline'); if (el) el.textContent = '📌 ' + (x.id || '') + '안(' + (x.nights || 0) + '박 ' + (x.days || '') + '일) 선택 내용이 아래 프롬프트에 포함돼요';
+  return L.join('\n') + '\n';
 }
 // ── 연관지 AI 추천 → 다른 카드와 같은 형식(시간대별 상세 일정)으로 만들기 ──
 function _cv2Src(city) {
@@ -10536,7 +10599,7 @@ function _cv2Prompt() {
   const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   const city = document.getElementById('cv2-modal').dataset.city, s = _cv2Src(city);
   const x = { city: _baseCityName(city), origin: g('cv2-origin') || '서울(인천공항)', people: g('cv2-people') || '2', when: g('cv2-when') || '미정',
-    style: g('cv2-style') || '대표 명소와 맛집의 균형', nights: parseInt(g('cv2-nights')) || 1, level: g('cv2-level') || '보통' };
+    style: g('cv2-style') || '대표 명소와 맛집의 균형', nights: parseInt(g('cv2-nights')) || 1, days: parseInt(g('cv2-days')) || 0, level: g('cv2-level') || '보통' };
   let pr = _prompt2(x);
   if (s.plans.length) {
     const ref = '[참고] 이미 추천받은 대략 일정입니다. 이 흐름과 장소를 바탕으로 시간대별로 더 촘촘하게 발전시켜주세요.\n' +
@@ -10561,7 +10624,8 @@ function openCityV2Prompt(city) {
     '<div><span style="' + lab + '">출발지</span><input id="cv2-origin" value="서울(인천공항)" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">인원</span><input id="cv2-people" type="number" min="1" value="2" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">시기</span><input id="cv2-when" value="' + _esc2(s.when) + '" style="' + inp + '"></div>' +
-    '<div><span style="' + lab + '">박 수</span><input id="cv2-nights" type="number" min="0" max="20" value="' + s.nights + '" style="' + inp + '"></div>' +
+    '<div><span style="' + lab + '">박 수 (현지 체류)</span><input id="cv2-nights" type="number" min="0" max="20" value="' + s.nights + '" style="' + inp + '"></div>' +
+    '<div><span style="' + lab + '">총 일 수</span><input id="cv2-days" type="number" min="1" max="30" placeholder="박 수 + 1" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">예산 수준</span><select id="cv2-level" style="' + inp + '"><option>가성비</option><option selected>보통</option><option>여유로움</option><option>럭셔리</option></select></div></div>' +
     '<span style="' + lab + ';margin-top:8px">취향·꼭 넣을 것</span><input id="cv2-style" value="' + _esc2(style0) + '" placeholder="미식, 온천, 쇼핑…" style="' + inp + '">' +
     '<textarea id="cv2-prompt" readonly rows="5" style="' + inp + ';margin-top:8px"></textarea>' +
@@ -10571,7 +10635,7 @@ function openCityV2Prompt(city) {
     '<textarea id="cv2-result" rows="6" placeholder="AI가 준 ```json … ``` 전체를 붙여넣으세요" style="' + inp + '"></textarea>' +
     '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button onclick="_cv2Apply()" style="' + btn + 'background:#22c55e;color:#fff">✅ 카드에 저장</button><span id="cv2-status" style="font-size:12px;color:var(--fg2)"></span></div></div>';
   document.body.appendChild(m);
-  ['cv2-origin', 'cv2-people', 'cv2-when', 'cv2-style', 'cv2-nights', 'cv2-level'].forEach(id => { const e = document.getElementById(id); e.oninput = _cv2Prompt; e.onchange = _cv2Prompt; });
+  ['cv2-origin', 'cv2-people', 'cv2-when', 'cv2-style', 'cv2-nights', 'cv2-days', 'cv2-level'].forEach(id => { const e = document.getElementById(id); e.oninput = _cv2Prompt; e.onchange = _cv2Prompt; });
   _cv2Prompt();
 }
 async function _cv2Apply() {
