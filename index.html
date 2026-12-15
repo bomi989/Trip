@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v171</title><!-- v202 -->
+<title>나의 여행 지도 · v172</title><!-- v203 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -2065,6 +2065,7 @@ body {
 #ci-box.wide .v2tabsbar{padding-bottom:2px!important}
 #ci-box.wide .v2tabsbar>div:first-child{margin-bottom:4px!important}
 #ci-box.wide .v2tabsbar button{padding:5px 2px!important;font-size:12.5px!important}
+#ci-box.wide .v2-mapchip{font-size:12.5px!important;padding:5px 14px!important;line-height:1.3!important}
 #ci-box.wide #ci-ai-bar .v2bgrp{display:contents}
 @media(min-width:960px){
  #ci-box.wide #ci-ai-bar{padding-right:4px!important}
@@ -12339,7 +12340,7 @@ function _v2dayTab(i) {
   if (i < 0) { _v2dayAll = true; } else { _v2dayAll = false; _v2mapDay = i; }
   _renderV2(true);
 }
-function _mapChipCss(on) { return 'cursor:pointer;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid ' + (on ? 'var(--accent)' : 'var(--border)') + ';background:' + (on ? 'var(--accent)' : 'transparent') + ';color:' + (on ? '#fff' : 'var(--fg2)') + ';'; }
+function _mapChipCss(on) { return 'cursor:pointer;padding:5px 14px;border-radius:9px;font-size:12.5px;font-weight:800;line-height:1.3;border:1px solid ' + (on ? 'var(--accent)' : 'var(--border)') + ';background:' + (on ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (on ? '#fff' : 'var(--fg2)') + ';'; }
 function _v2Stops(card, v, d) {
   // 번호는 장소가 있는 선택 항목 전부에 매기고(n), 좌표가 있는 것만 핀(lat/lng)으로 찍는다
   let n = 0; const out = [];
@@ -12429,11 +12430,11 @@ function _planTabHTML(card, v, mode, act) {
       '<div class="v2lab" style="margin:10px 0 5px">🗺️ 구글 지도 링크</div><input type="url" id="ci-map-link" placeholder="https://maps.google.com/..." value="' + _esc2(it.mapLink || '') + '" style="width:100%;padding:9px 12px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:15px;box-sizing:border-box"></div>';
   }
   h += _fxBoxHTML(v, saved);
-  h += '<div class="v2lab" style="margin:4px 0 6px">🧭 이동 경로</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + v.days.map((d, i) => '<span class="v2-mapchip" onclick="_v2mapSet(' + i + ')" style="' + _mapChipCss(i === _v2mapDay) + '">DAY ' + d.day + '</span>').join('') + '</div>' +
+  h += '<div class="v2lab" style="margin:4px 0 6px">🧭 이동 경로</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + v.days.map((d, i) => '<span class="v2-mapchip" onclick="_v2mapSet(' + i + ')" style="' + _mapChipCss(!_v2dayAll && i === _v2mapDay) + '">DAY ' + d.day + '</span>').join('') + '<span class="v2-mapchip" onclick="_v2dayTab(-1)" style="' + _mapChipCss(_v2dayAll) + '">전체</span></div>' +
     '<div id="v2-map" class="v2mapbox">' + _v2MapInner() + '</div>';
   const all = v.days.flatMap(d => d.items); const need = all.filter(i => !i.time || !i.cost).length;
   h += '</div><div class="v2right"><div class="v2rhead"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="_v2syncTravel()" title="항공·숙소 탭에서 선택한 항공편과 숙소를 체크인·출발·도착 시간에 맞춰 일정에 넣어요" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">✈️🏨 항공·숙소 반영</button>' + '<button onclick="openSnapshotImport(\'' + String(card).replace(/'/g, "\\'") + '\')" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">📥 JSON 가져오기</button></span>' : '') + '</div>' +
-    '<div class="v2daytabs">' + v.days.map((d, i) => '<span onclick="_v2dayTab(' + i + ')" class="v2dt' + (!_v2dayAll && i === _v2mapDay ? ' on' : '') + '">DAY ' + d.day + '<small>' + d.items.filter(x => _picked(v, d, x)).length + '</small></span>').join('') + '<span onclick="_v2dayTab(-1)" class="v2dt' + (_v2dayAll ? ' on' : '') + '">전체</span></div>' +
+    '<div class="v2daytabs" style="display:none">' + v.days.map((d, i) => '<span onclick="_v2dayTab(' + i + ')" class="v2dt' + (!_v2dayAll && i === _v2mapDay ? ' on' : '') + '">DAY ' + d.day + '<small>' + d.items.filter(x => _picked(v, d, x)).length + '</small></span>').join('') + '<span onclick="_v2dayTab(-1)" class="v2dt' + (_v2dayAll ? ' on' : '') + '">전체</span></div>' +
     '<div class="v2row v2head" style="padding:8px 12px;background:var(--bg3);border-radius:10px;font-size:12px;color:var(--fg2);font-weight:700;margin-bottom:6px"><span>#</span><span>시간</span><span>내용</span><span style="text-align:right">예산(1인)</span></div></div>';
   if (saved) h += _cardLinkBar(card, 'top');
   const _lk = _v2Links(v);
