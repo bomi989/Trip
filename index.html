@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v179</title><!-- v210 -->
+<title>나의 여행 지도 · v180</title><!-- v211 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -992,7 +992,7 @@ body {
   .stsec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
   .stsec>.stwide{grid-column:1/-1}
   .stsec>.stcard{margin-bottom:0}
-  .stsec.trip>.stcard:first-child{grid-column:1/-1}
+  .stsec.cost>.stcard:first-child{grid-column:1/-1}
   .stsec>.strec{grid-column:1/-1;zoom:.6667}
   #tag-mgr-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:14px;align-items:stretch}
   #tag-mgr-list>div{margin-bottom:0!important;background:var(--card)!important;padding:20px!important;border-radius:12px!important}
@@ -12588,7 +12588,7 @@ function renderStats() {
   const withCost = T.filter(x => x.cost > 0), sumCost = withCost.reduce((s, x) => s + x.cost, 0);
   const PAL = ['#6366f1', '#f59e0b', '#ef4444', '#14b8a6', '#ec4899', '#22c55e', '#8b5cf6', '#06b6d4', '#f97316', '#84cc16'];
   const chip = (a, b) => '<div style="flex:1;min-width:92px;background:var(--bg3);border-radius:12px;padding:10px 12px"><div style="font-size:11px;color:var(--fg2)">' + a + '</div><div style="font-size:18px;font-weight:800;margin-top:2px">' + b + '</div></div>';
-  let h = '<div class="stcard"><div style="display:flex;gap:8px;flex-wrap:wrap">' + chip('다녀온 곳', T.length + '곳') + chip('나라', countries.length + '개국') + chip('대륙', conts.length + '개') + chip('평균 체류', avgDays ? avgDays.toFixed(1) + '일' : '-') + chip('기록된 총 경비', sumCost ? _wonN(sumCost) + '원' : '-') + '</div></div>';
+  let h = '<div class="stcard"><div style="display:flex;gap:8px;flex-wrap:wrap">' + chip('다녀온 곳', T.length + '곳') + chip('나라', countries.length + '개국') + chip('대륙', conts.length + '개') + chip('평균 체류', avgDays ? avgDays.toFixed(1) + '일' : '-') + chip('기록된 총 경비', sumCost ? _wonN(sumCost) + '원' : '-') + '</div></div><!--SEC-->';
   // 취향 통계
   const flagOf = n => (T.find(x => x.country === n) || {}).flag || '';
   h += _stCard('🌍 자주 방문한 곳', '<div class="stsub">대륙별</div>' + _hbars(conts.map((c, i) => ({ label: _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))) + '<div class="stsub" style="margin-top:26px">나라별 TOP ' + Math.min(5, countries.length) + '</div>' + _hbars(countries.slice(0, 5).map((c, i) => ({ label: flagOf(c[0]) + ' ' + _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))));
@@ -12611,7 +12611,7 @@ function renderStats() {
   h += _stCard('📊 1일 평균 경비', per.length ? '<div style="font-size:12px;color:var(--fg2);margin:-4px 0 10px;flex:none">전체 평균 <b style="color:var(--fg)">' + _wonN(avgAll) + '원</b> / 일</div><div class="stfill-box"><div class="stfill-in">' + per.map((x, i) => '<div class="cmprow"><div class="cn" title="' + _esc2(x.n) + '">' + _esc2(x.n) + '</div><div class="cb"><i style="width:' + Math.max(2, x.avg / pmx * 100).toFixed(1) + '%;background:' + (x.avg > avgAll ? 'var(--accent)' : '#64748b') + '"></i><u style="left:' + (avgAll / pmx * 100).toFixed(1) + '%"></u></div><div class="cv">' + _wonN(x.avg) + '원</div></div>').join('') + '</div></div>' : '<div style="color:var(--fg2);font-size:12.5px">경비와 여행일수가 둘 다 있는 여행이 필요해요.</div>', 'fill');
   const opts = T.filter(x => x.cost > 0).sort((a, b) => (b.hasLedger - a.hasLedger) || (b.cost - a.cost));
   h += _stCard('🔎 경비 분석', opts.length ? '<select id="st-sel" onchange="_stDetail(this.value)" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit">' + opts.map(x => '<option value="' + _esc2(x.name) + '">' + x.flag + ' ' + _esc2(x.name) + ' · ' + _wonN(x.cost) + '원</option>').join('') + '</select><div id="st-detail" style="margin-top:12px"></div>' : '<div style="color:var(--fg2);font-size:12.5px">경비가 기록된 여행이 없어요.</div>', true);
-  const _parts = h.split('<!--SEC-->'), tripH = _parts[0], costH = _parts[1] || '';
+  const _parts = h.split('<!--SEC-->'), sumH = _parts[0], tripH = _parts[1] || '', costH = sumH + (_parts[2] || '');
   const _subs = [['cost', '💰 경비'], ['trip', '🌍 여행 패턴'], ['log', '🗓 방문 기록'], ['badge', '🏅 뱃지']];
   el.innerHTML = '<div class="stsubnav">' + _subs.map(x => '<button data-k="' + x[0] + '" onclick="_stSubSet(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>' +
     '<div class="stsec cost" data-k="cost">' + costH + '</div>' +
