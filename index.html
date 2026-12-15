@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v176</title><!-- v207 -->
+<title>나의 여행 지도 · v177</title><!-- v208 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -7295,6 +7295,13 @@ function analyzeStyle() {
     else (d.tags || []).forEach(t => { if (!f.tags.includes(t)) f.tags.push(t); });
   });
   const _allData = [..._byName.values()];
+  // 대륙 값 정규화: 'asia'/'아시아' 같은 표기, 비어 있는 값은 같은 나라의 다른 카드에서 보충 (예: 중국 청해성 → Asia)
+  const _CONT_OK = { asia: 'Asia', europe: 'Europe', americas: 'Americas', america: 'Americas', oceania: 'Oceania', africa: 'Africa', '아시아': 'Asia', '유럽': 'Europe', '아메리카': 'Americas', '북미': 'Americas', '남미': 'Americas', '오세아니아': 'Oceania', '아프리카': 'Africa' };
+  const _ctryKey = r => String(r || '').replace(/^[^\s]+\s/, '').trim();
+  _allData.forEach(d => { const k = _CONT_OK[String(d.continent || '').trim().toLowerCase().replace(/^\S+\s/, '')] || _CONT_OK[String(d.continent || '').trim().toLowerCase()]; d.continent = k || ''; });
+  const _rc = {};
+  _allData.forEach(d => { if (!d.continent) return; const c = _ctryKey(d.region); if (!c) return; (_rc[c] = _rc[c] || {})[d.continent] = ((_rc[c] || {})[d.continent] || 0) + 1; });
+  _allData.forEach(d => { if (d.continent) return; const m = _rc[_ctryKey(d.region)]; if (m) d.continent = Object.entries(m).sort((a, b) => b[1] - a[1])[0][0]; });
   const done = _allData.filter(d => {
     const td = travelDates[d.name];
     if (td && td.done !== undefined) return td.done === 'done' || td.done === true;
@@ -7367,125 +7374,53 @@ function analyzeStyle() {
 }
 
 function getRecommendations(analysis) {
-  const { done, tagCount, avgCost, avgNights, contCount } = analysis;
+  // 추천 3유형 × 2곳: ❤️ 취향 저격(좋았던 것과 비슷) / ⚡ 새로운 스타일(평소와 반대) / 🌐 새로운 지역(안 가본 곳)
+  const { done, tagCount, avgCost, contCount } = analysis;
   const doneNames = new Set(done.map(d => d.name));
-  const doneRegions = new Set(done.map(d => d.region));
-  const doneContinents = new Set(done.map(d => d.continent));
+  const ck = r => String(r || '').replace(/^[^\s]+\s/, '').trim();
+  const doneCountries = new Set(done.map(d => ck(d.region)).filter(Boolean));
+  const doneContinents = new Set(done.map(d => d.continent).filter(Boolean));
   // 후보: 갤러리 카드 전체(기본 + 직접 추가) 중 아직 안 다녀온 곳 — 렌더할 때마다 현재 데이터로 계산
   const notDone = (analysis.all || _customPlaces).filter(d => !doneNames.has(d.name));
   // 별점 취향: 별점 준 여행지의 태그에 가중치 (5★ +2, 4★ +1, 3★ 0, 2★ -1, 1★ -2)
   const starTag = {};
   (analysis.ratedPlaces || []).forEach(rp => { const w = (starRatings[rp.name] || 3) - 3; if (!w) return; (rp.tags || []).forEach(t => { starTag[t] = (starTag[t] || 0) + w; }); });
-
-  // 대륙별 방문 비중 계산 (많이 간 대륙일수록 패널티)
   const totalDone = done.length || 1;
-  const contBias = {}; // 대륙별 비중 (0~1)
-  doneContinents.forEach(c => {
-    contBias[c] = (contCount[c] || 0) / totalDone;
-  });
-
-  // 카테고리별로 최소 1개씩 뽑기 위한 버킷
-  const buckets = {
-    tagMatch: [],   // 취향 태그 일치 (익숙한 스타일)
-    newContinent:[], // 안 가본 대륙/새로운 지역
-    contrast: [],   // 지금까지와 반대 스타일 (새로운 경험)
-    hidden: [],     // 덜 알려진 소도시 감성
-  };
-
-  // 반대 태그 (많이 간 태그의 반대 취향)
-  const topTagKeys = Object.entries(tagCount).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  const topTagKeys = Object.entries(tagCount).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
   const contrastTagMap = {
-    '#힐링': ['#액티비티','#트레킹','#서핑'],
-    '#미식': ['#자연','#트레킹','#힐링'],
-    '#도시': ['#자연','#힐링','#트레킹'],
-    '#역사': ['#리조트','#해변','#서핑'],
-    '#쇼핑': ['#자연','#트레킹','#힐링'],
-    '#액티비티': ['#온천','#힐링','#리조트'],
-    '#온천': ['#액티비티','#서핑','#트레킹'],
+    '#힐링': ['#액티비티', '#트레킹', '#서핑'], '#미식': ['#자연', '#트레킹', '#힐링'], '#도시': ['#자연', '#힐링', '#트레킹'],
+    '#역사': ['#리조트', '#해변', '#서핑'], '#쇼핑': ['#자연', '#트레킹', '#힐링'], '#액티비티': ['#온천', '#힐링', '#리조트'], '#온천': ['#액티비티', '#서핑', '#트레킹'],
   };
   const contrastTags = new Set(topTagKeys.flatMap(t => contrastTagMap[t] || []));
 
   const scored = notDone.map(d => {
-    let score = 0;
-    let reasons = [];
-    const tags = d.tags || [];
-    const dCont = d.continent;
-
-    // 1. 취향 태그 매칭
-    const matchedTags = tags.filter(t => tagCount[t] > 0);
-    const tagScore = matchedTags.length * 10;
-    score += tagScore;
-    if (matchedTags.length > 0) reasons.push(`취향 태그 ${matchedTags.slice(0,2).join(' ')} 일치`);
-
-    // 2. 대륙 다양성 보너스 — 안 가본 대륙 or 적게 간 대륙 우대
-    const contVisitRatio = contBias[dCont] || 0;
-    const noveltyBonus = Math.round((1 - contVisitRatio) * 20); // 최대 +20
-    score += noveltyBonus;
-    if (!doneContinents.has(dCont)) reasons.push(`아직 안 가본 대륙 🌐`);
-    else if (contVisitRatio < 0.15) reasons.push(`덜 가본 지역`);
-
-    // 3. 새로운 나라 보너스
-    if (!doneRegions.has(d.region)) { score += 8; reasons.push(`새로운 나라`); }
-
-    // 4. 반대 스타일 (신선한 경험) 보너스
-    const contrastMatched = tags.filter(t => contrastTags.has(t));
-    if (contrastMatched.length > 0) {
-      score += contrastMatched.length * 8;
-      reasons.push(`새로운 스타일 도전 ${contrastMatched[0]}`);
-    }
-
-    // 5. 별점 취향 — 높게 평가한 여행지의 태그는 가산, 낮게 평가한 여행지의 태그는 감점
-    let starSum = 0, starPos = '', starNeg = '';
-    tags.forEach(t => { const w = starTag[t] || 0; starSum += w; if (w > 0 && !starPos) starPos = t; if (w < 0 && !starNeg) starNeg = t; });
-    if (starSum) {
-      score += Math.max(-20, Math.min(30, starSum * 5));
-      if (starSum > 0 && starPos) reasons.push(`별점 높았던 ${starPos} 취향`);
-      else if (starSum < 0 && starNeg) reasons.push(`아쉬웠던 ${starNeg} 태그 포함`);
-    }
-
-    // 6. 예산 근접도
-    if (d.cost && avgCost) {
-      const dCost = parseInt(d.cost.replace(/[^0-9]/g,''));
-      const diff = Math.abs(dCost - avgCost) / avgCost;
-      if (diff < 0.4) { score += 10; reasons.push(`예산대 ${d.cost}`); }
-    }
-
-    // 7. 같은 나라 반복 패널티 (이미 많이 간 나라는 살짝 낮춤)
-    const sameCountryCount = done.filter(dd => dd.region === d.region).length;
-    if (sameCountryCount >= 3) score -= 10;
-
-    // 별점 근거는 카드에 보이는 앞 2개 안에 오도록
-    const si = reasons.findIndex(r => r.includes('별점 높았던') || r.includes('아쉬웠던')); if (si > 1) reasons.splice(1, 0, reasons.splice(si, 1)[0]);
-    return { ...d, score, reasons };
+    const tags = d.tags || [], c = ck(d.region), cont = d.continent;
+    // 취향 점수
+    const matched = tags.filter(t => tagCount[t] > 0);
+    let starSum = 0; tags.forEach(t => { starSum += starTag[t] || 0; });
+    let taste = matched.length * 10 + Math.max(-20, Math.min(30, starSum * 5));
+    if (d.cost && avgCost) { const dc = parseInt(String(d.cost).replace(/[^0-9]/g, '')); if (dc && Math.abs(dc - avgCost) / avgCost < 0.4) taste += 10; }
+    // 새로운 스타일 점수 (평소 많이 고른 태그의 반대)
+    const cm = tags.filter(t => contrastTags.has(t));
+    const style = cm.length * 10 + (starSum > 0 ? 3 : 0) - (starSum < 0 ? 6 : 0);
+    // 새로운 지역 점수 (안 가본 대륙 > 안 가본 나라 > 덜 간 대륙)
+    const ratio = cont ? (contCount[cont] || 0) / totalDone : 0;
+    let region = Math.round((1 - ratio) * 12);
+    if (cont && !doneContinents.has(cont)) region += 30;
+    if (c && !doneCountries.has(c)) region += 15;
+    const same = done.filter(x => ck(x.region) === c).length; if (same >= 3) region -= 10;
+    return { ...d, tasteS: taste, styleS: style, regionS: region, _elig: { taste: matched.length > 0 || starSum > 0, style: cm.length > 0, region: !!(c && !doneCountries.has(c)) || (cont && !doneContinents.has(cont)) } };
   });
 
-  // 카테고리별 분류
-  scored.forEach(d => {
-    if (!doneContinents.has(d.continent)) buckets.newContinent.push(d);
-    else if (d.reasons.some(r => r.includes('새로운 스타일'))) buckets.contrast.push(d);
-    else if (d.reasons.some(r => r.includes('취향 태그') || r.includes('별점 높았던'))) buckets.tagMatch.push(d);
-    else buckets.hidden.push(d);
-  });
-
-  // 버킷별 정렬 후 top 픽
-  Object.keys(buckets).forEach(k => buckets[k].sort((a,b)=>b.score-a.score));
-
-  // 각 버킷에서 최소 1개씩 + 나머지는 전체 점수순
-  const picks = new Set();
-  const result = [];
-
-  // 카테고리 대표 1개씩 먼저
-  [buckets.newContinent[0], buckets.contrast[0], buckets.tagMatch[0], buckets.hidden[0]]
-    .filter(Boolean)
-    .forEach(d => { if (!picks.has(d.name)) { picks.add(d.name); result.push(d); } });
-
-  // 나머지는 전체 점수 순으로 채움
-  scored.sort((a,b)=>b.score-a.score)
-    .filter(d => !picks.has(d.name))
-    .slice(0, 6 - result.length)
-    .forEach(d => result.push(d));
-
-  return result.slice(0, 6);
+  // 유형별 2곳씩, 이미 뽑힌 곳은 중복 제외. 자격(eligible)이 있는 곳을 우선하고 모자라면 점수순으로 채움
+  const picked = new Set(), out = [];
+  const pick = (type, key) => {
+    const pool = scored.filter(d => !picked.has(d.name)).sort((a, b) => (b._elig[type] - a._elig[type]) || (b[key] - a[key]));
+    pool.slice(0, 2).forEach(d => { picked.add(d.name); out.push({ ...d, recType: type, score: d[key] }); });
+  };
+  pick('style', 'styleS'); pick('region', 'regionS'); pick('taste', 'tasteS');
+  const order = { taste: 0, style: 1, region: 2 };
+  return out.sort((a, b) => order[a.recType] - order[b.recType] || b.score - a.score);
 }
 
 function renderRecPage() {
@@ -7601,14 +7536,9 @@ function renderRecPage() {
         ${recs.map((d, i) => {
           const country = (d.region||"").replace(/^[^\s]+\s/,'');
           const emoji = d.contLabel?.split(' ')[0] || '✈️';
-          const doneContinents = new Set(A.done.map(x=>x.continent));
-          const isNewCont = !doneContinents.has(d.continent);
-          const isContrast = d.reasons.some(r=>r.includes('새로운 스타일'));
-          const isHidden = !d.reasons.some(r=>r.includes('취향')||r.includes('별점 높았던')||r.includes('새로운 스타일'));
-          const label = isNewCont ? {text:'🌐 새로운 대륙', cls:'label-new'}
-                      : isContrast ? {text:'⚡ 새로운 도전', cls:'label-contrast'}
-                      : isHidden  ? {text:'🧭 새로운 선택', cls:'label-hidden'}
-                      :             {text:'❤️ 취향 저격',   cls:'label-match'};
+          const label = d.recType === 'style' ? {text:'⚡ 새로운 스타일', cls:'label-contrast'}
+                      : d.recType === 'region' ? {text:'🌐 새로운 지역', cls:'label-new'}
+                      :                          {text:'❤️ 취향 저격',   cls:'label-match'};
           const photo = _customPhotos[d.name] || excelPhotoMap[d.name] || _BUILTIN_PHOTOS[d.name];
           const imgHtml = photo
             ? `<img class="rec-card-img" src="${photo}" alt="${d.name}" onerror="this.style.display='none';this.nextElementSibling&&(this.nextElementSibling.style.display='flex')">`
