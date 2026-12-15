@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v190</title><!-- v221 -->
+<title>나의 여행 지도 · v191</title><!-- v222 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12742,7 +12742,15 @@ function _legConn(card, v, d, ii, nm) {
   const _sl = _hav(prev, b), _est = Math.max(1, Math.round(_sl / 4.5 * 60)); // 직선거리 기준 도보 추정(시속 4.5km)
   const _wk = (e.walk > 20 && e.walk > _est * 3) ? '🚶 약 ' + _mmin(_est) + ' <span style="opacity:.7;font-size:10px" title="구글 도보 경로(' + _mmin(e.walk) + ')가 직선거리에 비해 지나치게 길어 직선거리 기준으로 추정했어요">(직선 기준)</span>' : '🚶 ' + t(e.walk);
   const _wm = (e.walk > 20 && e.walk > _est * 3) ? _est : e.walk; // 걷기 12분 이내면 버스·택시는 생략
-  return '<div class="v2leg"><span>↓' + (lbl ? ' ' + lbl : '') + '</span><span>' + (e.km ? (e.km < 10 ? e.km.toFixed(1) : Math.round(e.km)) + 'km' : '') + '</span><span>' + _wk + '</span>' + (_wm > 0 && _wm <= 12 ? '' : '<span>🚌 ' + t(e.transit) + '</span><span>🚗 ' + t(e.drive) + '</span>') + link + '</div>';
+  return '<div class="v2leg"><span>↓' + (lbl ? ' ' + lbl : '') + '</span><span>' + (e.km ? (e.km < 10 ? e.km.toFixed(1) : Math.round(e.km)) + 'km' : '') + '</span><span>' + _wk + '</span>' + (_wm > 0 && _wm <= 12 ? '' : _transitSpans(e, t) + '<span>🚗 ' + t(e.drive) + '</span>') + link + '</div>';
+}
+function _transitSpans(e, t) {
+  if (e.bus === undefined) return '<span>🚌 ' + t(e.transit) + '</span>'; // 아직 버스/지하철 구분 전(이전 저장분)
+  let h = '';
+  if (e.bus > 0) h += '<span>🚌 ' + t(e.bus) + '</span>';
+  if (e.sub > 0) h += '<span>🚇 ' + t(e.sub) + '</span>';
+  if (!h && e.transit > 0) h = '<span>🚆 ' + t(e.transit) + '</span>'; // 버스·지하철 외(기차·트램 등)만 있는 경우
+  return h;
 }
 function _dayMoveSum(card, v, d) {
   const P = _dayPairs(card, v, d); let km = 0, tr = 0, n = 0, miss = 0;
@@ -12756,7 +12764,7 @@ async function _routeFill() {
   if (_rtBusy || _rtDenied || !_v2ctx || _v2tab !== 'plan') return;
   const { card, v } = _v2ctx; v.routeCache = v.routeCache || {};
   const days = _v2dayAll ? v.days : [v.days[_v2mapDay]].filter(Boolean);
-  const calc = () => { const o = []; days.forEach(d => _dayPairs(card, v, d).forEach(p => { const k = _rtKey(p[0], p[1]); if (!v.routeCache[k] && !o.some(t => t.k === k)) o.push({ k, a: p[0], b: p[1] }); })); return o; };
+  const calc = () => { const o = []; days.forEach(d => _dayPairs(card, v, d).forEach(p => { const k = _rtKey(p[0], p[1]); const ex = v.routeCache[k]; if ((!ex || (ex.bus === undefined && ex.transit > 0 && ex.walk > 12)) && !o.some(t => t.k === k)) o.push({ k, a: p[0], b: p[1], ex }); })); return o; };
   const needPid = []; days.forEach(d => d.items.forEach(it => { if (it.place && !it.nopin && it.lat != null && it.pid == null) needPid.push(it); }));
   let todo = calc();
   if (!todo.length && !needPid.length) return; _rtBusy = true; let did = 0, pidDone = 0;
@@ -12775,13 +12783,13 @@ async function _routeFill() {
       todo = calc();
     }
     const lib = await google.maps.importLibrary('routes'); let svc = null; const Route = lib && lib.Route;
-    const legacy = (a, b, mode, usep) => new Promise(res => { try { svc = svc || new google.maps.DirectionsService(); svc.route({ origin: usep ? { placeId: a.pid } : { lat: a.lat, lng: a.lng }, destination: usep ? { placeId: b.pid } : { lat: b.lat, lng: b.lng }, travelMode: google.maps.TravelMode[mode] }, (r, st) => { if (st === 'OK' && r && r.routes[0]) { const l = r.routes[0].legs[0]; res({ m: Math.max(1, Math.round(l.duration.value / 60)), km: l.distance.value / 1000 }); } else res({ err: st }); }); } catch (e) { res({ err: 'LEGACY_UNAVAILABLE' }); } });
+    const legacy = (a, b, mode, usep, tm) => new Promise(res => { try { svc = svc || new google.maps.DirectionsService(); const rq = { origin: usep ? { placeId: a.pid } : { lat: a.lat, lng: a.lng }, destination: usep ? { placeId: b.pid } : { lat: b.lat, lng: b.lng }, travelMode: google.maps.TravelMode[mode] }; if (tm && google.maps.TransitMode) rq.transitOptions = { modes: tm.map(x => google.maps.TransitMode[x]).filter(Boolean) }; svc.route(rq, (r, st) => { if (st === 'OK' && r && r.routes[0]) { const l = r.routes[0].legs[0]; res({ m: Math.max(1, Math.round(l.duration.value / 60)), km: l.distance.value / 1000 }); } else res({ err: st }); }); } catch (e) { res({ err: 'LEGACY_UNAVAILABLE' }); } });
     const PL = (await google.maps.importLibrary('places')).Place;
     const _ep = (a, usep) => usep ? new PL({ id: a.pid }) : { lat: a.lat, lng: a.lng };
-    const oneC = async (a, b, mode, usep) => {
+    const oneC = async (a, b, mode, usep, tm) => {
       if (Route && Route.computeRoutes) {
         try {
-          const r = await Route.computeRoutes({ origin: _ep(a, usep), destination: _ep(b, usep), travelMode: (google.maps.TravelMode && google.maps.TravelMode[mode]) || mode, fields: ['durationMillis', 'distanceMeters'] });
+          const r = await Route.computeRoutes({ origin: _ep(a, usep), destination: _ep(b, usep), travelMode: (google.maps.TravelMode && google.maps.TravelMode[mode]) || mode, fields: ['durationMillis', 'distanceMeters'], ...(tm ? { transitPreference: { allowedTransitModes: tm } } : {}) });
           const x = r && r.routes && r.routes[0]; if (!x) return { err: 'ZERO_RESULTS' };
           let ms = x.durationMillis; if (ms == null && x.duration != null) ms = parseFloat(x.duration) * 1000; if (ms == null && x.legs && x.legs[0]) ms = x.legs[0].durationMillis;
           let dm = x.distanceMeters; if (dm == null && x.legs && x.legs[0]) dm = x.legs[0].distanceMeters;
@@ -12789,14 +12797,16 @@ async function _routeFill() {
           return { m: Math.max(1, Math.round(ms / 60000)), km: (dm || 0) / 1000 };
         } catch (e) { const msg = String(e && e.message || e); window._rtLast = msg; console.warn('computeRoutes', e); if (/ZERO_RESULTS|NOT_FOUND|no route/i.test(msg)) return { err: 'ZERO_RESULTS' }; if (/not enabled|denied|PERMISSION|403|blocked|referer/i.test(msg)) return { err: 'REQUEST_DENIED' }; return { err: 'ERR' }; }
       }
-      return legacy(a, b, mode, usep);
+      return legacy(a, b, mode, usep, tm);
     };
-    const one = async (a, b, mode) => { if (a.pid && b.pid) { const r = await oneC(a, b, mode, true); if (!r.err) return r; } return oneC(a, b, mode, false); };
+    const one = async (a, b, mode, tm) => { if (a.pid && b.pid) { const r = await oneC(a, b, mode, true, tm); if (!r.err) return r; } let r2 = await oneC(a, b, mode, false, tm); if (r2.err && tm && /ERR/.test(r2.err)) { const r3 = await legacy(a, b, mode, false, tm); if (!r3.err) return r3; } return r2; };
+    const _busSub = async t => { const bu = await one(t.a, t.b, 'TRANSIT', ['BUS']), su = await one(t.a, t.b, 'TRANSIT', ['SUBWAY']); return { bus: bu.m || -1, sub: su.m || -1 }; };
     for (const t of todo) {
+      if (t.ex) { try { const bs = await _busSub(t); t.ex.bus = bs.bus; t.ex.sub = bs.sub; } catch (e) { t.ex.bus = -1; t.ex.sub = -1; } did++; await new Promise(r => setTimeout(r, 120)); continue; }
       const w = await one(t.a, t.b, 'WALKING'), tr = await one(t.a, t.b, 'TRANSIT'), dr = await one(t.a, t.b, 'DRIVING');
       const errs = [w, tr, dr].map(x => x.err).filter(Boolean);
       if (errs.length === 3 && errs.some(e => /DENIED|OVER_|UNKNOWN|ERR|LEGACY/.test(e))) { _rtDenied = errs[0]; break; }
-      v.routeCache[t.k] = { walk: w.m || -1, transit: tr.m || -1, drive: dr.m || -1, km: (dr.km || w.km || tr.km || 0) }; did++; _rtDenied = '';
+      v.routeCache[t.k] = { walk: w.m || -1, transit: tr.m || -1, drive: dr.m || -1, km: (dr.km || w.km || tr.km || 0) }; if (tr.m > 0 && w.m > 12) { try { const bs = await _busSub(t); v.routeCache[t.k].bus = bs.bus; v.routeCache[t.k].sub = bs.sub; } catch (e) { v.routeCache[t.k].bus = -1; v.routeCache[t.k].sub = -1; } } did++; _rtDenied = '';
       await new Promise(r => setTimeout(r, 120));
     }
   } catch (e) { _rtDenied = String(e && e.message || e); }
