@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v168</title><!-- v199 -->
+<title>나의 여행 지도 · v169</title><!-- v200 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -2065,8 +2065,12 @@ body {
 #ci-box.wide .v2tabsbar{padding-bottom:2px!important}
 #ci-box.wide .v2tabsbar>div:first-child{margin-bottom:4px!important}
 #ci-box.wide .v2tabsbar button{padding:5px 2px!important;font-size:12.5px!important}
+#ci-box.wide #ci-ai-bar .v2bsave{flex:4 1 0!important;min-width:0}
+#ci-box.wide #ci-ai-bar .v2bbtn{flex:1 1 0!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:700px){
  #ci-box.wide #ci-ai-bar,#ci-box.wide #ci-ai-bar>div{flex-wrap:wrap!important;overflow-x:visible!important;white-space:normal!important}
+ #ci-box.wide #ci-ai-bar .v2bsave{flex:1 1 100%!important}
+ #ci-box.wide #ci-ai-bar .v2bbtn{flex:1 1 22%!important;padding:5px 4px!important}
 }
 </style>
 <div id="city-itinerary-modal" style="display:none; position:fixed; inset:0; z-index:600; background:rgba(0,0,0,0.7); align-items:center; justify-content:center">
@@ -11814,12 +11818,12 @@ function _renderV2(keepScroll) {
   const mainH = h; h = '<div style="display:flex;gap:8px;flex-wrap:wrap">';
   const bs = 'padding:10px 14px;border-radius:10px;border:none;font-size:13px;font-weight:800;cursor:pointer;';
   if (mode === 'preview') h += '<button style="' + bs + 'background:var(--accent);color:#fff" onclick="document.getElementById(\'city-itinerary-modal\').style.display=\'none\';savePlanToCard()">💾 카드에 저장</button><button style="' + bs + 'background:var(--bg3);color:var(--fg)" onclick="openTimeBudgetAI()">💰 AI 예산</button>';
-  else h += '</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
-    '<button style="' + bs + 'background:#fff;color:#111" onclick="_v2editInPlan()">🗺️ PLAN</button>' +
-    '<button style="' + bs + 'background:#fff;color:#111" onclick="openTimeBudgetAI()">💰 AI 예산</button>' +
-    '<button style="' + bs + 'background:#fff;color:#111" onclick="openActualAI()">✨ 경비 등록</button>' +
-    '<button style="' + bs + 'background:#fff;color:#111" onclick="openLedger(_v2ctx.card);switchLedgerTab(\'budget\')">📊 실제 vs 예산</button>' +
-    '<button onclick="_v2SaveAll()" style="flex:1 1 70px;padding:8px 14px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">저장</button><button onclick="document.getElementById(\'city-itinerary-modal\').style.display=\'none\'" style="padding:8px 14px;background:var(--bg2);color:var(--fg2);border:1px solid var(--border);border-radius:10px;font-size:13px;cursor:pointer">닫기</button>';
+  else h += '</div><div class="v2bar" style="display:flex;gap:6px;margin-top:6px;align-items:center">' +
+    '<button class="v2bsave" onclick="_v2SaveAll()" style="padding:8px 14px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">저장</button>' +
+    '<button class="v2bbtn" style="' + bs + 'background:#fff;color:#111" onclick="_v2editInPlan()">🗺️ PLAN</button>' +
+    '<button class="v2bbtn" style="' + bs + 'background:#fff;color:#111" onclick="openTimeBudgetAI()">💰 AI 예산</button>' +
+    '<button class="v2bbtn" style="' + bs + 'background:#fff;color:#111" onclick="openActualAI()">✨ 경비 등록</button>' +
+    '<button class="v2bbtn" style="' + bs + 'background:#fff;color:#111" onclick="openLedger(_v2ctx.card);switchLedgerTab(\'budget\')">📊 실제 vs 예산</button>';
   h += '</div>';
   const barH = h; h = mainH;
   const bar = document.getElementById('ci-ai-bar'); if (bar) bar.innerHTML = _fs(barH, 1.155);
