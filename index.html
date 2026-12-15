@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v175</title><!-- v206 -->
+<title>나의 여행 지도 · v176</title><!-- v207 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -7548,7 +7548,7 @@ function renderRecPage() {
         <!-- 좋았던 여행 (왼쪽) -->
         ${A.highStar.length ? `
         <div style="background:rgba(245,166,35,0.07);border:1px solid rgba(245,166,35,0.2);border-radius:14px;padding:14px;display:flex;flex-direction:column">
-          <div style="font-size:17px;font-weight:700;margin-bottom:12px;color:var(--fg)">✨ Good</div>
+          <div style="font-size:17px;font-weight:700;margin-bottom:12px;color:var(--fg)">Good</div>
           ${[5,4].map(score => {
             const group = A.highStar.filter(d => starRatings[d.name] === score);
             if (!group.length) return '';
@@ -7571,7 +7571,7 @@ function renderRecPage() {
         <!-- 아쉬웠던 여행 (오른쪽) -->
         ${A.lowStar.length ? `
         <div style="background:rgba(148,163,184,0.07);border:1px solid rgba(148,163,184,0.18);border-radius:14px;padding:14px;display:flex;flex-direction:column">
-          <div style="font-size:17px;font-weight:700;margin-bottom:12px;color:var(--fg)">😅 Bad</div>
+          <div style="font-size:17px;font-weight:700;margin-bottom:12px;color:var(--fg)">Bad</div>
           ${[1,2].map(score => {
             const group = A.lowStar.filter(d => starRatings[d.name] === score);
             if (!group.length) return '';
