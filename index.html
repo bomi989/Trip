@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v184</title><!-- v215 -->
+<title>나의 여행 지도 · v185</title><!-- v216 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12593,7 +12593,7 @@ function renderStats() {
   // 취향 통계
   const flagOf = n => (T.find(x => x.country === n) || {}).flag || '';
   h += _stCard('🗺️ 방문한 나라 <span style="font-size:13px;font-weight:600;color:var(--accent);margin-left:4px">' + countries.length + '개국</span>', '<div style="display:flex;flex-wrap:wrap;gap:8px">' + countries.map(c => '<span style="display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border-radius:999px;padding:5px 11px 5px 8px;font-size:12.5px"><span style="font-size:18px;line-height:1">' + (flagOf(c[0]) ? flagImg(flagOf(c[0])) : '🌐') + '</span>' + _esc2(c[0]) + '<b style="color:var(--fg2);font-weight:700">' + c[1] + '</b></span>').join('') + '</div>', true);
-  h += _stCard('🌍 자주 방문한 곳', '<div class="stsub">대륙별</div>' + _hbars(conts.map((c, i) => ({ label: _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))) + '<div class="stsub" style="margin-top:26px">나라별 TOP ' + Math.min(5, countries.length) + '</div>' + _hbars(countries.slice(0, 5).map((c, i) => ({ label: flagOf(c[0]) + ' ' + _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))), true);
+  h += _stCard('🌍 자주 방문한 곳', '<div class="stsub">대륙별</div>' + _hbars(conts.map((c, i) => ({ label: _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))), true);
   const comps = cnt(T, x => x.comp), yrs = cnt(T.filter(x => x.start), x => x.start.slice(0, 4)).sort((a, b) => a[0] < b[0] ? -1 : 1);
   const mon = new Array(12).fill(0); T.forEach(x => { if (x.start) { const m = parseInt(x.start.slice(5, 7)); if (m) mon[m - 1]++; } });
   let mh = ''; if (mon.some(v => v)) { const mx = Math.max.apply(null, mon); mh = '<div class="stsub">월별</div><div class="stmon">' + mon.map((v, i) => '<div class="stmc" title="' + (i + 1) + '월 · ' + v + '곳"><div class="stmbar"><div class="stmb" style="height:' + (v ? Math.max(3, v / mx * 100) : 1) + '%;background:' + (v ? 'var(--accent)' : 'var(--bg3)') + '"></div></div><span>' + (i + 1) + '</span></div>').join('') + '</div>'; }
