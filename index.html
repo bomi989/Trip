@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v160</title><!-- v191 -->
+<title>나의 여행 지도 · v161</title><!-- v192 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11542,11 +11542,26 @@ function _prepCatDel(gi) {
 }
 const _prepInp = 'flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13.5px;font-family:inherit';
 function _addRow(fn, ph) { return '<div style="display:flex;gap:6px;margin-top:8px"><input placeholder="' + ph + '" onchange="' + fn + '(this.value)" style="' + _prepInp + '"><button onclick="' + fn + '(this.previousElementSibling.value)" style="flex:none;padding:7px 12px;border-radius:8px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:800;cursor:pointer">+ 추가</button></div>'; }
+const _QTYRE = /(^|\s)[×xX]\s*(\d+)(?=\s|\(|$)/;
+function _qtyOf(t) { const m = String(t || '').match(_QTYRE); return m ? Math.max(1, +m[2]) : 1; }
+function _qtyName(t) { return String(t || '').replace(_QTYRE, '$1').replace(/\s{2,}/g, ' ').replace(/\s+\(/, ' (').trim(); }
+function _qtyJoin(name, n) { name = _qtyName(name); if (!(n > 1)) return name; const k = name.indexOf('('); return k > 0 ? name.slice(0, k).trimEnd() + ' ×' + n + ' ' + name.slice(k) : name + ' ×' + n; }
+function _qtyBox(gi, i, n, saved) {
+  return saved ? '<input type="number" min="1" max="99" inputmode="numeric" value="' + (n > 1 ? n : '') + '" placeholder="1" title="수량 (1개면 비워두세요)" onclick="event.stopPropagation()" onchange="_prepQty(' + gi + ',' + i + ',this.value)" style="flex:none;width:46px;box-sizing:border-box;padding:3px 4px;border-radius:7px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:12px;text-align:center;font-family:inherit">' : (n > 1 ? '<span style="flex:none;font-size:12px;color:var(--accent);font-weight:800">×' + n + '</span>' : '');
+}
+function _prepQty(gi, i, val) {
+  if (!_prepOK()) return; const g = _v2ctx.v.prep[gi]; if (!g) return; const n = Math.max(1, Math.min(99, parseInt(val) || 1));
+  g.items[i] = _qtyJoin(g.items[i], n); _v2save(); _renderV2(true);
+}
+function _prepEditName(gi, i, val) {
+  if (!_prepOK()) return; const g = _v2ctx.v.prep[gi]; if (!g) return; const nm = String(val || '').trim();
+  if (!nm) { _prepDel(gi, i); return; } g.items[i] = _qtyJoin(nm, _qtyOf(g.items[i])); _v2save();
+}
 function _cbRow(v, k, t, gi, i) {
-  const on = !!v.checks[k];
-  if (_v2prepEdit) return '<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--border)"><input value="' + _esc2(t) + '" onchange="_prepEdit(' + (gi === 'b' ? "'b'" : gi) + ',' + i + ',this.value)" style="' + _prepInp + '">' + (gi === 'b' ? '<select onchange="_prepBCat(' + i + ',this.value)" title="분류 바꾸기" style="flex:none;font-size:11.5px;padding:5px 4px;border-radius:7px;border:1px solid var(--border);background:var(--bg3);color:var(--fg2);font-family:inherit">' + _BCATS.map(c => '<option value="' + c[0] + '"' + (((v.beforeCat || [])[i] || 'pre') === c[0] ? ' selected' : '') + '>' + c[1].replace(/^\S+\s/, '') + '</option>').join('') + '</select>' : '') + '<span onclick="_prepDel(' + (gi === 'b' ? "'b'" : gi) + ',' + i + ')" title="삭제" style="cursor:pointer;padding:4px 8px;color:#ef4444;font-size:15px">✕</span></div>';
+  const on = !!v.checks[k], isP = gi !== 'b', qn = isP ? _qtyOf(t) : 1, saved = _v2ctx && _v2ctx.mode === 'saved';
+  if (_v2prepEdit) return '<div style="display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px solid var(--border)"><input value="' + _esc2(isP ? _qtyName(t) : t) + '" onchange="' + (isP ? '_prepEditName(' + gi + ',' + i + ',this.value)' : '_prepEdit(\'b\',' + i + ',this.value)') + '" style="' + _prepInp + '">' + (isP ? _qtyBox(gi, i, qn, saved) : '') + (gi === 'b' ? '<select onchange="_prepBCat(' + i + ',this.value)" title="분류 바꾸기" style="flex:none;font-size:11.5px;padding:5px 4px;border-radius:7px;border:1px solid var(--border);background:var(--bg3);color:var(--fg2);font-family:inherit">' + _BCATS.map(c => '<option value="' + c[0] + '"' + (((v.beforeCat || [])[i] || 'pre') === c[0] ? ' selected' : '') + '>' + c[1].replace(/^\S+\s/, '') + '</option>').join('') + '</select>' : '') + '<span onclick="_prepDel(' + (gi === 'b' ? "'b'" : gi) + ',' + i + ')" title="삭제" style="cursor:pointer;padding:4px 8px;color:#ef4444;font-size:15px">✕</span></div>';
   if (_v2prepHide && on) return '';
-  return '<div onclick="_v2check(\'' + k + '\')" style="cursor:pointer;display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-top:1px solid var(--border)"><span style="flex:none;width:22px;height:22px;border-radius:7px;border:2px solid ' + (on ? '#22c55e' : 'var(--border)') + ';background:' + (on ? '#22c55e' : 'transparent') + ';color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-sizing:border-box">' + (on ? '✓' : '') + '</span><span style="font-size:13.5px;line-height:1.5;' + (on ? 'text-decoration:line-through;color:var(--fg2)' : '') + '">' + _esc2(t) + '</span></div>';
+  return '<div onclick="_v2check(\'' + k + '\')" style="cursor:pointer;display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-top:1px solid var(--border)"><span style="flex:none;width:22px;height:22px;border-radius:7px;border:2px solid ' + (on ? '#22c55e' : 'var(--border)') + ';background:' + (on ? '#22c55e' : 'transparent') + ';color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-sizing:border-box">' + (on ? '✓' : '') + '</span><span style="font-size:13.5px;line-height:1.5;' + (on ? 'text-decoration:line-through;color:var(--fg2)' : '') + '">' + _esc2(isP ? _qtyName(t) : t) + '</span>' + (isP ? '<span style="margin-left:auto">' + _qtyBox(gi, i, qn, saved) + '</span>' : '') + '</div>';
 }
 function _bar(done, total, color) { const pc = total ? Math.round(done * 100 / total) : 0; return '<div style="height:8px;border-radius:99px;background:var(--bg3);overflow:hidden"><div style="height:100%;width:' + pc + '%;background:' + (color || '#22c55e') + ';border-radius:99px;transition:width .3s"></div></div>'; }
 // ── 준비물 기본값 + 나라·계절별 추가/삭제 (발리 카드의 준비물을 바탕으로 정리) ──
