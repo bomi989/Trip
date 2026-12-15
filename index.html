@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v189</title><!-- v220 -->
+<title>나의 여행 지도 · v190</title><!-- v221 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -2007,8 +2007,7 @@ body {
 .v2sub input[placeholder="메모"],.v2sub>span.v2memo{flex:1 1 100%!important;min-width:0!important;order:9}
 .v2sub select{padding:2px 1px!important}.v2sub select[title^="A안"]{width:58px}
 .v2sub input[placeholder^="실제"]{margin-left:auto;flex:1 1 72px;width:auto!important;min-width:72px;max-width:118px}
-.v2sub .v2h{margin-left:auto}
-.v2sub input[placeholder^="실제"] + .v2h{margin-left:0}
+.v2sub .v2h{margin-left:0}
 @container (max-width:640px){.v2row{grid-template-columns:28px 98px 1fr 108px}.v2sub{margin-left:0}}
 @container (max-width:470px){.v2row{grid-template-columns:34px 98px 1fr}.v2row .v2cost{grid-column:2/-1}.v2head{display:none!important}}
 @media(max-width:520px){.v2row{grid-template-columns:34px 98px 1fr}.v2row .v2cost{grid-column:2/-1}.v2sub{margin-left:0}.v2head{display:none!important}}
@@ -11102,7 +11101,7 @@ function _itemRow(v, d, it, act) {
   const c = _CATS[it.cat] || _CATS.etc;
   const alt = it.alt ? true : false, on = _picked(v, d, it);
   const mapLink = it.place ? ' <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((v.city || '') + ' ' + it.place) + '" target="_blank" rel="noopener" style="text-decoration:none">🗺️</a>' : '';
-  const prep = it.prep ? ' <span onclick="_v2check(\'' + it.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 6px;border-radius:6px;background:' + (v.checks[it.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[it.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[it.id] ? '✓ 준비완료' : '준비필요') + '</span>' : '';
+  const prep = it.prep ? ' <span onclick="_v2check(\'' + it.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 6px;border-radius:6px;background:' + (v.checks[it.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[it.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[it.id] ? '준비완료' : '준비필요') + '</span>' : '';
   const pickBtn = alt ? '<span onclick="_v2pick(\'' + d.day + '|' + _esc2(it.group) + '\',\'' + it.alt + '\')" style="cursor:pointer;margin-right:4px">' + _chip(on, it.alt + '안', '') + '</span>' : '';
   return '<div style="display:grid;grid-template-columns:46px 1fr auto;gap:8px;padding:9px 10px;border-top:1px solid var(--border);opacity:' + (on ? 1 : .5) + '">' +
     '<div style="font-size:12px;font-weight:700;color:var(--accent)">' + _esc2(it.time || '') + '</div>' +
@@ -11943,6 +11942,8 @@ function _setActualRaw(card, pid, n, meta) {
   if (n > 0) { if (idx >= 0) { const o = Object.assign({}, u.items[idx], rec); if (!meta.fxcur) { delete o.fxcur; delete o.fxamt; } u.items[idx] = o; } else u.items.push(rec); } else if (idx >= 0) u.items.splice(idx, 1);
   saveUserLedger(card, u);
 }
+function _commaStr(v) { const t = String(v).replace(/[^\d.]/g, ''); if (!t) return ''; const i = t.indexOf('.'); const a = i < 0 ? t : t.slice(0, i), b = i < 0 ? '' : '.' + t.slice(i + 1).replace(/\./g, ''); return (a.replace(/\B(?=(\d{3})+(?!\d))/g, ',') || (b ? '0' : '')) + b; }
+function _commaIn(el) { const pos = el.selectionStart, old = el.value; const dg = old.slice(0, pos).replace(/[^\d.]/g, '').length; const nv = _commaStr(old); if (nv === old) return; el.value = nv; let c = 0, k = 0; for (; k < nv.length && c < dg; k++) if (/[\d.]/.test(nv[k])) c++; try { el.setSelectionRange(k, k); } catch (e) {} }
 function _v2actual(pid, val) {
   const { card, v } = _v2ctx; if (_v2ctx.mode !== 'saved') return;
   let item = null, dayLbl = '';
@@ -12450,7 +12451,7 @@ function _planTabHTML(card, v, mode, act) {
       const badge = bs0 ? (bs0.lat != null ? '<span ' + (saved ? 'onclick="_v2pinOff(\'' + x.id + '\')" ' : '') + 'title="누르면 지도 좌표를 사용하지 않아요 (회색 원으로 변경)" style="' + bd + _pc + 'background:#ea4335;color:#fff">' + bs0.n + '</span>' : '<span ' + (saved ? 'onclick="_v2pinOff(\'' + x.id + '\')" ' : '') + 'title="지도 좌표를 아직 못 찾았어요 (구글 지도에서 찾는 중이거나 검색 실패). 누르면 좌표를 사용하지 않아요" style="' + bd + _pc + 'border:2px dashed #ea4335;color:#ea4335">' + bs0.n + '</span>') : '<span ' + (saved ? 'onclick="_v2pinLink(\'' + x.id + '\')" ' : '') + 'title="' + (saved ? '누르면 장소를 검색해 연결해요' : '') + '" style="' + bd + _pc + 'border:2px solid var(--border);color:var(--fg2)"></span>';
       const alt = x.alt ? '<span onclick="_v2pick(\'' + d.day + '|' + _esc2(x.group) + '\',\'' + x.alt + '\')" style="cursor:pointer">' + _chip(on, x.alt + '안', '') + '</span>' : '';
       const mapLink = x.place ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((v.city || '') + ' ' + x.place) + '" target="_blank" rel="noopener" style="text-decoration:none">🗺️</a>' : '';
-      const prep = x.prep ? '<span onclick="_v2check(\'' + x.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;background:' + (v.checks[x.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[x.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[x.id] ? '✓ 준비완료' : '준비필요') + '</span>' + (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="준비필요 표시 해제" style="cursor:pointer;font-size:11px;color:var(--fg2);padding:0 2px">✕</span>' : '') : (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="사전 예약·준비가 필요한 항목으로 표시" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;border:1px dashed var(--border);color:var(--fg2);opacity:.75">＋ 준비</span>' : '');
+      const prep = x.prep ? '<span onclick="_v2check(\'' + x.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;background:' + (v.checks[x.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[x.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[x.id] ? '준비완료' : '준비필요') + '</span>' + (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="준비필요 표시 해제" style="cursor:pointer;font-size:11px;color:var(--fg2);padding:0 2px">✕</span>' : '') : (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="사전 예약·준비가 필요한 항목으로 표시" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;border:1px dashed var(--border);color:var(--fg2);opacity:.75">＋ 준비</span>' : '');
       const a = act[x.id];
       const costStr = x.cur ? (x.fx ? _fxR(x.cur, x.fx[0], x.fx[1]) : '') : (x.cost ? _wonF(x.cost[0], x.cost[1]) : '');
       const conv = x.cur ? (x.cost ? '<span style="color:var(--fg2)">≈ ' + _wonF(x.cost[0], x.cost[1]) + '</span>' : (x.fx ? '<span style="color:#f59e0b;font-weight:700">환율 입력 필요</span>' : '')) : '';
@@ -12458,15 +12459,16 @@ function _planTabHTML(card, v, mode, act) {
       const hasCost = x.cost || x.fx;
       const _sel = 'font-size:11px;padding:2px 4px;border-radius:6px;border:1px solid var(--border);background:var(--bg);font-weight:700;font-family:inherit;';
       const catSel = saved ? '<select onchange="_v2setCat(' + di + ',' + ii + ',this.value)" title="가계부 분류" style="' + _sel + 'color:' + c[2] + '">' + Object.keys(_CATS).map(k => '<option value="' + k + '"' + ((x.cat || 'etc') === k ? ' selected' : '') + '>' + _CATS[k][0] + ' ' + _CATS[k][1] + '</option>').join('') + '</select>' : '<span style="color:' + c[2] + '">' + c[0] + '</span>';
-      const altSel = saved ? '<select onchange="_v2setAlt(' + di + ',' + ii + ',this.value)" title="A안: 새 묶음 시작 · B/C안: 바로 위 항목의 대안(둘 중 하나만 예산에 반영돼요)" style="' + _sel + 'color:' + (x.alt ? 'var(--accent)' : 'var(--fg2)') + '">' + [['', 'A/B안 없음'], ['A', 'A안'], ['B', 'B안'], ['C', 'C안']].map(o => '<option value="' + o[0] + '"' + ((x.alt || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>' : '';
+      const _altSelH = '<select onchange="_v2setAlt(' + di + ',' + ii + ',this.value)" title="A안: 새 묶음 시작 · B/C안: 바로 위 항목의 대안(둘 중 하나만 예산에 반영돼요)" style="' + (x.alt ? 'position:absolute;inset:0;width:100%!important;height:100%;opacity:0;cursor:pointer;' : _sel + 'color:var(--fg2);') + '">' + [['', 'A/B안 없음'], ['A', 'A안'], ['B', 'B안'], ['C', 'C안']].map(o => '<option value="' + o[0] + '"' + ((x.alt || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
+      const altSel = saved ? (x.alt ? '<span title="안 변경" style="position:relative;display:inline-block;width:16px;text-align:center;color:var(--fg2);font-size:10px;cursor:pointer">▾' + _altSelH + '</span>' : _altSelH) : '';
       const aVal = a ? (x.cur ? (a.fxcur === x.cur ? a.fxamt : '') : a.krw) : '';
-      const actIn = saved && on ? '<input type="text" inputmode="decimal" placeholder="실제(' + (x.cur ? (_CURS[x.cur] || x.cur) : '원') + ')" value="' + (aVal || '') + '" onchange="_v2actual(\'' + x.id + '\',this.value)" style="width:118px;padding:4px 7px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:11.5px;text-align:right;font-family:inherit">' : '';
+      const actIn = saved && on ? '<input type="text" inputmode="decimal" placeholder="실제(' + (x.cur ? (_CURS[x.cur] || x.cur) : '원') + ')" value="' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)" style="width:118px;padding:4px 7px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:11.5px;text-align:right;font-family:inherit">' : '';
       h += _legConn(card, v, d, ii, nm);
       h += '<div class="v2item" data-di="' + di + '" data-ii="' + ii + '" style="opacity:' + (on ? 1 : .5) + '"><div class="v2row">' + badge +
         (saved ? _timeSel('_v2edit(' + di + ',' + ii + ',\'time\',_tsv(this))', x.time) : '<span style="text-align:center;font-size:13px">' + _esc2(x.time || '') + '</span>') +
         '<input value="' + _esc2(x.title) + '" onchange="_v2edit(' + di + ',' + ii + ',\'title\',this.value)" style="' + inp + 'width:100%;font-weight:700"' + dis + '>' +
         (_lk[x.id] && !x.cost ? '<div class="v2cost"><input value="' + _esc2(_wonF(_lk[x.id][0], _lk[x.id][1])) + '" readonly title="항공·숙소 탭에서 선택한 카드 금액과 연동돼요" style="' + inp + 'text-align:right;width:100%;color:var(--accent);font-weight:800;border-style:dashed"></div></div>' : '<div class="v2cost"><input value="' + _esc2(costStr) + '" placeholder="-" onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)" style="' + inp + 'text-align:right;width:100%"' + dis + '></div></div>') +
-        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)">' + alt + altSel + catSel + mapLink + prep + curSel + conv + (saved ? '<input value="' + _esc2(_memoShort(x.memo)) + '" title="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span class="v2memo" style="font-size:11.5px">' + _esc2(_memoShort(x.memo)) + '</span>') + actIn + (saved ? '<span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span><span onclick="_v2delItem(' + di + ',' + ii + ')" style="cursor:pointer;padding:0 4px">✕</span>' : '') + '</div></div>';
+        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)">' + (saved ? '<span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' : '') + alt + altSel + catSel + mapLink + prep + curSel + conv + (saved ? '<input value="' + _esc2(_memoShort(x.memo)) + '" title="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span class="v2memo" style="font-size:11.5px">' + _esc2(_memoShort(x.memo)) + '</span>') + actIn + (saved ? '<span onclick="_v2delItem(' + di + ',' + ii + ')" style="cursor:pointer;padding:0 4px">✕</span>' : '') + '</div></div>';
     });
     h += '</div>';
   });
