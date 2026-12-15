@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v161</title><!-- v192 -->
+<title>나의 여행 지도 · v162</title><!-- v193 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10808,7 +10808,7 @@ function _parseAIJson(text) {
   s = s.slice(i, j + 1).replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, '$1');
   let o; try { o = JSON.parse(s); } catch (e) { return null; }
   if (!o || !Array.isArray(o.days)) return null;
-  const v = { version: 2, city: o.city || '', nights: Number(o.nights) || Math.max(0, o.days.length - 1), people: Number(o.people) || 2, summary: o.summary || '', info: o.info || [], before: o.before || [], prep: _prepMerge(_prepBuild(_prepCountry(o.city || ''), _prepMonth(o.city || '')), (o.prep || []).map(p => ({ cat: p.cat || '기타', items: p.items || [] }))), picks: {}, checks: {}, days: [], flights: [], stays: [] };
+  const v = { version: 2, city: o.city || '', nights: Number(o.nights) || Math.max(0, o.days.length - 1), people: Number(o.people) || 2, summary: o.summary || '', info: o.info || [], before: o.before || [], prep: _prepMerge(_prepBuild(_prepCountry(o.city || ''), _prepMonth(o.city || ''), Number(o.nights) || Math.max(0, (o.days || []).length - 1)), (o.prep || []).map(p => ({ cat: p.cat || '기타', items: p.items || [] }))), picks: {}, checks: {}, days: [], flights: [], stays: [] };
   v.flights = (o.flights || []).map(f => ({ label: f.label || f.route || '', route: f.route || '', airline: f.airline || '', depart: f.depart || '', arrive: f.arrive || '', cost: _toRange(f.cost), memo: f.memo || '' }));
   const _isoD = t => { const m = String(t || '').match(/(\d{4})[.\-\/]\s*(\d{1,2})[.\-\/]\s*(\d{1,2})/); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : ''; };
   const _hm = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? String(+m[1]).padStart(2, '0') + ':' + m[2] : ''; };
@@ -11626,7 +11626,10 @@ function _prepMonth(name) {
   for (const id of ['air-when', 'cv2-when']) { const e = document.getElementById(id); const mm = e && String(e.value).match(/(\d{1,2})\s*월/); if (mm) return +mm[1]; }
   return 0;
 }
-function _prepBuild(c, month) {
+// 일수에 따른 수량 규칙 (N = 현지 체류 박 수). 1개면 표시하지 않음
+const _PREP_QTY = { '속옷': n => Math.min(n + 1, 10), '양말': n => Math.min(n + 1, 7), '상의': n => Math.min(Math.ceil((n + 1) * 0.8), 6), '하의': n => Math.min(Math.ceil((n + 1) / 3) + 1, 4), '마스크': n => Math.min(n + 1, 10), '마스크팩': n => Math.min(Math.ceil(n / 2), 10) };
+function _prepQtyFor(t, n) { const f = _PREP_QTY[_pn(t)]; return f && n > 0 ? Math.max(1, f(n)) : 1; }
+function _prepBuild(c, month, nights) {
   const D = _CTRY[c]; const add = {}, rem = [], A = (cat, arr) => { (add[cat] = add[cat] || []).push(...arr); };
   const R = _PRC[c] || {}; Object.keys(R['+'] || {}).forEach(k => A(k, R['+'][k])); (R['-'] || []).forEach(x => rem.push(x));
   const trop = _P_TROP.includes(c), south = D && D[5] && D[5][0] < 0;
@@ -11650,6 +11653,7 @@ function _prepBuild(c, month) {
   out.forEach(g => { g.items = g.items.filter(t => !rk.includes(_pn(t))); });
   const catOf = cat => { let g = out.find(x => x.cat === cat); if (!g) { g = { cat, items: [] }; out.push(g); } return g; };
   Object.keys(add).forEach(cat => { const g = catOf(cat); add[cat].forEach(t => { if (!rk.includes(_pn(t)) && !g.items.some(x => _pn(x) === _pn(t))) g.items.push(t); }); });
+  if (nights > 0) out.forEach(g => { g.items = g.items.map(t => { const q = _prepQtyFor(t, nights); return q > 1 && _qtyOf(t) === 1 ? _qtyJoin(t, q) : t; }); });
   return out.filter(g => g.items.length);
 }
 function _prepMerge(list, extra) {
@@ -11661,10 +11665,17 @@ function _prepMerge(list, extra) {
   });
   return out;
 }
+function _prepAutoQty() {
+  if (!_prepOK()) return; const v = _v2ctx.v, N = Number(v.nights) || 0;
+  if (!(N > 0)) { try { _showToast('박 수를 알 수 없어요', '#f59e0b'); } catch (e) {} return; }
+  let n = 0; (v.prep || []).forEach(g => (g.items || []).forEach((t, i) => { const q = _prepQtyFor(t, N); if (q > 1 && _qtyOf(t) === 1) { g.items[i] = _qtyJoin(t, q); n++; } }));
+  _v2save(); _renderV2(true);
+  try { _showToast(n ? '🔢 ' + N + '박 기준으로 ' + n + '개 항목의 수량을 채웠어요' : '수량을 채울 항목이 없어요 (이미 입력했거나 해당 항목 없음)', n ? '#22c55e' : '#f59e0b'); } catch (e) {}
+}
 function _prepFillBase() {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return; const v = _v2ctx.v, card = _v2ctx.card;
   const c = _prepCountry(card) || _prepCountry(v.city), m = _prepMonth(card);
-  const built = _prepBuild(c, m); v.prep = v.prep || []; let n = 0;
+  const built = _prepBuild(c, m, Number(v.nights) || 0); v.prep = v.prep || []; let n = 0;
   built.forEach(g => {
     const cat = g.cat.replace(/[·\/].*$/, ''); let t = v.prep.find(x => x.cat === g.cat || String(x.cat).replace(/[·\/].*$/, '') === cat);
     if (!t) { t = { cat: g.cat, items: [] }; v.prep.push(t); }
@@ -11691,7 +11702,7 @@ function _prepHTML(v) {
     if (!idx.length && !_v2prepEdit) h += '<div style="font-size:12px;color:var(--fg2);padding:6px 0">없음</div>';
     h += '</div>' + (_v2prepEdit ? _addRow('_prepAddB.bind(null,\'' + c[0] + '\')', c[1].replace(/^\S+\s/, '') + ' 항목 추가') : '') + '</div>';
   });
-  h += '</div><div><div style="font-size:15px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">🧳 준비물 <span style="font-size:12px;color:var(--fg2);font-weight:600">(' + (_v2prepEdit ? '이름·항목을 고치거나 추가/삭제' : '눌러서 체크') + ')</span>' + (saved ? '<span onclick="_prepFillBase()" title="기본 준비물과 이 나라·계절에 맞는 준비물 중 빠진 것만 추가해요 (이미 있는 항목·체크는 그대로)" style="cursor:pointer;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent);margin-left:auto">＋ 기본 준비물 채우기</span>' : '') + '</div><div class="v2autog">';
+  h += '</div><div><div style="font-size:15px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">🧳 준비물 <span style="font-size:12px;color:var(--fg2);font-weight:600">(' + (_v2prepEdit ? '이름·항목을 고치거나 추가/삭제' : '눌러서 체크') + ')</span>' + (saved ? '<span onclick="_prepFillBase()" title="기본 준비물과 이 나라·계절에 맞는 준비물 중 빠진 것만 추가해요 (이미 있는 항목·체크는 그대로)" style="cursor:pointer;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent);margin-left:auto">＋ 기본 준비물 채우기</span><span onclick="_prepAutoQty()" title="속옷·양말·상의·하의·마스크·마스크팩 수량을 박 수에 맞춰 채워요 (이미 수량을 입력한 항목은 그대로)" style="cursor:pointer;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent)">🔢 일수에 맞게 수량</span>' : '') + '</div><div class="v2autog">';
   (v.prep || []).forEach((g, gi) => {
     const its = g.items || []; const gd = its.filter((t, i) => v.checks['p' + gi + '-' + i]).length;
     h += '<div style="background:var(--bg2);border:1px solid ' + (its.length && gd === its.length ? 'rgba(34,197,94,.5)' : 'var(--border)') + ';border-radius:14px;padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">' +
