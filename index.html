@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v225</title><!-- v256 -->
+<title>나의 여행 지도 · v226</title><!-- v257 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11110,15 +11110,16 @@ function _v2syncTravel(silent) {
     let found = null, fd = -1;
     v.days.forEach((d, di) => d.items.forEach(it => { if (it.auto === w.key) { found = it; fd = di; } }));
     const di = Math.max(0, Math.min(v.days.length - 1, w.day - 1));
+    if (!found && /^st\d+[io]$/.test(w.key) && w.place) {
+      // 이미 손으로 적어 둔 같은 숙소 체크인/체크아웃 항목이 있으면 새로 만들지 않고 그걸 연결한다
+      const kw = w.key.slice(-1) === 'i' ? '체크인' : '체크아웃';
+      v.days.forEach((d, dj) => d.items.forEach(it => { if (!found && !it.auto && String(it.title || '').indexOf(kw) >= 0 && String(it.title || '').indexOf(w.place) >= 0) { found = it; fd = dj; it.auto = w.key; upd++; } }));
+    }
     if (found) {
+      // 이미 있는 항목은 자리를 옮기지 않고 내용만 맞춘다 (사용자가 놓은 날짜·순서 유지)
       if (found.place !== w.place) { found.place = w.place; found.lat = null; found.lng = null; found.address = ''; }
-      if (found.title !== w.title || found.time !== w.time || fd !== di) upd++;
+      if (found.title !== w.title || found.time !== w.time) upd++;
       found.title = w.title; found.time = w.time; found.cat = w.cat;
-      if (fd !== di) { v.days[fd].items = v.days[fd].items.filter(x => x !== found); v.days[di].items.push(found); }
-      else v.days[di].items = v.days[di].items.filter(x => x !== found).concat([found]);
-      found = found;
-      // 시간순 자리로 이동
-      const arr = v.days[di].items; arr.splice(arr.indexOf(found), 1); let pos = arr.length; for (let k = 0; k < arr.length; k++) if (arr[k].time && arr[k].time > found.time) { pos = k; break; } arr.splice(pos, 0, found);
     } else {
       const ni = { id: _newId(), time: w.time, title: w.title, place: w.place, cat: w.cat, cost: null, memo: '', auto: w.key };
       const arr = v.days[di].items; let pos = arr.length; for (let k = 0; k < arr.length; k++) if (arr[k].time && arr[k].time > w.time) { pos = k; break; } arr.splice(pos, 0, ni); add++;
