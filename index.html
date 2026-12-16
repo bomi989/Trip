@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v210</title><!-- v241 -->
+<title>나의 여행 지도 · v211</title><!-- v242 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10356,7 +10356,7 @@ function _flatDays(v) {
   v.days.forEach(d => (d.items || []).forEach(it => {
     const alt = it.alt ? '[' + it.alt + '안] ' : '';
     const cost = it.cost ? _wonR(it.cost[0], it.cost[1]) : '';
-    out.push({ day: d.day, time: it.time || '', plan: alt + (it.title || ''), content: it.memo || '', budget: cost });
+    out.push({ day: d.day + ((v.days[0] && v.days[0].day === 0) ? 1 : 0), time: it.time || '', plan: alt + (it.title || ''), content: it.memo || '', budget: cost });
   }));
   return out;
 }
@@ -10483,8 +10483,8 @@ function _prompt2(x) {
   const pr2 = '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보(영업시간·휴무일·요금·예약 필요 여부·항공 스케줄)를 검색해서 아래 조건의 상세 여행 계획을 만들어줘.\n\n' +
     '여행지: ' + x.city + '\n일수: ' + (x.nights === 0 && days <= 1 ? '당일치기 (숙박 없음, DAY1 하나)' : x.nights + '박 ' + days + '일 (현지 체류 ' + x.nights + '박 — 경유·레이오버 숙박은 제외 / 출발일~귀국일 총 ' + days + '일 — 이동·경유로 보내는 날도 DAY로 포함)') + '\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n현지 물가: ' + x.level + '\n(' + _lvDesc(x.level) + ')\n\n' +
     '[작성 규칙]\n' +
-    '- days 배열은 DAY1부터 DAY' + days + '까지 정확히 ' + days + '개로 만들어줘 (이동·경유가 대부분인 날도 하나의 DAY로).\n' +
-    '- DAY별로 시간대(HH:MM)를 포함해 이동·식사·관광·휴식을 빠짐없이 촘촘히 (하루 10~16개 항목). 첫날은 공항 도착 후 입국·시내 이동, 마지막날은 체크아웃 후 공항 이동까지 포함. 단, 항공 출발·도착과 숙소 체크인·체크아웃 항목은 앱이 legs·stays 정보로 자동 입력하므로 days에 따로 넣지 마.\n' +
+    '- days 배열은 정확히 ' + days + '개로 만들어줘 (이동·경유가 대부분인 날도 하나의 DAY로). DAY1은 "여행지에 도착한 날"이야. 가는 편 출발일과 여행지 도착일이 다른 날이면 (밤샘 비행, 전날 출발, 경유지에서 1박 이상 하거나 다음 날 도착하는 경우 — 항공 출발·도착 시각과 날짜(legs)를 보고 판단) 출발·경유로 보내는 날들을 "DAY0"(day:0)으로 맨 앞에 따로 만들고 DAY0, DAY1, … DAY' + (days - 1) + ' 순서로 써줘. 경유지에서 여러 날을 보내도 DAY0은 하나로 합쳐 title에 경유지를 적어줘 (예: "싱가포르 경유"). 출발일과 도착일이 같은 날이면 DAY0 없이 DAY1부터 DAY' + days + '까지. 귀국편이 다음 날 도착해도 귀국 날(출발일)이 마지막 DAY이고 DAY를 더 만들지 마. DAY0에는 집→공항 이동, 수속, 항공 탑승 전후 대기, 경유지 일정을 넣고, 입국·시내 이동·본 일정은 DAY1부터.\n' +
+    '- DAY별로 시간대(HH:MM)를 포함해 이동·식사·관광·휴식을 빠짐없이 촘촘히 (하루 10~16개 항목). DAY1(DAY0이 없으면 첫날)은 공항 도착 후 입국·시내 이동, 마지막날은 체크아웃 후 공항 이동까지 포함. 단, 항공 출발·도착과 숙소 체크인·체크아웃 항목은 앱이 legs·stays 정보로 자동 입력하므로 days에 따로 넣지 마.\n' +
     '- 각 항목의 방문 시각은 영업시간·휴무일·식사 시간대·체류 소요시간·대중교통 이동시간을 반영해 현실적으로 정하고, 앞뒤 항목 시간이 겹치지 않게. 같은 날 안에서는 이동 동선이 가장 효율적인 순서로 배치해줘.\n' +
     '- 식사·카페·마사지·야경 등 선택지가 있는 곳은 같은 group에 alt "A","B","C"안으로 2~3개씩 제시 (A가 1순위 추천).\n' +
     '- 항목마다 1인 기준 예상 비용 cost:[최소,최대]와 결제 통화 cur을 적어줘. 항공·숙소처럼 한국에서 원화로 미리 결제하는 것은 cur "KRW"(원화 정수), 현지에서 현지 통화로 내는 식비·교통·입장료·쇼핑 등은 현지 통화코드(예: "JPY")와 그 통화 기준 금액으로 (무료/불필요하면 cost null). 환율 환산은 하지 말고 그 통화 금액 그대로.\n' +
@@ -10865,7 +10865,7 @@ function _parseAIJson(text) {
   o.days.forEach((d, di) => {
     const items = (d.items || []).map((it, ii) => ({ id: 'd' + (di + 1) + '-' + ii, time: it.time || '', title: it.title || it.place || '', place: it.place || null, cat: _normCat(it.cat), cost: _toRange(it.cost), _cur: it.cur, prep: !!it.prep, memo: it.memo || '', group: it.group || null, alt: it.alt ? String(it.alt).replace(/안$/, '').toUpperCase() : null }));
     items.forEach(x => { const cc = _curCode(x._cur); delete x._cur; if (cc && x.cost) { x.cur = cc; x.fx = x.cost; x.cost = null; } });
-    v.days.push({ day: Number(d.day) || di + 1, title: d.title || '', items });
+    v.days.push({ day: (d.day != null && d.day !== '' && isFinite(Number(d.day)) && Number(d.day) >= 0) ? Number(d.day) : di + 1, title: d.title || '', items });
   });
   return v;
 }
@@ -11060,7 +11060,7 @@ function _v2travelWanted(v) {
     if (o.arrive) out.push({ key: 'fl' + i + 'a', day, time: o.arrive, cat: 'flight', title: '🛬 ' + (t ? _apName(t).replace(/국제공항|공항/, '') + ' 도착' : '도착'), place: t ? _apName(t) : '' });
   });
   const _tm = (txt, re, def) => { const m = String(txt || '').match(re); if (!m) return def; const t = _normTime(m[1]); return t || def; };
-  let start = 1;
+  let start = (days[0] && days[0].day === 0) ? 2 : 1; // DAY0(출발·경유일)이 있으면 숙박은 DAY1부터
   (v.stays || []).forEach((st, i) => {
     const o = (st.options || [])[pk['s' + i] || 0]; const n = Math.max(0, st.nights || 1);
     if (o && o.name && o.name !== '새 숙소') {
@@ -11920,6 +11920,20 @@ document.addEventListener('pointerdown', function (e) {
   const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); el.classList.remove('v2drag'); clr(); if (tgt) _v2moveTo(di, ii, +tgt.dataset.di, +tgt.dataset.ii, pos); };
   document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 });
+function _v2addDay() {
+  if (!_v2ctx || _v2ctx.mode !== 'saved') return; const v = _v2ctx.v; const last = v.days[v.days.length - 1];
+  v.days.push({ day: (last ? last.day : 0) + 1, title: '', items: [] }); _v2save(); _renderV2(true);
+}
+function _v2shiftDay0() {
+  if (!_v2ctx || _v2ctx.mode !== 'saved') return; const { card, v } = _v2ctx; if (!v.days.length) return;
+  const toZero = v.days[0].day !== 0; if (toZero && v.days[0].day !== 1) return;
+  if (window._d0Arm !== card) { window._d0Arm = card; _showToast((toZero ? '첫날을 DAY0으로, 나머지 번호를 한 칸씩 당길까요? ' : 'DAY0을 DAY1로, 나머지 번호를 한 칸씩 늦출까요? ') + '한 번 더 누르면 적용돼요', '#f59e0b'); setTimeout(() => { if (window._d0Arm === card) window._d0Arm = null; }, 6000); return; }
+  window._d0Arm = null; const delta = toZero ? -1 : 1;
+  const np = {}; Object.keys(v.picks || {}).forEach(k => { const m = k.match(/^(-?\d+)\|(.*)$/); np[m ? (Number(m[1]) + delta) + '|' + m[2] : k] = v.picks[k]; }); v.picks = np;
+  v.days.forEach(d => { d.day += delta; });
+  try { const u = getUserLedger(card); if (u && u.items) { let ch = false; u.items.forEach(a => { const dd = v.days.find(d => d.items.some(it => it.id === a.pid)); if (dd) { a.day = 'DAY' + dd.day; ch = true; } }); if (ch) saveUserLedger(card, u); } } catch (e) {}
+  _v2save(); _renderV2(true); _showToast(toZero ? 'DAY0으로 바꿨어요' : 'DAY0을 해제했어요', '#10b981');
+}
 function _v2delDay(di) {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return; const v = _v2ctx.v; if (di !== v.days.length - 1 || v.days.length < 2) return;
   const n = v.days[di].items.length;
@@ -12511,6 +12525,11 @@ function _planTabHTML(card, v, mode, act) {
     if (saved && di === 0 && !col) h += _cardLinkBar(card, 'prev');
     h += '</div>';
   });
+  if (saved && v.days.length) {
+    const _d0 = v.days[0].day === 0, _canShift = _d0 || v.days[0].day === 1;
+    const _bs = 'padding:7px 12px;border-radius:9px;border:1px dashed var(--border);background:transparent;color:var(--fg2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit';
+    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px"><button onclick="_v2addDay()" style="' + _bs + '">＋ DAY 추가</button>' + (_canShift ? '<button onclick="_v2shiftDay0()" title="' + (_d0 ? 'DAY0을 DAY1로 되돌리고 번호를 한 칸씩 늦춰요' : '첫날을 출발·경유일(DAY0)로 바꾸고 번호를 한 칸씩 당겨요') + '" style="' + _bs + '">' + (_d0 ? 'DAY0 해제 (번호 +1)' : '첫날을 DAY0으로 (번호 −1)') + '</button>' : '') + '</div>';
+  }
   return h + (saved ? _cardLinkBar(card, 'bottom') + _cardLinkEditor(card) : '') + '</div></div>';
 }
 
