@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v227</title><!-- v258 -->
+<title>나의 여행 지도 · v228</title><!-- v259 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11007,7 +11007,7 @@ function _budgetHTML(card, v) {
   Object.keys(B.days).sort((a, b) => _DAYSORT(a) - _DAYSORT(b)).forEach(k => { h += row(k === '준비' ? '🧳 사전 준비' : k, B.days[k]); });
   if (B.extras.length) {
     h += '<div style="font-size:13px;font-weight:800;margin:16px 0 4px">계획 외 지출 <span style="font-weight:400;color:var(--fg2);font-size:11px">(' + B.extras.length + '건)</span></div>';
-    B.extras.forEach(e => { h += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 4px;border-top:1px solid var(--border)"><span>' + _esc2(e.day || '') + ' · ' + _esc2(e.name) + (e.cat && _CATS[e.cat] ? ' <span style="margin-left:6px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--bg3);color:var(--fg2)">' + _CATS[e.cat][0] + ' ' + _CATS[e.cat][1] + '</span>' : '') + '</span><b>' + (parseInt(e.krw) || 0).toLocaleString() + '원</b></div>'; });
+    B.extras.forEach(e => { h += '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:5px 4px;border-top:1px solid var(--border)"><span>' + _esc2(e.day || '준비') + ' · ' + (e.cat && _CATS[e.cat] ? '<span style="margin-right:6px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--bg3);color:var(--fg2)">' + _CATS[e.cat][0] + ' ' + _CATS[e.cat][1] + '</span>' : '') + _esc2(e.name) + '</span><b style="white-space:nowrap">' + (parseInt(e.krw) || 0).toLocaleString() + '원</b></div>'; });
   }
   return h;
 }
@@ -11065,20 +11065,6 @@ function _v2travelWanted(v) {
     if (o.depart) out.push({ key: 'fl' + i + 'd', day, time: o.depart, cat: 'flight', title: '✈️ ' + (f ? _apName(f).replace(/국제공항|공항/, '') + ' 출발' : '출발') + (al ? ' · ' + al : ''), place: f ? _apName(f) : '' });
     if (o.arrive) out.push({ key: 'fl' + i + 'a', day, time: o.arrive, cat: 'flight', title: '🛬 ' + (t ? _apName(t).replace(/국제공항|공항/, '') + ' 도착' : '도착'), place: t ? _apName(t) : '' });
   });
-  const _tm = (txt, re, def) => { const m = String(txt || '').match(re); if (!m) return def; const t = _normTime(m[1]); return t || def; };
-  let start = (days[0] && days[0].day === 0) ? 2 : 1; // DAY0(출발·경유일)이 있으면 숙박은 DAY1부터
-  (v.stays || []).forEach((st, i) => {
-    const o = (st.options || [])[pk['s' + i] || 0]; const n = Math.max(0, st.nights || 1);
-    if (o && o.name && o.name !== '새 숙소') {
-      const all = [o.date, o.feat, o.memo].concat(v.info || []).join(' | ');
-      const inT = _tm(all, /체크\s*인\s*[:：]?\s*((?:오전|오후)?\s*\d{1,2}(?::\d{2})?\s*(?:시)?)/, '15:00');
-      const outT = _tm(all, /체크\s*아웃\s*[:：]?\s*((?:오전|오후)?\s*\d{1,2}(?::\d{2})?\s*(?:시)?)/, '11:00');
-      const cin = Math.min(start, days.length), cout = Math.min(start + n, days.length);
-      out.push({ key: 'st' + i + 'i', day: cin, time: inT, cat: 'hotel', title: '🏨 ' + o.name + ' 체크인', place: o.name });
-      out.push({ key: 'st' + i + 'o', day: cout, time: outT, cat: 'hotel', title: '🏨 ' + o.name + ' 체크아웃', place: o.name });
-    }
-    start += n;
-  });
   return out;
 }
 // 자동으로 들어간 숙소 체크인 항목에는 금액·준비 칩을 두지 않는다 (숙소 금액은 항공·숙소 탭의 사전 결제로만 잡힘)
@@ -11089,15 +11075,34 @@ function _v2stayFix(v) {
     if (it.cost) { it.cost = null; ch = true; }
     if (it.fx) { delete it.fx; ch = true; }
     if (it.prep) { delete it.prep; if (v.checks) delete v.checks[it.id]; ch = true; }
+    const nid = 'stay' + it.auto.slice(2, -1); if (it.id !== nid && !v.days.some(dd => dd.items.some(q => q.id === nid))) { it.id = nid; ch = true; }
   }));
   return ch;
+}
+// 숙소 버튼: 누를 때마다 그날 일정에 숙소 정보가 하나씩 추가된다 (체크인 · 놀고 돌아올 때 등)
+function _v2addStay(di) {
+  if (!_v2ctx || _v2ctx.mode !== 'saved') return;
+  const v = _v2ctx.v, d = v.days[di], st = v.stays || [];
+  if (!st.length) { _showToast('항공·숙소 탭에서 숙소를 먼저 등록해 주세요', '#f59e0b'); return; }
+  let idx = -1; const dn = d.day; let start = 1;
+  for (let i = 0; i < st.length; i++) { const n = Math.max(0, st[i].nights || 1); if (dn >= start && dn < start + n) { idx = i; break; } start += n; }
+  if (idx < 0) idx = dn >= start ? st.length - 1 : 0;
+  const pk = (v.picks || {})['s' + idx] || 0, o = (st[idx].options || [])[pk]; if (!o || !o.name || o.name === '새 숙소') { _showToast('선택된 숙소 이름이 없어요', '#f59e0b'); return; }
+  const had = d.items.filter(it => (it.place === o.name && it.cat === 'hotel')).length;
+  const ci = String([o.date, o.feat, o.memo].join(' ')).match(/체크\s*인\s*[:：]?\s*(\d{1,2})(?::(\d{2}))?/);
+  const t1 = ci ? String(ci[1]).padStart(2, '0') + ':' + (ci[2] || '00') : '15:00';
+  const time = had ? '21:00' : t1;
+  const nid = 'stay' + idx; const used = v.days.some(dd => dd.items.some(q => q.id === nid));
+  const ni = { id: used ? _newId() : nid, time, title: '🏨 ' + o.name, place: o.name, cat: 'hotel', cost: null, memo: '' };
+  let pos = d.items.length; for (let k = 0; k < d.items.length; k++) if (d.items[k].time && d.items[k].time > time) { pos = k; break; } d.items.splice(pos, 0, ni);
+  _v2save(); _renderV2(true); _showToast('🏨 ' + o.name + ' 일정에 추가 (DAY' + d.day + ' · ' + (had + 1) + '번째)', '#34d399');
 }
 function _v2syncTravel(silent) {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return 0;
   const v = _v2ctx.v, want = _v2travelWanted(v), keys = {}; want.forEach(w => keys[w.key] = w);
   let add = 0, upd = 0, del = 0;
   // 더 이상 필요 없는 자동 항목 제거
-  v.days.forEach(d => { d.items = d.items.filter(it => { if (it.auto && !keys[it.auto]) { del++; return false; } return true; }); });
+  v.days.forEach(d => { d.items = d.items.filter(it => { if (it.auto && /^fl/.test(it.auto) && !keys[it.auto]) { del++; return false; } return true; }); });
   want.forEach(w => {
     let found = null, fd = -1;
     v.days.forEach((d, di) => d.items.forEach(it => { if (it.auto === w.key) { found = it; fd = di; } }));
@@ -11118,12 +11123,12 @@ function _v2syncTravel(silent) {
     }
   });
   _v2stayFix(v); _v2save(); _renderV2(true);
-  if (!silent) _showToast(add + upd + del ? '✅ 항공·숙소를 일정에 반영했어요 (추가 ' + add + ' · 수정 ' + upd + (del ? ' · 삭제 ' + del : '') + ')' : (want.length ? '이미 모두 반영돼 있어요' : '반영할 항공·숙소 정보가 없어요 (항공·숙소 탭에서 선택해 주세요)'), add + upd + del ? '#34d399' : '#f59e0b');
+  if (!silent) _showToast(add + upd + del ? '✅ 항공편을 일정에 반영했어요 (추가 ' + add + ' · 수정 ' + upd + (del ? ' · 삭제 ' + del : '') + ')' : (want.length ? '이미 모두 반영돼 있어요' : '반영할 항공 정보가 없어요 (항공·숙소 탭에서 선택해 주세요)'), add + upd + del ? '#34d399' : '#f59e0b');
   return add + upd + del;
 }
-function _v2hasAuto() { return !!(_v2ctx && _v2ctx.v.days.some(d => d.items.some(it => it.auto))); }
+function _v2hasAuto() { return !!(_v2ctx && _v2ctx.v.days.some(d => d.items.some(it => /^fl/.test(it.auto || '')))); }
 
-function _v2pick(key, val) { _v2ctx.v.picks[key] = val; if (/^[ls]\d+$/.test(key) && _v2hasAuto()) { _v2syncTravel(true); return; } _v2save(); _renderV2(true); }
+function _v2pick(key, val) { _v2ctx.v.picks[key] = val; if (/^l\d+$/.test(key) && _v2hasAuto()) { _v2syncTravel(true); return; } _v2save(); _renderV2(true); }
 function _v2itemPrep(id) { const f = _v2findItem(id); if (!f) return; f.it.prep = !f.it.prep; if (!f.it.prep && _v2ctx.v.checks) delete _v2ctx.v.checks[id]; _v2save(); _renderV2(true); }
 function _v2check(key) { const c = _v2ctx.v.checks; c[key] = !c[key]; _v2save(); _renderV2(true); }
 function _v2tabSet(t) { _v2tab = t; _renderV2(); }
@@ -12477,15 +12482,14 @@ function _planTabHTML(card, v, mode, act) {
   if (saved) {
     const td = travelDates[card]; let auto = ''; if (td && td.start) auto = td.end && td.end !== td.start ? td.start + ' ~ ' + td.end : td.start;
     const _ui = 'width:100%;padding:10px 13px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:15px;box-sizing:border-box;font-family:inherit';
-    h += '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">📅 여행 기간' + (auto ? ' <span style="font-weight:600;opacity:.7;font-size:13px">(카드 날짜 자동)</span>' : '') + '</div><input type="text" id="ci-dates" placeholder="예: 2027-03-15 ~ 2027-03-18" value="' + _esc2(auto || it.dates || '') + '"' + (auto ? ' readonly title="카드의 출발일·귀국일을 따라가요"' : '') + ' style="' + _ui + '"></div>' +
-      '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">🗺️ 구글 지도 링크</div><input type="url" id="ci-map-link" placeholder="https://maps.google.com/..." value="' + _esc2(it.mapLink || '') + '" style="' + _ui + '"></div>';
+    h += '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">📅 여행 기간' + (auto ? ' <span style="font-weight:600;opacity:.7;font-size:13px">(카드 날짜 자동)</span>' : '') + '</div><input type="text" id="ci-dates" placeholder="예: 2027-03-15 ~ 2027-03-18" value="' + _esc2(auto || it.dates || '') + '"' + (auto ? ' readonly title="카드의 출발일·귀국일을 따라가요"' : '') + ' style="' + _ui + '"></div>';
   }
   h += _fxBoxHTML(v, saved);
   if (saved) { const _lb = _cardLinkBar(card, 'top', true); h += _lb || _cardLinkEditor(card); }
   h += '<div class="v2lab" style="margin:0 0 6px">🧭 이동 경로</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + v.days.map((d, i) => '<span class="v2-mapchip" onclick="_v2mapSet(' + i + ')" style="' + _mapChipCss(!_v2dayAll && i === _v2mapDay) + '">DAY ' + d.day + '</span>').join('') + '<span class="v2-mapchip" onclick="_v2dayTab(-1)" style="' + _mapChipCss(_v2dayAll) + '">전체</span></div>' +
-    '<div id="v2-map" class="v2mapbox">' + _v2MapInner() + '</div>';
+    '<div id="v2-map" class="v2mapbox">' + _v2MapInner() + '</div>' + (saved ? '<div style="margin:18px 0 0"><div class="v2lab" style="margin-bottom:6px">🗺️ 구글 지도 링크</div><input type="url" id="ci-map-link" placeholder="https://maps.google.com/..." value="' + _esc2(it.mapLink || '') + '" style="width:100%;padding:10px 13px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:15px;box-sizing:border-box;font-family:inherit"></div>' : '');
   const all = v.days.flatMap(d => d.items); const need = all.filter(i => !i.time || !i.cost).length;
-  h += '</div><div class="v2right"><div class="v2rhead"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="_v2syncTravel()" title="항공·숙소 탭에서 선택한 항공편과 숙소를 체크인·출발·도착 시간에 맞춰 일정에 넣어요" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">✈️🏨 항공·숙소 반영</button></span>' : '') + '</div>' +
+  h += '</div><div class="v2right"><div class="v2rhead"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="_v2syncTravel()" title="항공·숙소 탭에서 선택한 항공편을 출발·도착 시간에 맞춰 일정에 넣어요" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">✈️ 항공 반영</button></span>' : '') + '</div>' +
     '<div class="v2daytabs" style="display:none">' + v.days.map((d, i) => '<span onclick="_v2dayTab(' + i + ')" class="v2dt' + (!_v2dayAll && i === _v2mapDay ? ' on' : '') + '">DAY ' + d.day + '<small>' + d.items.filter(x => _picked(v, d, x)).length + '</small></span>').join('') + '<span onclick="_v2dayTab(-1)" class="v2dt' + (_v2dayAll ? ' on' : '') + '">전체</span></div>' +
     '<div class="v2row v2head" style="padding:8px ' + (saved ? 44 : 12) + 'px 8px 12px;background:var(--bg3);border-radius:10px;font-size:12px;color:var(--fg2);font-weight:700;margin-bottom:6px"><span>#</span><span>시간</span><span>내용</span><span style="text-align:right">' + (saved ? '실제 / 예산' : '예산(1인)') + '</span></div></div>';
   const _lk = _v2Links(v);
@@ -12494,7 +12498,7 @@ function _planTabHTML(card, v, mode, act) {
     const col = !!_v2col[di];
     h += '<div style="border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden"><div class="v2dh" style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3)"><span style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(99,102,241,.12);border-radius:5px;padding:3px 8px">Day' + d.day + '</span>' + (saved ? '<input value="' + _esc2(d.title) + '" placeholder="제목 (예: 마쓰야마 도착)" onchange="_v2dayTitle(' + di + ',this.value)" style="flex:1;font-size:13px;color:var(--fg);min-width:0;padding:4px 7px;border-radius:7px;border:1px solid transparent;background:transparent;font-family:inherit" onfocus="this.style.borderColor=\'var(--border)\'" onblur="this.style.borderColor=\'transparent\'">' : '<span style="flex:1;font-size:13px;color:var(--fg2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + _esc2(d.title) + '</span>') + _dayMoveSum(card, v, d) +
       (saved && di === v.days.length - 1 && v.days.length > 1 ? '<button onclick="_v2delDay(' + di + ')" title="마지막 날 삭제" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid #ef4444;background:var(--bg2);color:#ef4444;cursor:pointer">DAY 삭제</button>' : '') +
-      (saved ? '<button onclick="_v2addItem(' + di + ')" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--fg2);cursor:pointer">+ 항목</button>' : '') +
+      (saved ? '<button onclick="_v2addStay(' + di + ')" title="누를 때마다 이 날 일정에 숙소 정보가 하나씩 추가돼요" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--fg2);cursor:pointer">🏨 숙소</button><button onclick="_v2addItem(' + di + ')" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--fg2);cursor:pointer">+ 항목</button>' : '') +
       '<span onclick="_v2toggleDay(' + di + ')" style="cursor:pointer;color:var(--fg2);padding:0 4px">' + (col ? '▸' : '▾') + '</span></div>';
     const nm = _v2NumMap(d);
     if (!col) d.items.forEach((x, ii) => {
@@ -12522,7 +12526,7 @@ function _planTabHTML(card, v, mode, act) {
       const aVal = a ? (x.cur ? (a.fxcur === x.cur ? a.fxamt : (_rt > 0 && a.krw ? Math.round(a.krw / _rt * 100) / 100 : '')) : a.krw) : '';
       const _uc = x.cur ? (_CURS[x.cur] || x.cur) : '원';
       const _auto = !!(x.auto && /^st\d+i$/.test(x.auto)); const _pre = _auto || ((x.cat === 'flight' || x.cat === 'hotel') && !x.cost && !x.fx && !a); // 항공·숙소는 일별에 금액을 적지 않음
-      const actIn = saved && on && !_pre ? '<span class="v2amt">' + '<b>' + _esc2(x.cur ? _uc : '₩') + '</b><input type="text" inputmode="decimal" placeholder="-" title="실제 지출 금액" value="' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)"></span>' : '';
+      const actIn = saved ? '<span class="v2amt">' + '<b>' + _esc2(x.cur ? _uc : '₩') + '</b><input type="text" inputmode="decimal" placeholder="-" title="실제 지출 금액" value="' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)"></span>' : '';
       const _lkBud = _lk[x.id] && !x.cost;
       const _nz = r => r && (r[0] || r[1]); const budShown = saved && !_pre && (_nz(x.cost) || _nz(x.fx) || _lkBud || _v2budOpen[x.id]);
       const _nf = n => Math.round(n).toLocaleString(); const _rng = (r, f) => !r || (!r[0] && !r[1]) ? '' : (Math.round(r[0] * 100) === Math.round(r[1] * 100) ? f(r[0]) : f(r[0]) + '~' + f(r[1]));
@@ -12532,7 +12536,7 @@ function _planTabHTML(card, v, mode, act) {
       const budChip = saved && !bare && !budShown && !_pre ? _chip2('_v2budOn', '＋ 예산') : '';
       const memoChip = saved && !bare && !x.memo && !_v2memoOpen[x.id] && _os !== false ? _chip2('_v2memoOn', '＋ 메모') : '';
       const memoH = hideMemo ? '' : saved ? '<input data-mid="' + x.id + '" value="' + _esc2(_memoShort(x.memo)) + '" title="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span class="v2memo" style="font-size:11.5px">' + _esc2(_memoShort(x.memo)) + '</span>';
-      const row2 = _pre ? (saved && !_auto ? '<div class="v2sub2">' + catSel + '</div>' : '') : saved && !bare && (budShown || (x.cur && a && a.krw)) ? '<div class="v2sub2">' + catSel + curSel + conv + (budShown ? budIn : '') + '</div>' : '';
+      const row2 = _pre ? '' : saved && !bare && (budShown || (x.cur && a && a.krw)) ? '<div class="v2sub2">' + catSel + curSel + conv + (budShown ? budIn : '') + '</div>' : '';
       const row3 = saved
         ? '<div class="v2sub" style="font-size:11.5px;color:var(--fg2);margin-left:var(--ts)">' + moreBtn + (bare ? '' : alt + altSel + prep + budChip + memoChip) + memoH + '</div>'
         : '<div class="v2sub" style="font-size:11.5px;color:var(--fg2);margin-left:38px">' + alt + catSel + prep + curSel + conv + memoH + '</div>';
