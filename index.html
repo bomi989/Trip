@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v213</title><!-- v244 -->
+<title>나의 여행 지도 · v214</title><!-- v245 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10723,12 +10723,11 @@ function _cardLinkBar(card, pos) {
   const btn = (c, label, bg) => '<button data-card="' + e(c) + '" onclick="_lkGo(this.dataset.card)" style="width:100%;text-align:left;padding:11px 13px;border-radius:11px;border:1px solid var(--accent);background:' + bg + ';color:var(--accent);font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">' + label + '</button>';
   if (pos === 'top') {
     const R = _lkRanges(_lkChain(card));
-    let h = '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 12px"><div style="font-size:12px;color:var(--fg2);margin-bottom:6px">🧭 이어서 여행한 도시</div><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
-      R.map((x, i) => (i ? '<span style="color:var(--fg2)">→</span>' : '') + '<span ' + (x.card === card ? '' : 'data-card="' + e(x.card) + '" onclick="_lkGo(this.dataset.card)" ') + 'style="font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:' + (x.card === card ? 'default' : 'pointer') + ';border:1px solid ' + (x.card === card ? 'var(--accent)' : 'var(--border)') + ';background:' + (x.card === card ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (x.card === card ? '#fff' : 'var(--fg)') + '">' + e(x.card) + (x.s != null && x.e != null ? ' <small style="opacity:.85;font-weight:700">Day' + x.s + '~' + x.e + '</small>' : '') + '</span>').join('') + '</div>';
-    return h + '</div>';
+    let h = '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">🧭 이어서 여행한 도시</div><div style="padding:10px 13px;border:1px solid var(--border);border-radius:10px;background:var(--bg3);display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
+      R.map((x, i) => (i ? '<span style="color:var(--fg2)">→</span>' : '') + '<span ' + (x.card === card ? '' : 'data-card="' + e(x.card) + '" onclick="_lkGo(this.dataset.card)" ') + 'style="font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:' + (x.card === card ? 'default' : 'pointer') + ';border:1px solid ' + (x.card === card ? 'var(--accent)' : 'var(--border)') + ';background:' + (x.card === card ? 'var(--accent)' : 'var(--bg2)') + ';color:' + (x.card === card ? '#fff' : 'var(--fg)') + '">' + e(x.card) + (x.s != null && x.e != null ? ' <small style="opacity:.85;font-weight:700">Day' + x.s + '~' + x.e + '</small>' : '') + '</span>').join('') + '</div></div>';
+    return h;
   }
-  if (pos === 'prev') return L.prev ? '<div style="margin:10px 12px 12px">' + btn(L.prev, '← ' + e(L.prev) + ' 카드에서 이어짐 · 이동하기', 'rgba(99,102,241,.1)') + '</div>' : '';
-  return L.next ? '<div style="margin:12px 0">' + btn(L.next, '→ ' + e(L.next) + ' 카드로 이동하기', 'rgba(99,102,241,.1)') + '</div>' : '';
+  return '';
 }
 
 // ── 일정표 행만 있는 카드 → 다른 카드와 같은 상세 형식(v2)으로 바꾸기 ──
@@ -10772,12 +10771,10 @@ function _cardLinkEditor(card) {
   const names = _allCardNames().filter(x => x !== card).sort((a, b) => a.localeCompare(b, 'ko'));
   const opts = sel => '<option value="">없음</option>' + names.map(x => '<option value="' + e(x) + '"' + (x === sel ? ' selected' : '') + '>' + e(x) + '</option>').join('');
   const s = 'width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;font-family:inherit';
-  return '<div data-card="' + e(card) + '" id="lk-editor" style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:14px">' +
-    '<div style="font-size:14px;font-weight:800">🔗 이어지는 여행 카드</div>' +
-    '<div style="font-size:12px;color:var(--fg2);line-height:1.5;margin:4px 0 10px">여러 도시·나라를 이어서 다녀왔다면 앞뒤 카드를 연결하세요. 서로의 일정표에 이동 버튼이 생겨요.</div>' +
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><div style="font-size:12px;color:var(--fg2);margin-bottom:4px">이전 카드</div><select id="lk-prev" style="' + s + '">' + opts(L.prev) + '</select></div>' +
+  return '<details data-card="' + e(card) + '" id="lk-editor" style="margin:0 0 18px;border:1px solid var(--border);border-radius:10px;background:var(--bg3);padding:0 13px"><summary style="cursor:pointer;padding:10px 0;font-size:14px;font-weight:800">🔗 이어지는 여행 카드</summary>' +
+    '<div style="padding:2px 0 13px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><div style="font-size:12px;color:var(--fg2);margin-bottom:4px">이전 카드</div><select id="lk-prev" style="' + s + '">' + opts(L.prev) + '</select></div>' +
     '<div><div style="font-size:12px;color:var(--fg2);margin-bottom:4px">다음 카드</div><select id="lk-next" style="' + s + '">' + opts(L.next) + '</select></div></div>' +
-    '<button onclick="_lkSaveEditor()" style="margin-top:10px;width:100%;padding:10px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:14px;font-weight:800;cursor:pointer">연결 저장</button></div>';
+    '<button onclick="_lkSaveEditor()" style="margin-top:10px;width:100%;padding:10px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:14px;font-weight:800;cursor:pointer">연결 저장</button></div></details>';
 }
 function _lkPersist(cards) {
   try { localStorage.setItem('cityItineraries', JSON.stringify(cityItineraries)); } catch (e) {}
@@ -11207,16 +11204,16 @@ function _v2bulkFx() {
 }
 function _fxBoxHTML(v, saved) {
   const used = [...new Set(v.days.flatMap(d => d.items.map(i => i.cur).filter(Boolean)))];
-  const box = 'margin:0 0 14px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg2)';
+  const sec = body => '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">💱 환율</div><div style="padding:10px 13px;border:1px solid var(--border);border-radius:10px;background:var(--bg3)">' + body + '</div></div>';
   const bulk = saved ? _fxBulkHTML(v, _v2ctx.card) : '';
-  if (!used.length) return saved ? '<div style="' + box + '"><div style="font-size:12px;color:var(--fg2);line-height:1.6">💱 외화 결제 항목이 있으면 환율 입력칸이 생겨요.</div>' + bulk + '</div>' : '';
-  let h = '<div style="' + box + '"><div style="font-size:14px;font-weight:800;margin-bottom:8px">💱 환율</div>';
+  if (!used.length) return saved ? sec('<div style="font-size:13px;color:var(--fg2);line-height:1.6">외화 결제 항목이 있으면 환율 입력칸이 생겨요.</div>' + bulk) : '';
+  let h = '';
   used.forEach(c => {
     const rt = (v.rates || {})[c]; const n = v.days.flatMap(d => d.items).filter(i => i.cur === c && i.fx);
-    h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:13px"><b>1 ' + c + (_CURN[c] ? '(' + _CURN[c] + ')' : '') + ' =</b><input type="text" inputmode="decimal" value="' + (rt || '') + '" placeholder="비워둠" ' + (saved ? '' : 'disabled ') + 'onchange="_v2setRate(\'' + c + '\',this.value)" style="width:110px;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;text-align:right;font-family:inherit"><b>원</b>' +
+    h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:14px"><b>1 ' + c + (_CURN[c] ? '(' + _CURN[c] + ')' : '') + ' =</b><input type="text" inputmode="decimal" value="' + (rt || '') + '" placeholder="비워둠" ' + (saved ? '' : 'disabled ') + 'onchange="_v2setRate(\'' + c + '\',this.value)" style="width:110px;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--fg);font-size:14px;text-align:right;font-family:inherit"><b>원</b>' +
       (rt ? '<span style="font-size:12px;color:#22c55e;font-weight:700">✓ ' + n.length + '개 항목 환산됨</span>' : '<span style="font-size:12px;color:#f59e0b;font-weight:700">입력하면 ' + n.length + '개 항목이 원화 예산에 반영돼요</span>') + '</div>';
   });
-  return h + '</div>';
+  return sec(h);
 }
 function _v2setRate(cur, val) {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return;
@@ -11537,7 +11534,6 @@ function _tripViewHTML(card, v, act) {
   if (lines.length || (v.stays || []).length) h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">' +
     '<div style="' + box + '"><div style="font-size:12px;color:var(--fg2);font-weight:700">✈️ 항공 (1인)</div><div style="font-size:15px;font-weight:800;color:var(--accent)">' + (selA[1] ? _wonF(selA[0], selA[1]) + '<span style="font-size:12px;color:var(--fg2);font-weight:600;margin-left:8px">총 ' + _wonF(selA[0] * ppl, selA[1] * ppl) + '</span>' : '-') + '</div>' + (selLegs.length ? selLegs.map(x => '<div style="font-size:12.5px;font-weight:800;margin-top:2px">' + _esc2(x) + '</div>').join('') : '<div style="font-size:13px;font-weight:800">-</div>') + '</div>' +
     '<div style="' + box + '"><div style="font-size:12px;color:var(--fg2);font-weight:700">🏨 숙소 (1인)</div><div style="font-size:15px;font-weight:800;color:var(--accent)">' + (smx ? _wonF(smn, smx) + '<span style="font-size:12px;color:var(--fg2);font-weight:600;margin-left:8px">총 ' + _wonF(smn * ppl, smx * ppl) + '</span>' : '-') + '</div>' + '' + (selStays.length ? selStays.map(x => '<div style="font-size:12.5px;font-weight:800;margin-top:2px">' + _esc2(x) + '</div>').join('') : '<div style="font-size:13px;font-weight:800">-</div>') + '</div></div>';
-  if ((v.info || []).length || ed) h += '<div class="v2tiles">' + (v.info || []).map((t, i) => _infoTile(t, i)).join('') + '</div>' + (ed ? '<div style="margin:-6px 0 16px">' + _eBtn('＋ 안내 카드 추가', '_v2infoAdd()') + '</div>' : '');
   // ── 항공
   h += '<div class="v2cols"><div><div style="font-size:15px;font-weight:800;margin-bottom:10px">✈️ 항공권 <span style="font-size:12px;color:var(--fg2);font-weight:600">(1인 · 편도별)</span></div>';
   legs.forEach((l, i) => {
@@ -11788,16 +11784,19 @@ function _prepHTML(v) {
   const pill = (on, txt, fn) => '<span onclick="' + fn + '" style="cursor:pointer;font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;border:1px solid var(--border);background:' + (on ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (on ? '#fff' : 'var(--fg2)') + '">' + txt + '</span>';
   let h = '<div style="background:linear-gradient(135deg,rgba(34,197,94,.18),rgba(34,197,94,.05));border:1px solid rgba(34,197,94,.4);border-radius:14px;padding:14px 16px;margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><span style="font-size:15px;font-weight:800">🎒 전체 준비 진행률 <span style="color:#22c55e">' + pc + '%</span></span><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:13px;color:var(--fg2);font-weight:700">' + done + ' / ' + total + '개 완료</span>' + pill(_v2prepHide, '완료 숨기기', '_v2prepToggle()') + (saved ? pill(_v2prepEdit, _v2prepEdit ? '✔ 편집 끝' : '✏️ 편집', '_v2prepEditToggle()') : '') + '</span></div>' + _bar(done, total) + '</div>';
   const bt = (v.before || []).length, bd = (v.before || []).filter((t, i) => v.checks['b' + i]).length;
+  const _h0 = h.length + '<div class="v2cols">'.length, noBox = !bt && !_v2prepEdit;
   h += '<div class="v2cols"><div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:15px;font-weight:800">📝 체크리스트</span><span style="font-size:12px;font-weight:800;color:' + (bt && bd === bt ? '#22c55e' : 'var(--fg2)') + '">' + bd + '/' + bt + '</span></div>' + _bar(bd, bt, 'var(--accent)');
   _BCATS.forEach(c => {
     const idx = []; (v.before || []).forEach((t, i) => { if (((v.beforeCat || [])[i] || 'pre') === c[0]) idx.push(i); });
+    if (!idx.length && !_v2prepEdit) return;
     const cd = idx.filter(i => v.checks['b' + i]).length;
     h += '<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:13.5px;font-weight:800">' + c[1] + '</span><span style="font-size:11.5px;font-weight:800;color:' + (idx.length && cd === idx.length ? '#22c55e' : 'var(--fg2)') + '">' + cd + '/' + idx.length + '</span></div>' + _bar(cd, idx.length, 'var(--accent)') + '<div style="margin-top:4px">';
     idx.forEach(i => { h += _cbRow(v, 'b' + i, v.before[i], 'b', i); });
     if (!idx.length && !_v2prepEdit) h += '<div style="font-size:12px;color:var(--fg2);padding:6px 0">없음</div>';
     h += '</div>' + (_v2prepEdit ? _addRow('_prepAddB.bind(null,\'' + c[0] + '\')', c[1].replace(/^\S+\s/, '') + ' 항목 추가') : '') + '</div>';
   });
-  h += '</div><div><div style="font-size:15px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">🧳 준비물 <span style="font-size:12px;color:var(--fg2);font-weight:600">(' + (_v2prepEdit ? '이름·항목을 고치거나 추가/삭제' : '눌러서 체크') + ')</span>' + (saved ? '<span onclick="_prepFillBase()" title="기본 준비물과 이 나라·계절에 맞는 준비물 중 빠진 것만 추가해요 (이미 있는 항목·체크는 그대로)" style="cursor:pointer;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent);margin-left:auto">＋ 기본 준비물 채우기</span><span onclick="_prepAutoQty()" title="속옷·양말·상의·하의·마스크·마스크팩 수량을 박 수에 맞춰 채워요 (이미 수량을 입력한 항목은 그대로)" style="cursor:pointer;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent)">🔢 수량조정</span>' : '') + '</div><div class="v2autog">';
+  if (noBox) h = h.slice(0, _h0);
+  h += (noBox ? '' : '</div>') + '<div><div style="font-size:15px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">🧳 준비물 <span style="font-size:12px;color:var(--fg2);font-weight:600">(' + (_v2prepEdit ? '이름·항목을 고치거나 추가/삭제' : '눌러서 체크') + ')</span>' + (saved ? '<span onclick="_prepFillBase()" title="기본 준비물과 이 나라·계절에 맞는 준비물 중 빠진 것만 추가해요 (이미 있는 항목·체크는 그대로)" style="cursor:pointer;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent);margin-left:auto">＋ 기본 준비물 채우기</span><span onclick="_prepAutoQty()" title="속옷·양말·상의·하의·마스크·마스크팩 수량을 박 수에 맞춰 채워요 (이미 수량을 입력한 항목은 그대로)" style="cursor:pointer;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed var(--accent);color:var(--accent)">🔢 수량조정</span>' : '') + '</div><div class="v2autog">';
   (v.prep || []).forEach((g, gi) => {
     const its = g.items || []; const gd = its.filter((t, i) => v.checks['p' + gi + '-' + i]).length;
     h += '<div style="background:var(--bg2);border:1px solid ' + (its.length && gd === its.length ? 'rgba(34,197,94,.5)' : 'var(--border)') + ';border-radius:14px;padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px">' +
@@ -12455,15 +12454,16 @@ function _planTabHTML(card, v, mode, act) {
   let h = '<div class="v2plan"><div class="v2left">';
   if (saved) {
     const td = travelDates[card]; let auto = ''; if (td && td.start) auto = td.end && td.end !== td.start ? td.start + ' ~ ' + td.end : td.start;
-    h += '<div style="margin-bottom:12px"><div class="v2lab" style="margin-bottom:5px">📅 여행 기간' + (auto ? ' <span style="font-weight:600;opacity:.7">(카드 날짜 자동)</span>' : '') + '</div><input type="text" id="ci-dates" placeholder="예: 2027-03-15 ~ 2027-03-18" value="' + _esc2(auto || it.dates || '') + '"' + (auto ? ' readonly title="카드의 출발일·귀국일을 따라가요"' : '') + ' style="width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:16px;box-sizing:border-box">' +
-      '<div class="v2lab" style="margin:10px 0 5px">🗺️ 구글 지도 링크</div><input type="url" id="ci-map-link" placeholder="https://maps.google.com/..." value="' + _esc2(it.mapLink || '') + '" style="width:100%;padding:9px 12px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:15px;box-sizing:border-box"></div>';
+    const _ui = 'width:100%;padding:10px 13px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:15px;box-sizing:border-box;font-family:inherit';
+    h += '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">📅 여행 기간' + (auto ? ' <span style="font-weight:600;opacity:.7;font-size:13px">(카드 날짜 자동)</span>' : '') + '</div><input type="text" id="ci-dates" placeholder="예: 2027-03-15 ~ 2027-03-18" value="' + _esc2(auto || it.dates || '') + '"' + (auto ? ' readonly title="카드의 출발일·귀국일을 따라가요"' : '') + ' style="' + _ui + '"></div>' +
+      '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">🗺️ 구글 지도 링크</div><input type="url" id="ci-map-link" placeholder="https://maps.google.com/..." value="' + _esc2(it.mapLink || '') + '" style="' + _ui + '"></div>';
   }
   h += _fxBoxHTML(v, saved);
-  if (saved) h += _cardLinkBar(card, 'top');
-  h += '<div class="v2lab" style="margin:4px 0 6px">🧭 이동 경로</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + v.days.map((d, i) => '<span class="v2-mapchip" onclick="_v2mapSet(' + i + ')" style="' + _mapChipCss(!_v2dayAll && i === _v2mapDay) + '">DAY ' + d.day + '</span>').join('') + '<span class="v2-mapchip" onclick="_v2dayTab(-1)" style="' + _mapChipCss(_v2dayAll) + '">전체</span></div>' +
+  if (saved) h += _cardLinkBar(card, 'top') + _cardLinkEditor(card);
+  h += '<div class="v2lab" style="margin:0 0 6px">🧭 이동 경로</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + v.days.map((d, i) => '<span class="v2-mapchip" onclick="_v2mapSet(' + i + ')" style="' + _mapChipCss(!_v2dayAll && i === _v2mapDay) + '">DAY ' + d.day + '</span>').join('') + '<span class="v2-mapchip" onclick="_v2dayTab(-1)" style="' + _mapChipCss(_v2dayAll) + '">전체</span></div>' +
     '<div id="v2-map" class="v2mapbox">' + _v2MapInner() + '</div>';
   const all = v.days.flatMap(d => d.items); const need = all.filter(i => !i.time || !i.cost).length;
-  h += '</div><div class="v2right"><div class="v2rhead"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="_v2syncTravel()" title="항공·숙소 탭에서 선택한 항공편과 숙소를 체크인·출발·도착 시간에 맞춰 일정에 넣어요" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">✈️🏨 항공·숙소 반영</button>' + '<button onclick="openSnapshotImport(\'' + String(card).replace(/'/g, "\\'") + '\')" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">📥 JSON 가져오기</button></span>' : '') + '</div>' +
+  h += '</div><div class="v2right"><div class="v2rhead"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="_v2syncTravel()" title="항공·숙소 탭에서 선택한 항공편과 숙소를 체크인·출발·도착 시간에 맞춰 일정에 넣어요" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">✈️🏨 항공·숙소 반영</button></span>' : '') + '</div>' +
     '<div class="v2daytabs" style="display:none">' + v.days.map((d, i) => '<span onclick="_v2dayTab(' + i + ')" class="v2dt' + (!_v2dayAll && i === _v2mapDay ? ' on' : '') + '">DAY ' + d.day + '<small>' + d.items.filter(x => _picked(v, d, x)).length + '</small></span>').join('') + '<span onclick="_v2dayTab(-1)" class="v2dt' + (_v2dayAll ? ' on' : '') + '">전체</span></div>' +
     '<div class="v2row v2head" style="padding:8px ' + (saved ? 44 : 12) + 'px 8px 12px;background:var(--bg3);border-radius:10px;font-size:12px;color:var(--fg2);font-weight:700;margin-bottom:6px"><span>#</span><span>시간</span><span>내용</span><span style="text-align:right">' + (saved ? '실제 / 예산' : '예산(1인)') + '</span></div></div>';
   const _lk = _v2Links(v);
@@ -12521,8 +12521,6 @@ function _planTabHTML(card, v, mode, act) {
         '<div class="v2cost">' + cell1 + '</div></div>' + row2 + row3 +
         (saved ? '<span class="v2x" title="항목 삭제" onclick="_v2delItem(' + di + ',' + ii + ')">✕</span><span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' : '') + '</div>';
     });
-    if (saved && di === 0 && !col) h += _cardLinkBar(card, 'prev');
-    if (saved && di === v.days.length - 1) h += _cardLinkBar(card, 'bottom') + _cardLinkEditor(card);
     h += '</div>';
   });
   if (saved && v.days.length) {
@@ -12953,6 +12951,8 @@ function _noTip(t) { const r = String(t).split(' | ').filter(x => !/팁/.test(x)
 function _toolsHTML(card, v) {
   const c = _toolCountry(card), D = _CTRY[c.name], cur = _curLocal(card);
   let h = '<div style="font-size:13px;color:var(--fg2);margin-bottom:10px">' + (c.flag || '🌐') + ' <b style="color:var(--fg)">' + _esc2(c.name || card) + '</b> 여행 도구' + (D ? '' : ' · 이 나라는 날씨·환율만 지원함') + '</div><div class="tlgrid">';
+  { const sv = _v2ctx && _v2ctx.mode === 'saved', ed = _ED();
+    if ((v.info || []).length || sv) h = h.replace(/<div class="tlgrid">$/, '') + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px"><div class="v2lab">📌 여행 안내</div>' + (sv ? '<button onclick="_v2tripEditToggle()" style="padding:6px 12px;border-radius:9px;border:' + (ed ? 'none' : '1px solid var(--border)') + ';background:' + (ed ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (ed ? '#fff' : 'var(--fg)') + ';font-size:13px;font-weight:800;cursor:pointer">' + (ed ? '✔ 편집 완료' : '✏️ 편집') + '</button>' : '') + '</div><div class="v2tiles">' + (v.info || []).map((t, i) => _infoTile(t, i)).join('') + '</div>' + (ed ? '<div style="margin:-6px 0 12px">' + _eBtn('＋ 안내 카드 추가', '_v2infoAdd()') + '</div>' : '') + '<div style="height:10px"></div><div class="tlgrid">'; }
   h += '<div class="stcard tlh"><div class="stt">🌤️ 현지 날씨</div><div id="tl-wx" style="font-size:12.5px;color:var(--fg2)">불러오는 중…</div></div>';
   const fxCard = '<div class="stcard tlh"><div class="stt">💱 환율</div><div id="tl-fx" data-cur="' + (cur || '') + '" style="font-size:12.5px;color:var(--fg2)">' + (cur ? '불러오는 중…' : '현지 통화를 찾지 못함') + '</div></div>';
   if (D) {
