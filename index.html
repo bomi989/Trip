@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v208</title><!-- v239 -->
+<title>나의 여행 지도 · v209</title><!-- v240 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12307,7 +12307,7 @@ function _v2edit(di, ii, f, val) {
     }
     it.title = nt;
   }
-  else if (f === 'cost') { _setItemCost(_v2ctx.v, it, it.cur, _parseAmt(val, !!it.cur)); }
+  else if (f === 'cost') { const _rg = _parseAmt(val, !!it.cur); const _none = !_rg || (!_rg[0] && !_rg[1]); if (_none) _v2budOpen[it.id] = false; _setItemCost(_v2ctx.v, it, it.cur, _none ? null : _rg); }
   else if (f === 'memo') it.memo = String(val).trim();
   _v2save(); _renderV2(true);
 }
@@ -12488,7 +12488,7 @@ function _planTabHTML(card, v, mode, act) {
       const _uc = x.cur ? (_CURS[x.cur] || x.cur) : '원';
       const actIn = saved && on ? '<span class="v2amt">' + '<b>' + _esc2(x.cur ? _uc : '₩') + '</b><input type="text" inputmode="decimal" placeholder="-" title="실제 지출 금액" value="' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)"></span>' : '';
       const _lkBud = _lk[x.id] && !x.cost;
-      const budShown = saved && (x.cost || x.fx || _lkBud || _v2budOpen[x.id]);
+      const _nz = r => r && (r[0] || r[1]); const budShown = saved && (_nz(x.cost) || _nz(x.fx) || _lkBud || _v2budOpen[x.id]);
       const _nf = n => Math.round(n).toLocaleString(); const _rng = (r, f) => !r || (!r[0] && !r[1]) ? '' : (Math.round(r[0] * 100) === Math.round(r[1] * 100) ? f(r[0]) : f(r[0]) + '~' + f(r[1]));
       const _bnum = _lkBud ? _rng(_lk[x.id], _nf) : (x.cur ? _rng(x.fx, _fxN) : _rng(x.cost, _nf));
       const budIn = '<span class="v2amt v2bud"><b>' + _esc2(x.cur && !_lkBud ? _uc : '₩') + '</b><input data-bid="' + x.id + '" value="' + _esc2(_bnum) + '" placeholder="예산" title="예산 (범위는 2~3처럼)"' + (_lkBud ? ' readonly title="항공·숙소 탭에서 선택한 카드 금액과 연동돼요"' : ' onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)"') + '></span>';
