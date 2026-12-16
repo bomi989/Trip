@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v206</title><!-- v237 -->
+<title>나의 여행 지도 · v207</title><!-- v238 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -2004,9 +2004,10 @@ body {
 .v2drag{opacity:.35}.v2dropb{box-shadow:0 -3px 0 var(--accent)}.v2dropa{box-shadow:0 3px 0 var(--accent)}
 .v2mv{display:inline-flex;gap:2px}.v2mv span{cursor:pointer;padding:0 5px;border-radius:5px;background:var(--bg3);color:var(--fg2);font-size:11px}
 .v2sub{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0 0 0}
-.v2item{position:relative;--ts:144px;--cw:128px}.v2item.v2sv{padding-right:36px}
-.v2item>.v2h{position:absolute;right:10px;bottom:9px;margin:0}
-.v2item>.v2x{position:absolute;right:10px;top:14px;cursor:pointer;padding:3px 6px;line-height:1.2;color:var(--fg2)}
+.v2item{position:relative;--ts:144px;--cw:128px}.v2item.v2sv{padding-right:44px}
+.v2item>.v2h{position:absolute;right:6px;bottom:9px;width:24px;box-sizing:border-box;text-align:center;padding:2px 0;margin:0}
+.v2item>.v2x{position:absolute;right:6px;top:12px;width:24px;box-sizing:border-box;text-align:center;cursor:pointer;padding:3px 0;line-height:1.2;color:var(--fg2)}
+.v2item.v2sv::after{content:"";position:absolute;right:34px;top:10px;bottom:10px;width:1px;background:var(--border);pointer-events:none}
 .v2cost{display:flex;flex-direction:column;gap:4px}.v2cost input{min-width:0}
 .v2sub input[placeholder="메모"],.v2sub>span.v2memo{flex:1 1 130px!important;min-width:110px!important}
 .v2sub2{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 0 var(--ts);font-size:11.5px;color:#f59e0b}
@@ -12451,7 +12452,7 @@ function _planTabHTML(card, v, mode, act) {
   const all = v.days.flatMap(d => d.items); const need = all.filter(i => !i.time || !i.cost).length;
   h += '</div><div class="v2right"><div class="v2rhead"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="_v2syncTravel()" title="항공·숙소 탭에서 선택한 항공편과 숙소를 체크인·출발·도착 시간에 맞춰 일정에 넣어요" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">✈️🏨 항공·숙소 반영</button>' + '<button onclick="openSnapshotImport(\'' + String(card).replace(/'/g, "\\'") + '\')" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">📥 JSON 가져오기</button></span>' : '') + '</div>' +
     '<div class="v2daytabs" style="display:none">' + v.days.map((d, i) => '<span onclick="_v2dayTab(' + i + ')" class="v2dt' + (!_v2dayAll && i === _v2mapDay ? ' on' : '') + '">DAY ' + d.day + '<small>' + d.items.filter(x => _picked(v, d, x)).length + '</small></span>').join('') + '<span onclick="_v2dayTab(-1)" class="v2dt' + (_v2dayAll ? ' on' : '') + '">전체</span></div>' +
-    '<div class="v2row v2head" style="padding:8px ' + (saved ? 36 : 12) + 'px 8px 12px;background:var(--bg3);border-radius:10px;font-size:12px;color:var(--fg2);font-weight:700;margin-bottom:6px"><span>#</span><span>시간</span><span>내용</span><span style="text-align:right">' + (saved ? '실제 / 예산' : '예산(1인)') + '</span></div></div>';
+    '<div class="v2row v2head" style="padding:8px ' + (saved ? 44 : 12) + 'px 8px 12px;background:var(--bg3);border-radius:10px;font-size:12px;color:var(--fg2);font-weight:700;margin-bottom:6px"><span>#</span><span>시간</span><span>내용</span><span style="text-align:right">' + (saved ? '실제 / 예산' : '예산(1인)') + '</span></div></div>';
   const _lk = _v2Links(v);
   v.days.forEach((d, di) => {
     if (!_v2dayAll && di !== _v2mapDay) return;
