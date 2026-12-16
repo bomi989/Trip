@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v198</title><!-- v229 -->
+<title>나의 여행 지도 · v199</title><!-- v230 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -2003,7 +2003,8 @@ body {
 .v2h{cursor:grab;touch-action:none;padding:2px 8px;border-radius:6px;background:var(--bg3);color:var(--fg2);font-size:15px;line-height:1;user-select:none;-webkit-user-select:none}
 .v2drag{opacity:.35}.v2dropb{box-shadow:0 -3px 0 var(--accent)}.v2dropa{box-shadow:0 3px 0 var(--accent)}
 .v2mv{display:inline-flex;gap:2px}.v2mv span{cursor:pointer;padding:0 5px;border-radius:5px;background:var(--bg3);color:var(--fg2);font-size:11px}
-.v2sub{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0 0 0}
+.v2sub{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0 0 0;position:relative;padding-right:26px}
+.v2sub .v2x{position:absolute;right:2px;top:2px;cursor:pointer;padding:3px 6px;line-height:1.2}
 .v2sub input[placeholder="메모"]{margin-left:68px}
 .v2sub input[placeholder="메모"],.v2sub>span.v2memo{flex:1 1 100%!important;min-width:0!important;order:9}
 .v2sub select{padding:2px 1px!important}.v2sub select[title^="A안"]{width:58px}
@@ -12478,7 +12479,7 @@ function _planTabHTML(card, v, mode, act) {
         (saved ? _timeSel('_v2edit(' + di + ',' + ii + ',\'time\',_tsv(this))', x.time) : '<span style="text-align:center;font-size:13px">' + _esc2(x.time || '') + '</span>') +
         '<input value="' + _esc2(x.title) + '" onchange="_v2edit(' + di + ',' + ii + ',\'title\',this.value)" style="' + inp + 'width:100%;font-weight:700"' + dis + '>' +
         (_lk[x.id] && !x.cost ? '<div class="v2cost"><input value="' + _esc2(_wonF(_lk[x.id][0], _lk[x.id][1])) + '" readonly title="항공·숙소 탭에서 선택한 카드 금액과 연동돼요" style="' + inp + 'text-align:right;width:100%;color:var(--accent);font-weight:800;border-style:dashed"></div></div>' : '<div class="v2cost"><input value="' + _esc2(costStr) + '" placeholder="-" onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)" style="' + inp + 'text-align:right;width:100%"' + dis + '></div></div>') +
-        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)' + (saved ? '' : ';margin-left:38px') + '">' + (saved ? '<span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' + moreBtn : '') + (bare ? mapLink : alt + altSel + catSel + mapLink + prep + curSel + conv) + (hideMemo ? '' : saved ? '<input value="' + _esc2(_memoShort(x.memo)) + '" title="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span class="v2memo" style="font-size:11.5px">' + _esc2(_memoShort(x.memo)) + '</span>') + (bare ? '' : actIn) + (saved ? '<span onclick="_v2delItem(' + di + ',' + ii + ')" style="cursor:pointer;padding:0 4px">✕</span>' : '') + '</div></div>';
+        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)' + (saved ? '' : ';margin-left:38px') + '">' + (saved ? '<span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' + moreBtn : '') + (bare ? mapLink : alt + altSel + catSel + mapLink + prep + curSel + conv) + (hideMemo ? '' : saved ? '<input value="' + _esc2(_memoShort(x.memo)) + '" title="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span class="v2memo" style="font-size:11.5px">' + _esc2(_memoShort(x.memo)) + '</span>') + (bare ? '' : actIn) + (saved ? '<span class="v2x" onclick="_v2delItem(' + di + ',' + ii + ')" style="cursor:pointer;padding:0 4px">✕</span>' : '') + '</div></div>';
     });
     h += '</div>';
   });
