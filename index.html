@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v216</title><!-- v247 -->
+<title>나의 여행 지도 · v217</title><!-- v248 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11003,7 +11003,7 @@ function _budgetHTML(card, v) {
   Object.keys(B.days).sort((a, b) => _DAYSORT(a) - _DAYSORT(b)).forEach(k => { h += row(k === '준비' ? '🧳 사전 준비' : k, B.days[k]); });
   if (B.extras.length) {
     h += '<div style="font-size:13px;font-weight:800;margin:16px 0 4px">계획 외 지출 <span style="font-weight:400;color:var(--fg2);font-size:11px">(' + B.extras.length + '건)</span></div>';
-    B.extras.forEach(e => { h += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 4px;border-top:1px solid var(--border)"><span>' + _esc2(e.day || '') + ' · ' + _esc2(e.name) + '</span><b>' + (parseInt(e.krw) || 0).toLocaleString() + '원</b></div>'; });
+    B.extras.forEach(e => { h += '<div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 4px;border-top:1px solid var(--border)"><span>' + _esc2(e.day || '') + ' · ' + _esc2(e.name) + (e.cat && _CATS[e.cat] ? ' <span style="margin-left:6px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--bg3);color:var(--fg2)">' + _CATS[e.cat][0] + ' ' + _CATS[e.cat][1] + '</span>' : '') + '</span><b>' + (parseInt(e.krw) || 0).toLocaleString() + '원</b></div>'; });
   }
   return h;
 }
@@ -11842,7 +11842,7 @@ function _renderV2(keepScroll) {
     '<button class="v2bbtn" style="' + bs + 'background:#fff;color:#111" onclick="_v2editInPlan()">PLAN</button>' +
     '<button class="v2bbtn" style="' + bs + 'background:#fff;color:#111" onclick="openTimeBudgetAI()">AI 예산</button>' +
     '<button class="v2bbtn" style="' + bs + 'background:#fff;color:#111" onclick="openActualAI()">경비 등록</button>' +
-    '<button class="v2bbtn" style="' + bs + 'background:#fff;color:#111" onclick="openLedger(_v2ctx.card);switchLedgerTab(\'budget\')">실제 vs 예산</button></div>';
+    '<button class="v2bbtn" style="' + bs + 'background:#fff;color:#111" onclick="openLedger(_v2ctx.card);switchLedgerTab(\'budget\')">예산 vs 실제</button></div>';
   h += '</div>';
   const barH = h; h = mainH;
   const bar = document.getElementById('ci-ai-bar'); if (bar) bar.innerHTML = _fs(barH, 1.155);
