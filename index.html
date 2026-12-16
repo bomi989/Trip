@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v215</title><!-- v246 -->
+<title>나의 여행 지도 · v216</title><!-- v247 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10722,14 +10722,14 @@ function _lkGo(card) {
   openCityItinerary(card);
   setTimeout(() => { const b = document.getElementById('ci-body'); if (b) b.scrollTop = 0; const bx = document.getElementById('ci-box'); if (bx) bx.scrollTop = 0; }, 60);
 }
-function _cardLinkBar(card, pos) {
+function _cardLinkBar(card, pos, withEd) {
   const L = _lkOf(card); if (!L.prev && !L.next) return '';
   const e = _esc2;
   const btn = (c, label, bg) => '<button data-card="' + e(c) + '" onclick="_lkGo(this.dataset.card)" style="width:100%;text-align:left;padding:11px 13px;border-radius:11px;border:1px solid var(--accent);background:' + bg + ';color:var(--accent);font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">' + label + '</button>';
   if (pos === 'top') {
     const R = _lkRanges(_lkChain(card));
-    let h = '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">🧭 이어서 여행한 도시</div><div style="padding:10px 13px;border:1px solid var(--border);border-radius:10px;background:var(--bg3);display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
-      R.map((x, i) => (i ? '<span style="color:var(--fg2)">→</span>' : '') + '<span ' + (x.card === card ? '' : 'data-card="' + e(x.card) + '" onclick="_lkGo(this.dataset.card)" ') + 'style="font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:' + (x.card === card ? 'default' : 'pointer') + ';border:1px solid ' + (x.card === card ? 'var(--accent)' : 'var(--border)') + ';background:' + (x.card === card ? 'var(--accent)' : 'var(--bg2)') + ';color:' + (x.card === card ? '#fff' : 'var(--fg)') + '">' + e(x.card) + (x.s != null && x.e != null ? ' <small style="opacity:.85;font-weight:700">Day' + x.s + '~' + x.e + '</small>' : '') + '</span>').join('') + '</div></div>';
+    let h = '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">🧭 이어서 여행한 도시</div><div style="padding:10px 13px;border:1px solid var(--border);border-radius:10px;background:var(--bg3)"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
+      R.map((x, i) => (i ? '<span style="color:var(--fg2)">→</span>' : '') + '<span ' + (x.card === card ? '' : 'data-card="' + e(x.card) + '" onclick="_lkGo(this.dataset.card)" ') + 'style="font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:' + (x.card === card ? 'default' : 'pointer') + ';border:1px solid ' + (x.card === card ? 'var(--accent)' : 'var(--border)') + ';background:' + (x.card === card ? 'var(--accent)' : 'var(--bg2)') + ';color:' + (x.card === card ? '#fff' : 'var(--fg)') + '">' + e(x.card) + (x.s != null && x.e != null ? ' <small style="opacity:.85;font-weight:700">Day' + x.s + '~' + x.e + '</small>' : '') + '</span>').join('') + '</div>' + (withEd ? _cardLinkEditor(card, true) : '') + '</div></div>';
     return h;
   }
   return '';
@@ -10771,12 +10771,12 @@ async function _rowsToV2(card) {
     openCityItinerary(card);
   } catch (e) { console.warn(e); _showToast('변환 실패: ' + (e.message || e), '#ef4444'); }
 }
-function _cardLinkEditor(card) {
+function _cardLinkEditor(card, inner) {
   const L = _lkOf(card), e = _esc2;
   const names = _allCardNames().filter(x => x !== card).sort((a, b) => a.localeCompare(b, 'ko'));
   const opts = sel => '<option value="">없음</option>' + names.map(x => '<option value="' + e(x) + '"' + (x === sel ? ' selected' : '') + '>' + e(x) + '</option>').join('');
   const s = 'width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;font-family:inherit';
-  return '<details data-card="' + e(card) + '" id="lk-editor" style="margin:0 0 18px;border:1px solid var(--border);border-radius:10px;background:var(--bg3);padding:0 13px"><summary style="cursor:pointer;padding:10px 0;font-size:14px;font-weight:800">🔗 이어지는 여행 카드</summary>' +
+  return '<details data-card="' + e(card) + '" id="lk-editor" style="' + (inner ? 'margin:10px 0 0;border-top:1px solid var(--border);padding:0' : 'margin:0 0 18px;border:1px solid var(--border);border-radius:10px;background:var(--bg3);padding:0 13px') + '"><summary style="cursor:pointer;padding:' + (inner ? '10px 0 0' : '10px 0') + ';font-size:14px;font-weight:800">🔗 이어지는 여행 카드</summary>' +
     '<div style="padding:2px 0 13px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><div style="font-size:12px;color:var(--fg2);margin-bottom:4px">이전 카드</div><select id="lk-prev" style="' + s + '">' + opts(L.prev) + '</select></div>' +
     '<div><div style="font-size:12px;color:var(--fg2);margin-bottom:4px">다음 카드</div><select id="lk-next" style="' + s + '">' + opts(L.next) + '</select></div></div>' +
     '<button onclick="_lkSaveEditor()" style="margin-top:10px;width:100%;padding:10px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:14px;font-weight:800;cursor:pointer">연결 저장</button></div></details>';
@@ -11209,13 +11209,13 @@ function _v2bulkFx() {
 }
 function _fxBoxHTML(v, saved) {
   const used = [...new Set(v.days.flatMap(d => d.items.map(i => i.cur).filter(Boolean)))];
-  const sec = body => '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">💱 환율</div><div style="padding:10px 13px;border:1px solid var(--border);border-radius:10px;background:var(--bg3)">' + body + '</div></div>';
+  const sec = body => '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">💱 환율</div><div style="padding:9px 13px;border:1px solid var(--border);border-radius:10px;background:var(--bg3)">' + body + '</div></div>';
   const bulk = saved ? _fxBulkHTML(v, _v2ctx.card) : '';
-  if (!used.length) return saved ? sec('<div style="font-size:13px;color:var(--fg2);line-height:1.6">외화 결제 항목이 있으면 환율 입력칸이 생겨요.</div>' + bulk) : '';
+  if (!used.length) return '';
   let h = '';
   used.forEach(c => {
     const rt = (v.rates || {})[c]; const n = v.days.flatMap(d => d.items).filter(i => i.cur === c && i.fx);
-    h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:14px"><b>1 ' + c + (_CURN[c] ? '(' + _CURN[c] + ')' : '') + ' =</b><input type="text" inputmode="decimal" value="' + (rt || '') + '" placeholder="비워둠" ' + (saved ? '' : 'disabled ') + 'onchange="_v2setRate(\'' + c + '\',this.value)" style="width:110px;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--fg);font-size:14px;text-align:right;font-family:inherit"><b>원</b>' +
+    h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;font-size:14px"><b>1 ' + c + (_CURN[c] ? '(' + _CURN[c] + ')' : '') + ' =</b><input type="text" inputmode="decimal" value="' + (rt || '') + '" placeholder="비워둠" ' + (saved ? '' : 'disabled ') + 'onchange="_v2setRate(\'' + c + '\',this.value)" style="width:110px;padding:4px 9px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--fg);font-size:14px;text-align:right;font-family:inherit"><b>원</b>' +
       (rt ? '<span style="font-size:12px;color:#22c55e;font-weight:700">✓ ' + n.length + '개 항목 환산됨</span>' : '<span style="font-size:12px;color:#f59e0b;font-weight:700">입력하면 ' + n.length + '개 항목이 원화 예산에 반영돼요</span>') + '</div>';
   });
   return sec(h);
@@ -12464,7 +12464,7 @@ function _planTabHTML(card, v, mode, act) {
       '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">🗺️ 구글 지도 링크</div><input type="url" id="ci-map-link" placeholder="https://maps.google.com/..." value="' + _esc2(it.mapLink || '') + '" style="' + _ui + '"></div>';
   }
   h += _fxBoxHTML(v, saved);
-  if (saved) h += _cardLinkBar(card, 'top') + _cardLinkEditor(card);
+  if (saved) { const _lb = _cardLinkBar(card, 'top', true); h += _lb || _cardLinkEditor(card); }
   h += '<div class="v2lab" style="margin:0 0 6px">🧭 이동 경로</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + v.days.map((d, i) => '<span class="v2-mapchip" onclick="_v2mapSet(' + i + ')" style="' + _mapChipCss(!_v2dayAll && i === _v2mapDay) + '">DAY ' + d.day + '</span>').join('') + '<span class="v2-mapchip" onclick="_v2dayTab(-1)" style="' + _mapChipCss(_v2dayAll) + '">전체</span></div>' +
     '<div id="v2-map" class="v2mapbox">' + _v2MapInner() + '</div>';
   const all = v.days.flatMap(d => d.items); const need = all.filter(i => !i.time || !i.cost).length;
