@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v224</title><!-- v255 -->
+<title>나의 여행 지도 · v225</title><!-- v256 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10932,7 +10932,7 @@ function _costLines(v) {
   else { const fp = (v.picks || {}).f || 0, f = (v.flights || [])[fp]; if (f && f.cost) L.push({ pid: 'flight', cat: 'flight', day: '준비', title: '항공권 ' + (f.label || f.route || ''), min: f.cost[0], max: f.cost[1] }); }
   (v.stays || []).forEach((s, i) => {
     const o = (s.options || [])[(v.picks || {})['s' + i] || 0];
-    if (o && o.cost) L.push({ pid: 'stay' + i, cat: 'hotel', day: '준비', title: '숙소 ' + (s.area || '') + ' ' + (o.name || ''), min: o.cost[0] * (o.rooms || 1) * (s.nights || 1) / ppl, max: o.cost[1] * (o.rooms || 1) * (s.nights || 1) / ppl });
+    if (o && o.cost && !(v.days || []).some(d => (d.items || []).some(it => it.id === 'stay' + i && it.cost))) L.push({ pid: 'stay' + i, cat: 'hotel', day: '준비', title: '숙소 ' + (s.area || '') + ' ' + (o.name || ''), min: o.cost[0] * (o.rooms || 1) * (s.nights || 1) / ppl, max: o.cost[1] * (o.rooms || 1) * (s.nights || 1) / ppl });
   });
   (v.days || []).forEach(d => (d.items || []).forEach(it => {
     if (it.cost && _picked(v, d, it)) L.push({ pid: it.id, cat: it.cat || 'etc', day: 'DAY' + d.day, title: it.title, min: it.cost[0], max: it.cost[1] });
@@ -11081,6 +11081,25 @@ function _v2travelWanted(v) {
   });
   return out;
 }
+// 자동으로 들어간 숙소 체크인 항목에 예산(1인 숙박 합계)·준비 칩을 채우고, 숙소 경비(stayN)와 같은 항목으로 묶는다
+function _v2stayFix(v) {
+  let ch = false; const ppl = v.people || 1;
+  (v.stays || []).forEach((st, i) => {
+    const o = (st.options || [])[(v.picks || {})['s' + i] || 0]; const nid = 'stay' + i;
+    (v.days || []).forEach(d => (d.items || []).forEach(it => {
+      if (it.auto !== 'st' + i + 'i') return;
+      const k = (o && o.cost) ? (o.rooms || 1) * (st.nights || 1) / ppl : 0;
+      const want = k ? [Math.round(o.cost[0] * k), Math.round(o.cost[1] * k)] : null;
+      if (want && JSON.stringify(it.cost) !== JSON.stringify(want)) { it.cost = want; ch = true; }
+      if (!it.prep) { it.prep = true; ch = true; }
+      if (it.id !== nid && !v.days.some(dd => dd.items.some(x => x.id === nid))) {
+        if (v.checks && v.checks[it.id]) { v.checks[nid] = true; delete v.checks[it.id]; }
+        it.id = nid; ch = true;
+      }
+    }));
+  });
+  return ch;
+}
 function _v2syncTravel(silent) {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return 0;
   const v = _v2ctx.v, want = _v2travelWanted(v), keys = {}; want.forEach(w => keys[w.key] = w);
@@ -11105,7 +11124,7 @@ function _v2syncTravel(silent) {
       const arr = v.days[di].items; let pos = arr.length; for (let k = 0; k < arr.length; k++) if (arr[k].time && arr[k].time > w.time) { pos = k; break; } arr.splice(pos, 0, ni); add++;
     }
   });
-  _v2save(); _renderV2(true);
+  _v2stayFix(v); _v2save(); _renderV2(true);
   if (!silent) _showToast(add + upd + del ? '✅ 항공·숙소를 일정에 반영했어요 (추가 ' + add + ' · 수정 ' + upd + (del ? ' · 삭제 ' + del : '') + ')' : (want.length ? '이미 모두 반영돼 있어요' : '반영할 항공·숙소 정보가 없어요 (항공·숙소 탭에서 선택해 주세요)'), add + upd + del ? '#34d399' : '#f59e0b');
   return add + upd + del;
 }
@@ -11821,6 +11840,7 @@ function _renderV2(keepScroll) {
   const { card, v, mode } = _v2ctx;
   const body = document.getElementById('ci-body'); const _sq = s => { const e = body.querySelector(s); return e ? e.scrollTop : 0; }; const sc = [body.scrollTop, _sq('.v2left'), _sq('.v2right')];
   _fixLegacyFlightActual(card, v);
+  if (mode === 'saved' && _v2stayFix(v)) { try { _v2save(); } catch (e) {} }
   const act = {}; _actualItems(card).forEach(a => { if (a.pid) act[a.pid] = a; });
   const tabs = [['plan', '📅 일정'], ['trip', '✈️ 항공·숙소'], ['prep', '🎒 준비물'], ['tools', '🧰 도구']];
   const tabsH = '<div style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto">' + tabs.map(t => '<button onclick="_v2tabSet(\'' + t[0] + '\')" style="flex:1;white-space:nowrap;padding:8px 6px;border-radius:10px;border:1px solid ' + (_v2tab === t[0] ? 'var(--accent)' : 'var(--border)') + ';background:' + (_v2tab === t[0] ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (_v2tab === t[0] ? '#fff' : 'var(--fg)') + ';font-size:12.5px;font-weight:800;cursor:pointer">' + t[1] + '</button>').join('') + '</div>';
