@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v195</title><!-- v226 -->
+<title>나의 여행 지도 · v196</title><!-- v227 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11946,7 +11946,7 @@ function _setActualRaw(card, pid, n, meta) {
   saveUserLedger(card, u);
 }
 var _v2openSet = {};
-function _v2openTog(id) { _v2openSet[id] = !_v2openSet[id]; _renderV2(true); }
+function _v2openTog(id, open) { _v2openSet[id] = !!open; _renderV2(true); }
 function _commaStr(v) { const t = String(v).replace(/[^\d.]/g, ''); if (!t) return ''; const i = t.indexOf('.'); const a = i < 0 ? t : t.slice(0, i), b = i < 0 ? '' : '.' + t.slice(i + 1).replace(/\./g, ''); return (a.replace(/\B(?=(\d{3})+(?!\d))/g, ',') || (b ? '0' : '')) + b; }
 function _commaIn(el) { const pos = el.selectionStart, old = el.value; const dg = old.slice(0, pos).replace(/[^\d.]/g, '').length; const nv = _commaStr(old); if (nv === old) return; el.value = nv; let c = 0, k = 0; for (; k < nv.length && c < dg; k++) if (/[\d.]/.test(nv[k])) c++; try { el.setSelectionRange(k, k); } catch (e) {} }
 function _v2actual(pid, val) {
@@ -12466,8 +12466,8 @@ function _planTabHTML(card, v, mode, act) {
       const catSel = saved ? '<select onchange="_v2setCat(' + di + ',' + ii + ',this.value)" title="가계부 분류" style="' + _sel + 'color:' + c[2] + '">' + Object.keys(_CATS).map(k => '<option value="' + k + '"' + ((x.cat || 'etc') === k ? ' selected' : '') + '>' + _CATS[k][0] + ' ' + _CATS[k][1] + '</option>').join('') + '</select>' : '<span style="color:' + c[2] + '">' + c[0] + '</span>';
       const _altSelH = '<select onchange="_v2setAlt(' + di + ',' + ii + ',this.value)" title="A안: 새 묶음 시작 · B/C안: 바로 위 항목의 대안(둘 중 하나만 예산에 반영돼요)" style="' + (x.alt ? 'position:absolute;inset:0;width:100%!important;height:100%;opacity:0;cursor:pointer;' : _sel + 'color:var(--fg2);') + '">' + [['', 'A/B안 없음'], ['A', 'A안'], ['B', 'B안'], ['C', 'C안']].map(o => '<option value="' + o[0] + '"' + ((x.alt || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
       const altSel = saved ? (x.alt ? '<span title="안 변경" style="position:relative;display:inline-block;width:16px;text-align:center;color:var(--fg2);font-size:10px;cursor:pointer">▾' + _altSelH + '</span>' : _altSelH) : '';
-      const _empty = !x.cost && !x.fx && !x.alt && !x.cur && !x.prep && !a && (!x.cat || x.cat === 'etc') && !(_lk[x.id]); const bare = _empty && !_v2openSet[x.id];
-      const moreBtn = saved && _empty ? '<span onclick="_v2openTog(\'' + x.id + '\')" title="' + (bare ? '경비·분류·A/B안 칸 펼치기' : '빈 칸 접기') + '" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;border:1px dashed var(--border);color:var(--fg2);opacity:.8">' + (bare ? '＋ 상세' : '접기') + '</span>' : '';
+      const _empty = !x.cost && !x.fx && !x.alt && !x.cur && !x.prep && !a && (!x.cat || x.cat === 'etc') && !(_lk[x.id]); const _os = _v2openSet[x.id]; const bare = _os === undefined ? _empty : !_os;
+      const moreBtn = saved ? '<span onclick="_v2openTog(\'' + x.id + '\',' + (bare ? 'true' : 'false') + ')" title="' + (bare ? '경비·분류·A/B안 칸 펼치기' : '이 칸들 접기') + '" style="cursor:pointer;font-size:11px;padding:2px 8px;border-radius:6px;border:1px dashed var(--border);color:var(--fg2);opacity:.85">' + (bare ? '＋ 상세' : '접기') + '</span>' : '';
       const aVal = a ? (x.cur ? (a.fxcur === x.cur ? a.fxamt : '') : a.krw) : '';
       const actIn = saved && on ? '<input type="text" inputmode="decimal" placeholder="실제(' + (x.cur ? (_CURS[x.cur] || x.cur) : '원') + ')" value="' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)" style="width:118px;padding:4px 7px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:11.5px;text-align:right;font-family:inherit">' : '';
       h += _legConn(card, v, d, ii, nm);
@@ -12475,7 +12475,7 @@ function _planTabHTML(card, v, mode, act) {
         (saved ? _timeSel('_v2edit(' + di + ',' + ii + ',\'time\',_tsv(this))', x.time) : '<span style="text-align:center;font-size:13px">' + _esc2(x.time || '') + '</span>') +
         '<input value="' + _esc2(x.title) + '" onchange="_v2edit(' + di + ',' + ii + ',\'title\',this.value)" style="' + inp + 'width:100%;font-weight:700"' + dis + '>' +
         (_lk[x.id] && !x.cost ? '<div class="v2cost"><input value="' + _esc2(_wonF(_lk[x.id][0], _lk[x.id][1])) + '" readonly title="항공·숙소 탭에서 선택한 카드 금액과 연동돼요" style="' + inp + 'text-align:right;width:100%;color:var(--accent);font-weight:800;border-style:dashed"></div></div>' : '<div class="v2cost"><input value="' + _esc2(costStr) + '" placeholder="-" onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)" style="' + inp + 'text-align:right;width:100%"' + dis + '></div></div>') +
-        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)">' + (saved ? '<span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' : '') + (bare ? mapLink : alt + altSel + catSel + mapLink + prep + curSel + conv) + (saved ? '<input value="' + _esc2(_memoShort(x.memo)) + '" title="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span class="v2memo" style="font-size:11.5px">' + _esc2(_memoShort(x.memo)) + '</span>') + (bare ? '' : actIn) + (saved ? moreBtn + '<span onclick="_v2delItem(' + di + ',' + ii + ')" style="cursor:pointer;padding:0 4px">✕</span>' : '') + '</div></div>';
+        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)">' + (saved ? '<span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' + moreBtn : '') + (bare ? mapLink : alt + altSel + catSel + mapLink + prep + curSel + conv) + (saved ? '<input value="' + _esc2(_memoShort(x.memo)) + '" title="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span class="v2memo" style="font-size:11.5px">' + _esc2(_memoShort(x.memo)) + '</span>') + (bare ? '' : actIn) + (saved ? '<span onclick="_v2delItem(' + di + ',' + ii + ')" style="cursor:pointer;padding:0 4px">✕</span>' : '') + '</div></div>';
     });
     h += '</div>';
   });
