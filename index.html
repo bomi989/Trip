@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v200</title><!-- v231 -->
+<title>나의 여행 지도 · v201</title><!-- v232 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11951,7 +11951,8 @@ function _setActualRaw(card, pid, n, meta) {
   if (n > 0) { if (idx >= 0) { const o = Object.assign({}, u.items[idx], rec); if (!meta.fxcur) { delete o.fxcur; delete o.fxamt; } u.items[idx] = o; } else u.items.push(rec); } else if (idx >= 0) u.items.splice(idx, 1);
   saveUserLedger(card, u);
 }
-var _v2openSet = {};
+var _v2openSet = {}, _v2memoOpen = {};
+function _v2memoOn(id) { _v2memoOpen[id] = true; _renderV2(true); setTimeout(() => { const e = document.querySelector('input[data-mid="' + id + '"]'); if (e) e.focus(); }, 30); }
 function _v2openTog(id, open) { _v2openSet[id] = !!open; _renderV2(true); }
 function _commaStr(v) { const t = String(v).replace(/[^\d.]/g, ''); if (!t) return ''; const i = t.indexOf('.'); const a = i < 0 ? t : t.slice(0, i), b = i < 0 ? '' : '.' + t.slice(i + 1).replace(/\./g, ''); return (a.replace(/\B(?=(\d{3})+(?!\d))/g, ',') || (b ? '0' : '')) + b; }
 function _commaIn(el) { const pos = el.selectionStart, old = el.value; const dg = old.slice(0, pos).replace(/[^\d.]/g, '').length; const nv = _commaStr(old); if (nv === old) return; el.value = nv; let c = 0, k = 0; for (; k < nv.length && c < dg; k++) if (/[\d.]/.test(nv[k])) c++; try { el.setSelectionRange(k, k); } catch (e) {} }
@@ -12422,7 +12423,7 @@ async function _v2MapRender(day, open) {
     stops.forEach(s => {
       b.extend({ lat: s.lat, lng: s.lng });
       const m = new google.maps.Marker({ position: { lat: s.lat, lng: s.lng }, map, title: s.it.title, label: { text: String(s.n), color: '#fff', fontWeight: '700', fontSize: '12px' } });
-      m.addListener('click', () => { info.setContent('<div style="color:#111;font-family:sans-serif;font-size:13px;font-weight:700;max-width:220px">' + s.n + '. ' + _esc2(s.it.title) + (s.it.time ? '<div style="font-weight:400;font-size:12px">' + _esc2(s.it.time) + '</div>' : '') + '</div>'); info.open({ map, anchor: m }); });
+      m.addListener('click', () => { const gu = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((_v2ctx.v.city || '') + ' ' + (s.it.place || s.it.title)) + (s.it.pid && s.it.pid !== '-' ? '&query_place_id=' + encodeURIComponent(s.it.pid) : ''); info.setContent('<div style="color:#111;font-family:sans-serif;font-size:13px;font-weight:700;max-width:230px">' + s.n + '. ' + _esc2(s.it.title) + (s.it.time ? '<div style="font-weight:400;font-size:12px">' + _esc2(s.it.time) + '</div>' : '') + (s.it.place && s.it.place !== s.it.title ? '<div style="font-weight:400;font-size:12px;color:#444">' + _esc2(s.it.place) + '</div>' : '') + '<a href="' + gu + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#1a73e8;text-decoration:none">구글 지도에서 보기 ↗</a></div>'); info.open({ map, anchor: m }); });
     });
     if (stops.length > 1) { new google.maps.Polyline({ path: stops.map(s => ({ lat: s.lat, lng: s.lng })), map, strokeColor: '#6c8ef5', strokeOpacity: .9, strokeWeight: 4, geodesic: true }); map.fitBounds(b, 50); }
     _v2gm = map;
@@ -12461,7 +12462,7 @@ function _planTabHTML(card, v, mode, act) {
       const _pc = saved ? 'cursor:pointer;' : '';
       const badge = bs0 ? (bs0.lat != null ? '<span ' + (saved ? 'onclick="_v2pinOff(\'' + x.id + '\')" ' : '') + 'title="누르면 지도 좌표를 사용하지 않아요 (회색 원으로 변경)" style="' + bd + _pc + 'background:#ea4335;color:#fff">' + bs0.n + '</span>' : '<span ' + (saved ? 'onclick="_v2pinOff(\'' + x.id + '\')" ' : '') + 'title="지도 좌표를 아직 못 찾았어요 (구글 지도에서 찾는 중이거나 검색 실패). 누르면 좌표를 사용하지 않아요" style="' + bd + _pc + 'border:2px dashed #ea4335;color:#ea4335">' + bs0.n + '</span>') : '<span ' + (saved ? 'onclick="_v2pinLink(\'' + x.id + '\')" ' : '') + 'title="' + (saved ? '누르면 장소를 검색해 연결해요' : '') + '" style="' + bd + _pc + 'border:2px solid var(--border);color:var(--fg2)"></span>';
       const alt = x.alt ? '<span onclick="_v2pick(\'' + d.day + '|' + _esc2(x.group) + '\',\'' + x.alt + '\')" style="cursor:pointer">' + _chip(on, x.alt + '안', '') + '</span>' : '';
-      const mapLink = x.place && bs0 ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((v.city || '') + ' ' + x.place) + '" target="_blank" rel="noopener" style="text-decoration:none">🗺️</a>' : '';
+      const mapLink = ''; // 지도 아이콘은 이동 경로 지도의 번호(마커)를 눌러 구글 지도로 연결
       const prep = x.prep ? '<span onclick="_v2check(\'' + x.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;background:' + (v.checks[x.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[x.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[x.id] ? '준비완료' : '준비필요') + '</span>' + (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="준비필요 표시 해제" style="cursor:pointer;font-size:11px;color:var(--fg2);padding:0 2px">✕</span>' : '') : (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="사전 예약·준비가 필요한 항목으로 표시" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;border:1px dashed var(--border);color:var(--fg2);opacity:.75">＋ 준비</span>' : '');
       const a = act[x.id];
       const costStr = x.cur ? (x.fx ? _fxR(x.cur, x.fx[0], x.fx[1]) : '') : (x.cost ? _wonF(x.cost[0], x.cost[1]) : '');
@@ -12474,7 +12475,8 @@ function _planTabHTML(card, v, mode, act) {
       const altSel = saved ? (x.alt ? '<span title="안 변경" style="position:relative;display:inline-block;width:16px;text-align:center;color:var(--fg2);font-size:10px;cursor:pointer">▾' + _altSelH + '</span>' : _altSelH) : '';
       const _empty = !x.cost && !x.fx && !x.alt && !x.cur && !x.prep && !a && (!x.cat || x.cat === 'etc') && !(_lk[x.id]); const _os = _v2openSet[x.id]; const bare = _os === undefined ? _empty : !_os;
       const moreBtn = saved ? '<span onclick="_v2openTog(\'' + x.id + '\',' + (bare ? 'true' : 'false') + ')" title="' + (bare ? '경비·분류·A/B안·메모 펼치기' : '접기 (경비·분류·A/B안·메모 숨김)') + '" style="cursor:pointer;padding:2px 8px;border-radius:6px;background:var(--bg3);color:var(--fg2);font-size:13px;font-weight:800;line-height:1.2;user-select:none;-webkit-user-select:none">' + (bare ? '›' : '∨') + '</span>' : '';
-      const hideMemo = _os === false;
+      const hideMemo = _os === false || (!x.memo && !_v2memoOpen[x.id]);
+      const memoChip = saved && !x.memo && !_v2memoOpen[x.id] && _os !== false ? '<span onclick="_v2memoOn(\'' + x.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;border:1px dashed var(--border);color:var(--fg2);opacity:.75">＋ 메모</span>' : '';
       const aVal = a ? (x.cur ? (a.fxcur === x.cur ? a.fxamt : '') : a.krw) : '';
       const actIn = saved && on ? '<input type="text" inputmode="decimal" placeholder="실제(' + (x.cur ? (_CURS[x.cur] || x.cur) : '원') + ')" value="' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)" style="' + inp + 'text-align:right;width:100%;font-weight:800">' : '';
       h += _legConn(card, v, d, ii, nm);
@@ -12482,7 +12484,7 @@ function _planTabHTML(card, v, mode, act) {
         (saved ? _timeSel('_v2edit(' + di + ',' + ii + ',\'time\',_tsv(this))', x.time) : '<span style="text-align:center;font-size:13px">' + _esc2(x.time || '') + '</span>') +
         '<input value="' + _esc2(x.title) + '" onchange="_v2edit(' + di + ',' + ii + ',\'title\',this.value)" style="' + inp + 'width:100%;font-weight:700"' + dis + '>' +
         '<div class="v2cost">' + actIn + (_lk[x.id] && !x.cost ? '<input value="' + _esc2(_wonF(_lk[x.id][0], _lk[x.id][1])) + '" readonly title="항공·숙소 탭에서 선택한 카드 금액과 연동돼요" style="' + inp + 'text-align:right;width:100%;color:var(--accent);font-weight:800;border-style:dashed;font-size:12px">' : '<input value="' + _esc2(costStr) + '" placeholder="' + (actIn ? '예산' : '-') + '" title="예산" onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)" style="' + inp + 'text-align:right;width:100%;font-size:12px;color:var(--fg2)"' + dis + '>') + '</div></div>' +
-        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)' + (saved ? '' : ';margin-left:38px') + '">' + (saved ? '<span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' + moreBtn : '') + (bare ? mapLink : alt + altSel + catSel + mapLink + prep + curSel + conv) + (hideMemo ? '' : saved ? '<input value="' + _esc2(_memoShort(x.memo)) + '" title="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span class="v2memo" style="font-size:11.5px">' + _esc2(_memoShort(x.memo)) + '</span>') + '</div>' + (saved ? '<span class="v2x" title="항목 삭제" onclick="_v2delItem(' + di + ',' + ii + ')">✕</span>' : '') + '</div>';
+        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)' + (saved ? '' : ';margin-left:38px') + '">' + (saved ? '<span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' + moreBtn : '') + (bare ? mapLink : alt + altSel + catSel + mapLink + prep + curSel + memoChip + conv) + (hideMemo ? '' : saved ? '<input data-mid="' + x.id + '" value="' + _esc2(_memoShort(x.memo)) + '" title="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span class="v2memo" style="font-size:11.5px">' + _esc2(_memoShort(x.memo)) + '</span>') + '</div>' + (saved ? '<span class="v2x" title="항목 삭제" onclick="_v2delItem(' + di + ',' + ii + ')">✕</span>' : '') + '</div>';
     });
     h += '</div>';
   });
