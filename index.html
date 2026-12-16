@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v203</title><!-- v234 -->
+<title>나의 여행 지도 · v204</title><!-- v235 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -2005,7 +2005,7 @@ body {
 .v2mv{display:inline-flex;gap:2px}.v2mv span{cursor:pointer;padding:0 5px;border-radius:5px;background:var(--bg3);color:var(--fg2);font-size:11px}
 .v2sub{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0 0 0}
 .v2item{position:relative;--ts:144px;--cw:128px}.v2item.v2sv{padding-right:36px}
-.v2hc{flex:none;width:calc(var(--ts) - 5px)}
+.v2item>.v2h{position:absolute;right:10px;top:50px;margin:0}
 .v2item>.v2x{position:absolute;right:10px;top:14px;cursor:pointer;padding:3px 6px;line-height:1.2;color:var(--fg2)}
 .v2cost{display:flex;flex-direction:column;gap:4px}.v2cost input{min-width:0}
 .v2sub input[placeholder="메모"],.v2sub>span.v2memo{flex:1 1 130px!important;min-width:110px!important}
@@ -12480,23 +12480,23 @@ function _planTabHTML(card, v, mode, act) {
       const _altSelH = '<select onchange="_v2setAlt(' + di + ',' + ii + ',this.value)" title="A안: 새 묶음 시작 · B/C안: 바로 위 항목의 대안(둘 중 하나만 예산에 반영돼요)" style="' + (x.alt ? 'position:absolute;inset:0;width:100%!important;height:100%;opacity:0;cursor:pointer;' : _sel + 'color:var(--fg2);') + '">' + [['', 'A/B안 없음'], ['A', 'A안'], ['B', 'B안'], ['C', 'C안']].map(o => '<option value="' + o[0] + '"' + ((x.alt || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
       const altSel = saved ? (x.alt ? '<span title="안 변경" style="position:relative;display:inline-block;width:16px;text-align:center;color:var(--fg2);font-size:10px;cursor:pointer">▾' + _altSelH + '</span>' : _altSelH) : '';
       const _empty = !x.cost && !x.fx && !x.alt && !x.cur && !x.prep && !a && (!x.cat || x.cat === 'etc') && !(_lk[x.id]); const _os = _v2openSet[x.id]; const bare = _os === undefined ? _empty : !_os;
-      const moreBtn = saved ? '<span onclick="_v2openTog(\'' + x.id + '\',' + (bare ? 'true' : 'false') + ')" title="' + (bare ? '경비·분류·A/B안·메모 펼치기' : '접기 (경비·분류·A/B안·메모 숨김)') + '" style="cursor:pointer;padding:2px 8px;border-radius:6px;background:var(--bg3);color:var(--fg2);font-size:13px;font-weight:800;line-height:1.2;user-select:none;-webkit-user-select:none">' + (bare ? '>' : '∨') + '</span>' : '';
+      const moreBtn = saved ? '<span onclick="_v2openTog(\'' + x.id + '\',' + (bare ? 'true' : 'false') + ')" title="' + (bare ? '경비·분류·A/B안·메모 펼치기' : '접기 (경비·분류·A/B안·메모 숨김)') + '" style="cursor:pointer;padding:2px 8px;border-radius:6px;background:var(--bg3);color:var(--fg2);font-size:13px;font-weight:800;line-height:1.2;user-select:none;-webkit-user-select:none;' + (bare ? '' : 'color:var(--accent);') + '">&gt;</span>' : '';
       const hideMemo = _os === false || (!x.memo && !_v2memoOpen[x.id]);
       const aVal = a ? (x.cur ? (a.fxcur === x.cur ? a.fxamt : '') : a.krw) : '';
       const _uc = x.cur ? (_CURS[x.cur] || x.cur) : '원';
-      const actIn = saved && on ? '<span class="v2amt">' + (x.cur ? '<b>' + _esc2(_uc) + '</b>' : '') + '<input type="text" inputmode="decimal" placeholder="실제" title="실제 지출 금액" value="' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)">' + (x.cur ? '' : '<b>원</b>') + '</span>' : '';
+      const actIn = saved && on ? '<span class="v2amt">' + '<b>' + _esc2(x.cur ? _uc : '₩') + '</b><input type="text" inputmode="decimal" placeholder="-" title="실제 지출 금액" value=""' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)"></span>' : '';
       const _lkBud = _lk[x.id] && !x.cost;
       const budShown = saved && (x.cost || x.fx || _lkBud || _v2budOpen[x.id]);
       const _nf = n => Math.round(n).toLocaleString(); const _rng = (r, f) => !r || (!r[0] && !r[1]) ? '' : (Math.round(r[0] * 100) === Math.round(r[1] * 100) ? f(r[0]) : f(r[0]) + '~' + f(r[1]));
       const _bnum = _lkBud ? _rng(_lk[x.id], _nf) : (x.cur ? _rng(x.fx, _fxN) : _rng(x.cost, _nf));
-      const budIn = '<span class="v2amt v2bud">' + (x.cur && !_lkBud ? '<b>' + _esc2(_uc) + '</b>' : '') + '<input data-bid="' + x.id + '" value="' + _esc2(_bnum) + '" placeholder="예산" title="예산 (범위는 2~3처럼)"' + (_lkBud ? ' readonly title="항공·숙소 탭에서 선택한 카드 금액과 연동돼요"' : ' onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)"') + '>' + (x.cur && !_lkBud ? '' : '<b>원</b>') + '</span>';
+      const budIn = '<span class="v2amt v2bud"><b>' + _esc2(x.cur && !_lkBud ? _uc : '₩') + '</b><input data-bid="' + x.id + '" value="' + _esc2(_bnum) + '" placeholder="예산" title="예산 (범위는 2~3처럼)"' + (_lkBud ? ' readonly title="항공·숙소 탭에서 선택한 카드 금액과 연동돼요"' : ' onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)"') + '></span>';
       const _chip2 = (fn, t) => '<span onclick="' + fn + '(\'' + x.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;border:1px dashed var(--border);color:var(--fg2);opacity:.75">' + t + '</span>';
       const budChip = saved && !bare && !budShown ? _chip2('_v2budOn', '＋ 예산') : '';
       const memoChip = saved && !bare && !x.memo && !_v2memoOpen[x.id] && _os !== false ? _chip2('_v2memoOn', '＋ 메모') : '';
       const memoH = hideMemo ? '' : saved ? '<input data-mid="' + x.id + '" value="' + _esc2(_memoShort(x.memo)) + '" title="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span class="v2memo" style="font-size:11.5px">' + _esc2(_memoShort(x.memo)) + '</span>';
       const row2 = saved && !bare && (budShown || (x.cur && a && a.krw)) ? '<div class="v2sub2">' + catSel + curSel + conv + (budShown ? budIn : '') + '</div>' : '';
       const row3 = saved
-        ? '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)"><span class="v2hc"><span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span></span>' + moreBtn + (bare ? '' : alt + altSel + prep + budChip + memoChip) + memoH + '</div>'
+        ? '<div class="v2sub" style="font-size:11.5px;color:var(--fg2);margin-left:var(--ts)">' + moreBtn + (bare ? '' : alt + altSel + prep + budChip + memoChip) + memoH + '</div>'
         : '<div class="v2sub" style="font-size:11.5px;color:var(--fg2);margin-left:38px">' + alt + catSel + prep + curSel + conv + memoH + '</div>';
       const cell1 = saved ? actIn : '<input value="' + _esc2(costStr) + '" placeholder="-" onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)" style="' + inp + 'text-align:right;width:100%;font-size:12px;color:var(--fg2)"' + dis + '>';
       h += _legConn(card, v, d, ii, nm);
@@ -12504,7 +12504,7 @@ function _planTabHTML(card, v, mode, act) {
         (saved ? _timeSel('_v2edit(' + di + ',' + ii + ',\'time\',_tsv(this))', x.time) : '<span style="text-align:center;font-size:13px">' + _esc2(x.time || '') + '</span>') +
         '<input value="' + _esc2(x.title) + '" onchange="_v2edit(' + di + ',' + ii + ',\'title\',this.value)" style="' + inp + 'width:100%;font-weight:700"' + dis + '>' +
         '<div class="v2cost">' + cell1 + '</div></div>' + row2 + row3 +
-        (saved ? '<span class="v2x" title="항목 삭제" onclick="_v2delItem(' + di + ',' + ii + ')">✕</span>' : '') + '</div>';
+        (saved ? '<span class="v2x" title="항목 삭제" onclick="_v2delItem(' + di + ',' + ii + ')">✕</span><span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' : '') + '</div>';
     });
     h += '</div>';
   });
