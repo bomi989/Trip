@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v214</title><!-- v245 -->
+<title>나의 여행 지도 · v215</title><!-- v246 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10360,15 +10360,20 @@ function _flatDays(v) {
   }));
   return out;
 }
-let _saveTimer = null;
-function _persistItin(card) {
+let _saveTimer = null; const _itinTimers = {};
+function _itinFlush(card) {
   const it = cityItineraries[card]; if (!it) return;
-  clearTimeout(_saveTimer);
-  _saveTimer = setTimeout(() => {
-    try { localStorage.setItem('cityItineraries', JSON.stringify(cityItineraries)); } catch (e) {}
-    if (_dbRef) _dbRef.collection('cityItineraries').doc(_safeDocId(card)).set(Object.assign({ city: card }, it, { updatedAt: Date.now() })).catch(e => console.warn('일정 저장 실패', e));
-  }, 300);
+  try { localStorage.setItem('cityItineraries', JSON.stringify(cityItineraries)); } catch (e) {}
+  if (_dbRef) _dbRef.collection('cityItineraries').doc(_safeDocId(card)).set(Object.assign({ city: card }, it, { updatedAt: Date.now() })).catch(e => console.warn('일정 저장 실패', e));
 }
+function _persistItin(card) {
+  if (!cityItineraries[card]) return;
+  clearTimeout(_itinTimers[card]);
+  _itinTimers[card] = setTimeout(() => { delete _itinTimers[card]; _itinFlush(card); }, 300);
+}
+function _itinFlushAll() { Object.keys(_itinTimers).forEach(c => { clearTimeout(_itinTimers[c]); delete _itinTimers[c]; _itinFlush(c); }); }
+window.addEventListener('pagehide', _itinFlushAll);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _itinFlushAll(); });
 async function _commitPlan(card) {
   const c = _planCurrentCity;
   const v = _buildV2(); v.city = card;
