@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v212</title><!-- v243 -->
+<title>나의 여행 지도 · v213</title><!-- v244 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11243,8 +11243,7 @@ function _preCostHTML(card, v, act) {
   const saved = _v2ctx && _v2ctx.mode === 'saved', pre = v.pre || [];
   if (!saved && !pre.length) return '';
   const inp = 'padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:12.5px;font-family:inherit;min-width:0;';
-  let h = '<div style="margin-top:18px;background:var(--bg3);border-radius:14px;padding:14px 15px"><div style="font-size:15px;font-weight:800;margin-bottom:4px">🧾 사전 준비 비용 <span style="font-size:12px;color:var(--fg2);font-weight:600">(1인 · 출국 전 결제)</span></div>' +
-    '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin-bottom:10px">일정에 없는 보험·비자·eSIM 같은 비용이에요. 예산 vs 실제의 “사전 준비”에 들어가요. 예산은 <b>30000</b> 또는 <b>3~5만</b>처럼 입력하세요.</div>';
+  let h = '<div style="margin-top:18px;background:var(--bg3);border-radius:14px;padding:14px 15px"><div style="font-size:15px;font-weight:800;margin-bottom:4px">🧾 사전 준비 비용 <span style="font-size:12px;color:var(--fg2);font-weight:600">(1인 · 출국 전 결제)</span></div>';
   h += pre.map(q => {
     const a = act[q.id], bud = q.cost ? (q.cost[0] === q.cost[1] ? String(q.cost[0]) : q.cost[0] + '~' + q.cost[1]) : '';
     const c = _CATS[q.cat] || _CATS.etc;
@@ -11516,8 +11515,8 @@ function _stayCard(s, i, o, j, on, act, ppl) {
 }
 function _tripBarHTML() {
   const sv = _v2ctx && _v2ctx.mode === 'saved'; const v = _v2ctx.v;
-  return sv ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800">👥 인원 ' + _eBtn('−', '_v2peopleSet(-1)') + '<span style="min-width:36px;text-align:center">' + (v.people || 1) + '명</span>' + _eBtn('＋', '_v2peopleSet(1)') + '</div>' +
-    '<button onclick="_v2tripEditToggle()" style="padding:7px 14px;border-radius:9px;border:' + (_v2tripEdit ? 'none' : '1px solid var(--border)') + ';background:' + (_v2tripEdit ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (_v2tripEdit ? '#fff' : 'var(--fg)') + ';font-size:12.5px;font-weight:800;cursor:pointer">' + (_v2tripEdit ? '✔ 편집 완료' : '✏️ 편집') + '</button></div>' : '';
+  return sv ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800">👥 인원&nbsp;&nbsp;' + _eBtn('−', '_v2peopleSet(-1)') + '<span style="min-width:36px;text-align:center">' + (v.people || 1) + '명</span>' + _eBtn('＋', '_v2peopleSet(1)') + '</div>' +
+    '<button onclick="_v2tripEditToggle()" style="padding:6px 12px;border-radius:9px;border:' + (_v2tripEdit ? 'none' : '1px solid var(--border)') + ';background:' + (_v2tripEdit ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (_v2tripEdit ? '#fff' : 'var(--fg)') + ';font-size:13px;font-weight:800;cursor:pointer">' + (_v2tripEdit ? '✔ 편집 완료' : '✏️ 편집') + '</button></div>' : '';
 }
 function _tripHTML(card, v, act) {
   _v2legs(v);
