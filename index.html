@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v217</title><!-- v248 -->
+<title>나의 여행 지도 · v219</title><!-- v250 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -2062,7 +2062,7 @@ body {
  #ci-box.wide #ci-foot button{padding:10px 14px!important;font-size:14px!important}
  #ci-box.wide .v2tabsbar{padding-bottom:6px}
  #ci-box.wide .v2tabsbar>div:first-child{gap:4px!important;margin-bottom:8px!important;overflow:visible!important}
- #ci-box.wide .v2tabsbar button{font-size:13px!important;padding:8px 2px!important;min-width:0;border-radius:9px!important;letter-spacing:-.3px}
+ #ci-box.wide .v2tabsbar>div:first-child button{font-size:13px!important;padding:8px 2px!important;min-width:0;border-radius:9px!important;letter-spacing:-.3px}
  .v2plan{display:flex!important;flex-direction:column;gap:14px}
  .v2left{order:-1}
  .v2right{order:1}
@@ -2081,7 +2081,7 @@ body {
 #ci-box.wide #ci-ai-bar button{font-size:12.5px!important;padding:5px 10px!important;border-radius:8px!important;line-height:1.3}
 #ci-box.wide .v2tabsbar{padding-bottom:2px!important}
 #ci-box.wide .v2tabsbar>div:first-child{margin-bottom:4px!important}
-#ci-box.wide .v2tabsbar button{padding:5px 2px!important;font-size:12.5px!important}
+#ci-box.wide .v2tabsbar>div:first-child button{padding:5px 2px!important;font-size:12.5px!important}
 #ci-box.wide .v2-mapchip{font-size:12.5px!important;padding:5px 0!important;line-height:1.3!important;min-width:68px;width:68px;text-align:center;box-sizing:border-box;white-space:nowrap}
 #ci-box.wide #ci-ai-bar .v2bgrp{display:contents}
 @media(min-width:960px){
@@ -2097,8 +2097,8 @@ body {
  #ci-box.wide #ci-ai-bar .v2bbtn{flex:1 1 22%!important;padding:5px 4px!important}
 }
 #ci-box.wide #ci-city-sub{display:none!important}
-#ci-box.wide .v2tabsbar button{font-size:18px!important;padding:6px 2px!important;letter-spacing:-.5px;white-space:nowrap}
-@media(max-width:700px){#ci-box.wide .v2tabsbar button{font-size:clamp(13px,3.7vw,16px)!important;letter-spacing:-.6px}}
+#ci-box.wide .v2tabsbar>div:first-child button{font-size:18px!important;padding:6px 2px!important;letter-spacing:-.5px;white-space:nowrap}
+@media(max-width:700px){#ci-box.wide .v2tabsbar>div:first-child button{font-size:clamp(13px,3.7vw,16px)!important;letter-spacing:-.6px}}
 </style>
 <div id="city-itinerary-modal" style="display:none; position:fixed; inset:0; z-index:600; background:rgba(0,0,0,0.7); align-items:center; justify-content:center">
   <div id="ci-box" style="max-width:640px; width:calc(100% - 32px); background:var(--bg); border-radius:20px; max-height:85vh; overflow-y:auto; padding:24px 20px 28px">
@@ -11518,7 +11518,7 @@ function _stayCard(s, i, o, j, on, act, ppl) {
 function _tripBarHTML() {
   const sv = _v2ctx && _v2ctx.mode === 'saved'; const v = _v2ctx.v;
   return sv ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800">👥 인원&nbsp;&nbsp;' + _eBtn('−', '_v2peopleSet(-1)') + '<span style="min-width:36px;text-align:center">' + (v.people || 1) + '명</span>' + _eBtn('＋', '_v2peopleSet(1)') + '</div>' +
-    '<button onclick="_v2tripEditToggle()" style="padding:6px 12px;border-radius:9px;border:' + (_v2tripEdit ? 'none' : '1px solid var(--border)') + ';background:' + (_v2tripEdit ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (_v2tripEdit ? '#fff' : 'var(--fg)') + ';font-size:13px;font-weight:800;cursor:pointer">' + (_v2tripEdit ? '✔ 편집 완료' : '✏️ 편집') + '</button></div>' : '';
+    '<button onclick="_v2tripEditToggle()" style="padding:6px 11px;border-radius:8px;border:1px solid ' + (_v2tripEdit ? 'var(--accent)' : 'var(--border)') + ';background:' + (_v2tripEdit ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (_v2tripEdit ? '#fff' : 'var(--fg)') + ';font-size:12px;font-weight:700;cursor:pointer">' + (_v2tripEdit ? '✔ 편집 완료' : '✏️ 편집') + '</button></div>' : '';
 }
 function _tripHTML(card, v, act) {
   _v2legs(v);
@@ -11847,7 +11847,7 @@ function _renderV2(keepScroll) {
   const barH = h; h = mainH;
   const bar = document.getElementById('ci-ai-bar'); if (bar) bar.innerHTML = _fs(barH, 1.155);
   body.className = (_v2tab === 'plan') ? 'pf' : '';
-  body.innerHTML = '<div class="v2tabsbar">' + _fs(tabsH, 1.5) + (_v2tab === 'trip' ? '<div style="padding-bottom:6px">' + _fs(_tripBarHTML(), 1.155) + '</div>' : '') + '</div>' + _fs(h, 1.155);
+  body.innerHTML = '<div class="v2tabsbar">' + _fs(tabsH, 1.5) + (_v2tab === 'trip' ? '<div style="padding:12px 0 6px">' + _fs(_tripBarHTML(), 1.155) + '</div>' : '') + '</div>' + _fs(h, 1.155);
   if (keepScroll) { body.scrollTop = sc[0]; const l = body.querySelector('.v2left'), r = body.querySelector('.v2right'); if (l) l.scrollTop = sc[1]; if (r) r.scrollTop = sc[2]; }
   _v2FillCoords();
   if (_v2tab === 'tools') _toolsLoad(card, v);
