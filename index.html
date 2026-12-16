@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v204</title><!-- v235 -->
+<title>나의 여행 지도 · v205</title><!-- v236 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12480,7 +12480,7 @@ function _planTabHTML(card, v, mode, act) {
       const _altSelH = '<select onchange="_v2setAlt(' + di + ',' + ii + ',this.value)" title="A안: 새 묶음 시작 · B/C안: 바로 위 항목의 대안(둘 중 하나만 예산에 반영돼요)" style="' + (x.alt ? 'position:absolute;inset:0;width:100%!important;height:100%;opacity:0;cursor:pointer;' : _sel + 'color:var(--fg2);') + '">' + [['', 'A/B안 없음'], ['A', 'A안'], ['B', 'B안'], ['C', 'C안']].map(o => '<option value="' + o[0] + '"' + ((x.alt || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
       const altSel = saved ? (x.alt ? '<span title="안 변경" style="position:relative;display:inline-block;width:16px;text-align:center;color:var(--fg2);font-size:10px;cursor:pointer">▾' + _altSelH + '</span>' : _altSelH) : '';
       const _empty = !x.cost && !x.fx && !x.alt && !x.cur && !x.prep && !a && (!x.cat || x.cat === 'etc') && !(_lk[x.id]); const _os = _v2openSet[x.id]; const bare = _os === undefined ? _empty : !_os;
-      const moreBtn = saved ? '<span onclick="_v2openTog(\'' + x.id + '\',' + (bare ? 'true' : 'false') + ')" title="' + (bare ? '경비·분류·A/B안·메모 펼치기' : '접기 (경비·분류·A/B안·메모 숨김)') + '" style="cursor:pointer;padding:2px 8px;border-radius:6px;background:var(--bg3);color:var(--fg2);font-size:13px;font-weight:800;line-height:1.2;user-select:none;-webkit-user-select:none;' + (bare ? '' : 'color:var(--accent);') + '">&gt;</span>' : '';
+      const moreBtn = saved ? '<span onclick="_v2openTog(\'' + x.id + '\',' + (bare ? 'true' : 'false') + ')" title="' + (bare ? '경비·분류·A/B안·메모 펼치기' : '접기 (경비·분류·A/B안·메모 숨김)') + '" style="cursor:pointer;padding:2px 8px;border-radius:6px;background:var(--bg3);color:var(--fg2);font-size:13px;font-weight:800;line-height:1.2;user-select:none;-webkit-user-select:none;' + (bare ? '' : 'color:var(--accent);') + '">' + (bare ? '&gt;' : '&lt;') + '</span>' : '';
       const hideMemo = _os === false || (!x.memo && !_v2memoOpen[x.id]);
       const aVal = a ? (x.cur ? (a.fxcur === x.cur ? a.fxamt : '') : a.krw) : '';
       const _uc = x.cur ? (_CURS[x.cur] || x.cur) : '원';
