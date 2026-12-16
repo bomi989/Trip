@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v199</title><!-- v230 -->
+<title>나의 여행 지도 · v200</title><!-- v231 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -2003,16 +2003,19 @@ body {
 .v2h{cursor:grab;touch-action:none;padding:2px 8px;border-radius:6px;background:var(--bg3);color:var(--fg2);font-size:15px;line-height:1;user-select:none;-webkit-user-select:none}
 .v2drag{opacity:.35}.v2dropb{box-shadow:0 -3px 0 var(--accent)}.v2dropa{box-shadow:0 3px 0 var(--accent)}
 .v2mv{display:inline-flex;gap:2px}.v2mv span{cursor:pointer;padding:0 5px;border-radius:5px;background:var(--bg3);color:var(--fg2);font-size:11px}
-.v2sub{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0 0 0;position:relative;padding-right:26px}
-.v2sub .v2x{position:absolute;right:2px;top:2px;cursor:pointer;padding:3px 6px;line-height:1.2}
+.v2sub{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0 0 0}
+.v2item{position:relative}.v2item.v2sv{padding-right:36px}
+.v2item>.v2x{position:absolute;right:10px;top:14px;cursor:pointer;padding:3px 6px;line-height:1.2;color:var(--fg2)}
+.v2cost{display:flex;flex-direction:column;gap:4px}.v2cost input{min-width:0}
+.v2sub .v2conv{margin-left:auto}
 .v2sub input[placeholder="메모"]{margin-left:68px}
 .v2sub input[placeholder="메모"],.v2sub>span.v2memo{flex:1 1 100%!important;min-width:0!important;order:9}
 .v2sub select{padding:2px 1px!important}.v2sub select[title^="A안"]{width:58px}
 .v2sub input[placeholder^="실제"]{margin-left:auto;flex:1 1 72px;width:auto!important;min-width:72px;max-width:118px}
 .v2sub .v2h{margin-left:0}
 @container (max-width:640px){.v2row{grid-template-columns:28px 98px 1fr 108px}.v2sub{margin-left:0}}
-@container (max-width:470px){.v2row{grid-template-columns:34px 98px 1fr}.v2row .v2cost{grid-column:2/-1}.v2head{display:none!important}}
-@media(max-width:520px){.v2row{grid-template-columns:34px 98px 1fr}.v2row .v2cost{grid-column:2/-1}.v2sub{margin-left:0}.v2head{display:none!important}}
+@container (max-width:470px){.v2row{grid-template-columns:34px 98px 1fr}.v2row .v2cost{grid-column:2/-1;flex-direction:row}.v2row .v2cost input{flex:1 1 0}.v2head{display:none!important}}
+@media(max-width:520px){.v2row{grid-template-columns:34px 98px 1fr}.v2row .v2cost{grid-column:2/-1;flex-direction:row}.v2row .v2cost input{flex:1 1 0}.v2sub{margin-left:0}.v2head{display:none!important}}
 .v2cols{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
 @media(min-width:1000px){.v2cols{grid-template-columns:1fr 1fr}}
 .v2autog{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
@@ -12442,7 +12445,7 @@ function _planTabHTML(card, v, mode, act) {
   const all = v.days.flatMap(d => d.items); const need = all.filter(i => !i.time || !i.cost).length;
   h += '</div><div class="v2right"><div class="v2rhead"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="_v2syncTravel()" title="항공·숙소 탭에서 선택한 항공편과 숙소를 체크인·출발·도착 시간에 맞춰 일정에 넣어요" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">✈️🏨 항공·숙소 반영</button>' + '<button onclick="openSnapshotImport(\'' + String(card).replace(/'/g, "\\'") + '\')" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">📥 JSON 가져오기</button></span>' : '') + '</div>' +
     '<div class="v2daytabs" style="display:none">' + v.days.map((d, i) => '<span onclick="_v2dayTab(' + i + ')" class="v2dt' + (!_v2dayAll && i === _v2mapDay ? ' on' : '') + '">DAY ' + d.day + '<small>' + d.items.filter(x => _picked(v, d, x)).length + '</small></span>').join('') + '<span onclick="_v2dayTab(-1)" class="v2dt' + (_v2dayAll ? ' on' : '') + '">전체</span></div>' +
-    '<div class="v2row v2head" style="padding:8px 12px;background:var(--bg3);border-radius:10px;font-size:12px;color:var(--fg2);font-weight:700;margin-bottom:6px"><span>#</span><span>시간</span><span>내용</span><span style="text-align:right">예산(1인)</span></div></div>';
+    '<div class="v2row v2head" style="padding:8px ' + (saved ? 36 : 12) + 'px 8px 12px;background:var(--bg3);border-radius:10px;font-size:12px;color:var(--fg2);font-weight:700;margin-bottom:6px"><span>#</span><span>시간</span><span>내용</span><span style="text-align:right">' + (saved ? '실제 / 예산' : '예산(1인)') + '</span></div></div>';
   const _lk = _v2Links(v);
   v.days.forEach((d, di) => {
     if (!_v2dayAll && di !== _v2mapDay) return;
@@ -12462,7 +12465,7 @@ function _planTabHTML(card, v, mode, act) {
       const prep = x.prep ? '<span onclick="_v2check(\'' + x.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;background:' + (v.checks[x.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[x.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[x.id] ? '준비완료' : '준비필요') + '</span>' + (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="준비필요 표시 해제" style="cursor:pointer;font-size:11px;color:var(--fg2);padding:0 2px">✕</span>' : '') : (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="사전 예약·준비가 필요한 항목으로 표시" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;border:1px dashed var(--border);color:var(--fg2);opacity:.75">＋ 준비</span>' : '');
       const a = act[x.id];
       const costStr = x.cur ? (x.fx ? _fxR(x.cur, x.fx[0], x.fx[1]) : '') : (x.cost ? _wonF(x.cost[0], x.cost[1]) : '');
-      const conv = x.cur ? (x.cost ? '<span style="color:var(--fg2)">≈ ' + _wonF(x.cost[0], x.cost[1]) + '</span>' : (x.fx ? '<span style="color:#f59e0b;font-weight:700">환율 입력 필요</span>' : '')) : '';
+      const conv = x.cur ? (a && a.krw ? '<span class="v2conv" style="color:var(--fg2)">실제 ≈ ' + Number(a.krw).toLocaleString('ko-KR') + '원</span>' : (x.cost ? '<span class="v2conv" style="color:var(--fg2)">예산 ≈ ' + _wonF(x.cost[0], x.cost[1]) + '</span>' : (x.fx ? '<span class="v2conv" style="color:#f59e0b;font-weight:700">환율 입력 필요</span>' : ''))) : '';
       const curSel = saved ? '<select onchange="_v2setCur(' + di + ',' + ii + ',this.value)" title="결제 통화" style="font-size:11px;padding:2px 4px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:' + (x.cur ? '#f59e0b' : 'var(--fg2)') + ';font-weight:700;font-family:inherit">' + _curOpts(x.cur) + '</select>' : (x.cur ? '<span style="color:#f59e0b;font-weight:700">' + x.cur + '</span>' : '');
       const hasCost = x.cost || x.fx;
       const _sel = 'font-size:11px;padding:2px 4px;border-radius:6px;border:1px solid var(--border);background:var(--bg);font-weight:700;font-family:inherit;';
@@ -12473,13 +12476,13 @@ function _planTabHTML(card, v, mode, act) {
       const moreBtn = saved ? '<span onclick="_v2openTog(\'' + x.id + '\',' + (bare ? 'true' : 'false') + ')" title="' + (bare ? '경비·분류·A/B안·메모 펼치기' : '접기 (경비·분류·A/B안·메모 숨김)') + '" style="cursor:pointer;padding:2px 8px;border-radius:6px;background:var(--bg3);color:var(--fg2);font-size:13px;font-weight:800;line-height:1.2;user-select:none;-webkit-user-select:none">' + (bare ? '›' : '∨') + '</span>' : '';
       const hideMemo = _os === false;
       const aVal = a ? (x.cur ? (a.fxcur === x.cur ? a.fxamt : '') : a.krw) : '';
-      const actIn = saved && on ? '<input type="text" inputmode="decimal" placeholder="실제(' + (x.cur ? (_CURS[x.cur] || x.cur) : '원') + ')" value="' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)" style="width:118px;padding:4px 7px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:11.5px;text-align:right;font-family:inherit">' : '';
+      const actIn = saved && on ? '<input type="text" inputmode="decimal" placeholder="실제(' + (x.cur ? (_CURS[x.cur] || x.cur) : '원') + ')" value="' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)" style="' + inp + 'text-align:right;width:100%;font-weight:800">' : '';
       h += _legConn(card, v, d, ii, nm);
-      h += '<div class="v2item" data-di="' + di + '" data-ii="' + ii + '" style="opacity:' + (on ? 1 : .5) + '"><div class="v2row">' + badge +
+      h += '<div class="v2item' + (saved ? ' v2sv' : '') + '" data-di="' + di + '" data-ii="' + ii + '" style="opacity:' + (on ? 1 : .5) + '"><div class="v2row">' + badge +
         (saved ? _timeSel('_v2edit(' + di + ',' + ii + ',\'time\',_tsv(this))', x.time) : '<span style="text-align:center;font-size:13px">' + _esc2(x.time || '') + '</span>') +
         '<input value="' + _esc2(x.title) + '" onchange="_v2edit(' + di + ',' + ii + ',\'title\',this.value)" style="' + inp + 'width:100%;font-weight:700"' + dis + '>' +
-        (_lk[x.id] && !x.cost ? '<div class="v2cost"><input value="' + _esc2(_wonF(_lk[x.id][0], _lk[x.id][1])) + '" readonly title="항공·숙소 탭에서 선택한 카드 금액과 연동돼요" style="' + inp + 'text-align:right;width:100%;color:var(--accent);font-weight:800;border-style:dashed"></div></div>' : '<div class="v2cost"><input value="' + _esc2(costStr) + '" placeholder="-" onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)" style="' + inp + 'text-align:right;width:100%"' + dis + '></div></div>') +
-        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)' + (saved ? '' : ';margin-left:38px') + '">' + (saved ? '<span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' + moreBtn : '') + (bare ? mapLink : alt + altSel + catSel + mapLink + prep + curSel + conv) + (hideMemo ? '' : saved ? '<input value="' + _esc2(_memoShort(x.memo)) + '" title="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span class="v2memo" style="font-size:11.5px">' + _esc2(_memoShort(x.memo)) + '</span>') + (bare ? '' : actIn) + (saved ? '<span class="v2x" onclick="_v2delItem(' + di + ',' + ii + ')" style="cursor:pointer;padding:0 4px">✕</span>' : '') + '</div></div>';
+        '<div class="v2cost">' + actIn + (_lk[x.id] && !x.cost ? '<input value="' + _esc2(_wonF(_lk[x.id][0], _lk[x.id][1])) + '" readonly title="항공·숙소 탭에서 선택한 카드 금액과 연동돼요" style="' + inp + 'text-align:right;width:100%;color:var(--accent);font-weight:800;border-style:dashed;font-size:12px">' : '<input value="' + _esc2(costStr) + '" placeholder="' + (actIn ? '예산' : '-') + '" title="예산" onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)" style="' + inp + 'text-align:right;width:100%;font-size:12px;color:var(--fg2)"' + dis + '>') + '</div></div>' +
+        '<div class="v2sub" style="font-size:11.5px;color:var(--fg2)' + (saved ? '' : ';margin-left:38px') + '">' + (saved ? '<span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' + moreBtn : '') + (bare ? mapLink : alt + altSel + catSel + mapLink + prep + curSel + conv) + (hideMemo ? '' : saved ? '<input value="' + _esc2(_memoShort(x.memo)) + '" title="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="flex:1;min-width:120px;padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span class="v2memo" style="font-size:11.5px">' + _esc2(_memoShort(x.memo)) + '</span>') + '</div>' + (saved ? '<span class="v2x" title="항목 삭제" onclick="_v2delItem(' + di + ',' + ii + ')">✕</span>' : '') + '</div>';
     });
     h += '</div>';
   });
