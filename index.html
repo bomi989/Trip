@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v219</title><!-- v250 -->
+<title>나의 여행 지도 · v220</title><!-- v251 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12956,8 +12956,6 @@ function _noTip(t) { const r = String(t).split(' | ').filter(x => !/팁/.test(x)
 function _toolsHTML(card, v) {
   const c = _toolCountry(card), D = _CTRY[c.name], cur = _curLocal(card);
   let h = '<div style="font-size:13px;color:var(--fg2);margin-bottom:10px">' + (c.flag || '🌐') + ' <b style="color:var(--fg)">' + _esc2(c.name || card) + '</b> 여행 도구' + (D ? '' : ' · 이 나라는 날씨·환율만 지원함') + '</div><div class="tlgrid">';
-  { const sv = _v2ctx && _v2ctx.mode === 'saved', ed = _ED();
-    if ((v.info || []).length || sv) h = h.replace(/<div class="tlgrid">$/, '') + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px"><div class="v2lab">📌 여행 안내</div>' + (sv ? '<button onclick="_v2tripEditToggle()" style="padding:6px 12px;border-radius:9px;border:' + (ed ? 'none' : '1px solid var(--border)') + ';background:' + (ed ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (ed ? '#fff' : 'var(--fg)') + ';font-size:13px;font-weight:800;cursor:pointer">' + (ed ? '✔ 편집 완료' : '✏️ 편집') + '</button>' : '') + '</div><div class="v2tiles">' + (v.info || []).map((t, i) => _infoTile(t, i)).join('') + '</div>' + (ed ? '<div style="margin:-6px 0 12px">' + _eBtn('＋ 안내 카드 추가', '_v2infoAdd()') + '</div>' : '') + '<div style="height:10px"></div><div class="tlgrid">'; }
   h += '<div class="stcard tlh"><div class="stt">🌤️ 현지 날씨</div><div id="tl-wx" style="font-size:12.5px;color:var(--fg2)">불러오는 중…</div></div>';
   const fxCard = '<div class="stcard tlh"><div class="stt">💱 환율</div><div id="tl-fx" data-cur="' + (cur || '') + '" style="font-size:12.5px;color:var(--fg2)">' + (cur ? '불러오는 중…' : '현지 통화를 찾지 못함') + '</div></div>';
   if (D) {
