@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v228</title><!-- v259 -->
+<title>나의 여행 지도 · v229</title><!-- v260 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -13003,9 +13003,9 @@ function _toolsHTML(card, v) {
   const fxBody = '<div id="tl-fx" data-cur="' + (cur || '') + '" style="font-size:12.5px;color:var(--fg2)">' + (cur ? '불러오는 중…' : '현지 통화를 찾지 못함') + '</div>';
   let note = '';
   if (D) {
-    const now = new Date(), o = _tzOff(D[0], now), diff = o == null ? null : (o - 540) / 60;
+    const now = new Date(), o = _tzOff(D[0], now), diff = o == null ? null : (o - 540) / 60; const _y = now.getFullYear(), _o1 = _tzOff(D[0], new Date(_y, 0, 15)), _o2 = _tzOff(D[0], new Date(_y, 6, 15)), dst = _o1 != null && _o2 != null && _o1 !== _o2;
     add('fx', 3, '💱 환율', fxBody, true);
-    add('tz', 2, '🕐 시차', (diff == null ? '-' : '<div style="font-size:22px;font-weight:800">' + (diff === 0 ? '한국과 같음' : '한국보다 ' + Math.floor(Math.abs(o - 540) / 60) + '시간' + (Math.abs(o - 540) % 60 ? ' ' + (Math.abs(o - 540) % 60) + '분' : '') + (diff < 0 ? ' 느림' : ' 빠름')) + '</div><div style="font-size:12.5px;color:var(--fg2);margin-top:4px">현지 ' + now.toLocaleDateString('ko-KR', { timeZone: D[0], month: 'long', day: 'numeric', weekday: 'short' }) + ' ' + now.toLocaleTimeString('ko-KR', { timeZone: D[0], hour: '2-digit', minute: '2-digit', hour12: false }) + ', 서머타임은 자동으로 반영</div>') + (D[6] && /시간대/.test(D[6]) ? '<div style="font-size:11.5px;color:#f59e0b;margin-top:6px">' + _esc2(D[6]) + '</div>' : ''));
+    add('tz', 2, '🕐 시차', (diff == null ? '-' : '<div style="font-size:22px;font-weight:800">' + (diff === 0 ? '한국과 같음' : '한국보다 ' + Math.floor(Math.abs(o - 540) / 60) + '시간' + (Math.abs(o - 540) % 60 ? ' ' + (Math.abs(o - 540) % 60) + '분' : '') + (diff < 0 ? ' 느림' : ' 빠름')) + '</div><div style="font-size:12.5px;color:var(--fg2);margin-top:4px">현지 ' + now.toLocaleDateString('ko-KR', { timeZone: D[0], month: 'long', day: 'numeric', weekday: 'short' }) + ' ' + now.toLocaleTimeString('ko-KR', { timeZone: D[0], hour: '2-digit', minute: '2-digit', hour12: false }) + (dst ? ' · 서머타임 있음' : '') + '</div>') + (D[6] && /시간대/.test(D[6]) ? '<div style="font-size:11.5px;color:#f59e0b;margin-top:6px">' + _esc2(D[6]) + '</div>' : ''));
     const same = /C|F/.test(D[2]) && D[1] >= 220, low = D[1] < 150;
     add('pw', 2, '🔌 전압', '<div style="font-size:22px;font-weight:800">' + D[1] + 'V · ' + D[2].replace(/·/g, ' / ') + '타입</div><div style="font-size:12.5px;margin-top:6px;line-height:1.55;color:var(--fg2)">' + (same ? '한국과 같은 둥근 2핀(C/F) 형태가 맞아 대부분 그대로 씀' : '한국 플러그와 모양이 달라 <b style="color:var(--fg)">멀티 어댑터</b>가 필요함') + (low ? '<br>전압이 낮음. 충전기·노트북 어댑터에 <b style="color:var(--fg)">100-240V</b> 표기가 있으면 그대로 사용 가능, 드라이기·고데기는 주의' : '') + (D[6] && !/시간대/.test(D[6]) ? '<br>' + _esc2(D[6]) : '') + '</div>');
     add('em', 2, '🚨 긴급연락처', '<div style="font-size:14px;font-weight:800;line-height:1.6">' + _esc2(D[3]) + '</div>');
@@ -13013,7 +13013,7 @@ function _toolsHTML(card, v) {
     if (LF) {
       const bl = t => '<ul style="margin:0;padding-left:16px;font-size:12.5px;line-height:1.65;color:var(--fg2)">' + String(t).split(' | ').map(x => '<li>' + _esc2(x) + '</li>').join('') + '</ul>';
       add('pr', 2, '💰 물가 수준', bl(LF[0]));
-      add('pay', 2, '💳 결제 환경', bl(_noTip(LF[1]).replace(/^[^.|]*?\([A-Z]{3}\)\.\s*/, '') + (_TIP[c.name] ? ' | 팁 문화: ' + _TIP[c.name] : '')));
+      add('pay', 2, '💳 결제 환경', bl(_noTip(LF[1]).replace(/^[^.|]*?\([A-Z]{3}\)\.\s*/, '') + (_TIP[c.name] ? ' | ' + (/^팁 문화/.test(_TIP[c.name]) ? '' : '팁 문화: ') + _TIP[c.name] : '')));
       add('cul', 2, '🤝 현지 문화 및 생활 에티켓', bl(_TIP[c.name] ? _noTip(LF[2]) : LF[2]));
       note = '<div style="grid-column:1/-1;font-size:11px;color:var(--fg2);margin:-4px 2px 0">※ 물가·결제·에티켓은 일반적인 참고 정보임 (출발 전 최신 정보 확인 권장)</div>';
     }
@@ -13077,7 +13077,7 @@ async function _fxLoad(box, cur) {
     const fmt = n => n >= 100 ? Math.round(n).toLocaleString() : n.toFixed(2);
     box.innerHTML = '<div style="font-size:20px;font-weight:800;color:var(--fg)">1 ' + cur + ' = ' + fmt(won) + '원</div><div style="font-size:11px;margin:2px 0 10px">' + (_fxLive.upd ? _esc2(_fxLive.upd.slice(0, 16)) + ' 기준 · ' : '') + '하루 1회 갱신되는 참고 환율 (수수료 별도)</div>' +
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="fx-a" type="text" inputmode="decimal" placeholder="' + cur + '" oninput="_fxCalc(\'a\')" style="flex:1;min-width:70px;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;text-align:right;font-family:inherit"><span style="font-weight:800">' + cur + '</span><span>⇄</span><input id="fx-b" type="text" inputmode="decimal" placeholder="KRW" oninput="_fxCalc(\'b\')" style="flex:1;min-width:70px;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;text-align:right;font-family:inherit"><span style="font-weight:800">원</span></div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + [1, 10, 100, 1000, 10000].map(n => '<span onclick="document.getElementById(\'fx-a\').value=' + n + ';_fxCalc(\'a\')" style="cursor:pointer;font-size:11.5px;padding:3px 9px;border-radius:12px;background:var(--bg3);color:var(--fg)">' + n.toLocaleString() + ' ' + cur + ' = ' + fmt(n * won) + '원</span>').join('') + '</div>';
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + [1, 10, 100, 1000].map(n => '<span onclick="document.getElementById(\'fx-a\').value=' + n + ';_fxCalc(\'a\')" style="cursor:pointer;font-size:11.5px;padding:3px 9px;border-radius:12px;background:var(--bg3);color:var(--fg)">' + n.toLocaleString() + ' ' + cur + ' = ' + fmt(n * won) + '원</span>').join('') + '</div>';
   } catch (e) { box.textContent = '환율을 불러오지 못했어요 (네트워크를 확인해 주세요)'; }
 }
 function _fxCalc(side) {
