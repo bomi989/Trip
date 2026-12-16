@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v220</title><!-- v251 -->
+<title>나의 여행 지도 · v221</title><!-- v252 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1033,8 +1033,12 @@ body {
 .tlgrid .tlfull{grid-column:1/-1}
 .tlgrid .tlh{grid-column:span 3}
 .tlgrid .tlt{grid-column:span 2}
-@media(max-width:1000px){.tlgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tlgrid .tlh,.tlgrid .tlt{grid-column:span 1}.tlgrid .tllast{grid-column:1/-1}}
-@media(max-width:560px){.tlgrid{grid-template-columns:minmax(0,1fr)}.tlgrid .tlh,.tlgrid .tlt{grid-column:1/-1}}
+.tlgrid .w1{grid-column:span 1}.tlgrid .w2{grid-column:span 2}.tlgrid .w3{grid-column:span 3}.tlgrid .w4{grid-column:span 4}.tlgrid .w5{grid-column:span 5}.tlgrid .w6{grid-column:1/-1}
+.tlgrid .hh2{min-height:150px}.tlgrid .hh3{min-height:260px}
+.tlgrid [contenteditable=true]:empty:before{content:attr(data-ph);color:var(--fg2);opacity:.6}
+.tlgrid [contenteditable=true]{outline:1px dashed var(--accent);border-radius:6px;padding:1px 4px}
+@media(max-width:1000px){.tlgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tlgrid .tlh,.tlgrid .tlt,.tlgrid .w1,.tlgrid .w2,.tlgrid .w3{grid-column:span 1}.tlgrid .w4,.tlgrid .w5,.tlgrid .w6,.tlgrid .tllast{grid-column:1/-1}}
+@media(max-width:560px){.tlgrid{grid-template-columns:minmax(0,1fr)}.tlgrid .tlh,.tlgrid .tlt,.tlgrid .w1,.tlgrid .w2,.tlgrid .w3{grid-column:1/-1}}
 .tlgrid .stcard{margin-bottom:0}
 .tlph{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .tlp{background:var(--bg3);border-radius:10px;padding:9px 11px}
@@ -12953,28 +12957,61 @@ _TIP['튀르키예'] = _TIP['터키'];
 _LIFE['튀르키예'] = _LIFE['터키'];
 function _toolCountry(card) { const p = _findPlace(x => x.name === card); return p ? _countryOf(p) : { flag: '', name: '' }; }
 function _noTip(t) { const r = String(t).split(' | ').filter(x => !/팁/.test(x)); return r.length ? r.join(' | ') : String(t); }
+function _tlCfg(v) { v.toolCfg = v.toolCfg || {}; const c = v.toolCfg; c.o = c.o || []; c.c = c.c || {}; c.u = c.u || []; return c; }
+function _tlSave() { try { _v2save(); } catch (e) {} }
+function _tlSize(k, a, d) { const c = _tlCfg(_v2ctx.v); const u = c.u.find(q => q.id === k); const t = u || (c.c[k] = c.c[k] || {}); t[a] = Math.max(1, Math.min(a === 'w' ? 6 : 3, (t[a] || (a === 'w' ? (window._tlDef && window._tlDef[k]) || 3 : 1)) + d)); _tlSave(); _renderV2(true); }
+function _tlMove(k, d) { const c = _tlCfg(_v2ctx.v); const ks = (window._tlKeys || []).slice(); const i = ks.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= ks.length) return; ks.splice(i, 1); ks.splice(j, 0, k); c.o = ks; _tlSave(); _renderV2(true); }
+function _tlDel(k) { const c = _tlCfg(_v2ctx.v); const ui = c.u.findIndex(q => q.id === k); if (ui >= 0) c.u.splice(ui, 1); else (c.c[k] = c.c[k] || {}).x = 1; _tlSave(); _renderV2(true); }
+function _tlRestore(k) { const c = _tlCfg(_v2ctx.v); if (c.c[k]) delete c.c[k].x; _tlSave(); _renderV2(true); }
+function _tlReset(k) { const c = _tlCfg(_v2ctx.v); if (c.c[k]) { delete c.c[k].t; delete c.c[k].b; } _tlSave(); _renderV2(true); }
+function _tlAdd() { const c = _tlCfg(_v2ctx.v); c.u.push({ id: 'u' + Date.now().toString(36), t: '', b: '', w: 3, h: 1 }); _tlSave(); _renderV2(true); }
+function _tlText(k, part, el) { const c = _tlCfg(_v2ctx.v); const txt = String(el.innerText || '').replace(/ /g, ' ').replace(/\n+$/, ''); const u = c.u.find(q => q.id === k); const t = u || (c.c[k] = c.c[k] || {}); if (part === 't') t.t = txt.replace(/\s*\n\s*/g, ' ').trim(); else t.b = txt; _tlSave(); }
 function _toolsHTML(card, v) {
   const c = _toolCountry(card), D = _CTRY[c.name], cur = _curLocal(card);
-  let h = '<div style="font-size:13px;color:var(--fg2);margin-bottom:10px">' + (c.flag || '🌐') + ' <b style="color:var(--fg)">' + _esc2(c.name || card) + '</b> 여행 도구' + (D ? '' : ' · 이 나라는 날씨·환율만 지원함') + '</div><div class="tlgrid">';
-  h += '<div class="stcard tlh"><div class="stt">🌤️ 현지 날씨</div><div id="tl-wx" style="font-size:12.5px;color:var(--fg2)">불러오는 중…</div></div>';
-  const fxCard = '<div class="stcard tlh"><div class="stt">💱 환율</div><div id="tl-fx" data-cur="' + (cur || '') + '" style="font-size:12.5px;color:var(--fg2)">' + (cur ? '불러오는 중…' : '현지 통화를 찾지 못함') + '</div></div>';
+  const cards = []; const add = (key, w, title, body, dyn) => cards.push({ key, w, title, body, dyn: !!dyn });
+  add('wx', 3, '🌤️ 현지 날씨', '<div id="tl-wx" style="font-size:12.5px;color:var(--fg2)">불러오는 중…</div>', true);
+  const fxBody = '<div id="tl-fx" data-cur="' + (cur || '') + '" style="font-size:12.5px;color:var(--fg2)">' + (cur ? '불러오는 중…' : '현지 통화를 찾지 못함') + '</div>';
+  let note = '';
   if (D) {
     const now = new Date(), o = _tzOff(D[0], now), diff = o == null ? null : (o - 540) / 60;
-    h += fxCard;
-    h += '<div class="stcard tlt"><div class="stt">🕐 시차</div>' + (diff == null ? '-' : '<div style="font-size:22px;font-weight:800">' + (diff === 0 ? '한국과 같음' : '한국보다 ' + Math.floor(Math.abs(o - 540) / 60) + '시간' + (Math.abs(o - 540) % 60 ? ' ' + (Math.abs(o - 540) % 60) + '분' : '') + (diff < 0 ? ' 느림' : ' 빠름')) + '</div><div style="font-size:12.5px;color:var(--fg2);margin-top:4px">현지 ' + now.toLocaleDateString('ko-KR', { timeZone: D[0], month: 'long', day: 'numeric', weekday: 'short' }) + ' ' + now.toLocaleTimeString('ko-KR', { timeZone: D[0], hour: '2-digit', minute: '2-digit', hour12: false }) + ', 서머타임은 자동으로 반영</div>') + (D[6] && /시간대/.test(D[6]) ? '<div style="font-size:11.5px;color:#f59e0b;margin-top:6px">' + _esc2(D[6]) + '</div>' : '') + '</div>';
+    add('fx', 3, '💱 환율', fxBody, true);
+    add('tz', 2, '🕐 시차', (diff == null ? '-' : '<div style="font-size:22px;font-weight:800">' + (diff === 0 ? '한국과 같음' : '한국보다 ' + Math.floor(Math.abs(o - 540) / 60) + '시간' + (Math.abs(o - 540) % 60 ? ' ' + (Math.abs(o - 540) % 60) + '분' : '') + (diff < 0 ? ' 느림' : ' 빠름')) + '</div><div style="font-size:12.5px;color:var(--fg2);margin-top:4px">현지 ' + now.toLocaleDateString('ko-KR', { timeZone: D[0], month: 'long', day: 'numeric', weekday: 'short' }) + ' ' + now.toLocaleTimeString('ko-KR', { timeZone: D[0], hour: '2-digit', minute: '2-digit', hour12: false }) + ', 서머타임은 자동으로 반영</div>') + (D[6] && /시간대/.test(D[6]) ? '<div style="font-size:11.5px;color:#f59e0b;margin-top:6px">' + _esc2(D[6]) + '</div>' : ''));
     const same = /C|F/.test(D[2]) && D[1] >= 220, low = D[1] < 150;
-    h += '<div class="stcard tlt"><div class="stt">🔌 전압</div><div style="font-size:22px;font-weight:800">' + D[1] + 'V · ' + D[2].replace(/·/g, ' / ') + '타입</div><div style="font-size:12.5px;margin-top:6px;line-height:1.55;color:var(--fg2)">' + (same ? '한국과 같은 둥근 2핀(C/F) 형태가 맞아 대부분 그대로 씀' : '한국 플러그와 모양이 달라 <b style="color:var(--fg)">멀티 어댑터</b>가 필요함') + (low ? '<br>전압이 낮음. 충전기·노트북 어댑터에 <b style="color:var(--fg)">100-240V</b> 표기가 있으면 그대로 사용 가능, 드라이기·고데기는 주의' : '') + (D[6] && !/시간대/.test(D[6]) ? '<br>' + _esc2(D[6]) : '') + '</div></div>';
-    h += '<div class="stcard tlt tllast"><div class="stt">🚨 긴급연락처</div><div style="font-size:14px;font-weight:800;line-height:1.6">' + _esc2(D[3]) + '</div></div>';
+    add('pw', 2, '🔌 전압', '<div style="font-size:22px;font-weight:800">' + D[1] + 'V · ' + D[2].replace(/·/g, ' / ') + '타입</div><div style="font-size:12.5px;margin-top:6px;line-height:1.55;color:var(--fg2)">' + (same ? '한국과 같은 둥근 2핀(C/F) 형태가 맞아 대부분 그대로 씀' : '한국 플러그와 모양이 달라 <b style="color:var(--fg)">멀티 어댑터</b>가 필요함') + (low ? '<br>전압이 낮음. 충전기·노트북 어댑터에 <b style="color:var(--fg)">100-240V</b> 표기가 있으면 그대로 사용 가능, 드라이기·고데기는 주의' : '') + (D[6] && !/시간대/.test(D[6]) ? '<br>' + _esc2(D[6]) : '') + '</div>');
+    add('em', 2, '🚨 긴급연락처', '<div style="font-size:14px;font-weight:800;line-height:1.6">' + _esc2(D[3]) + '</div>');
     const LF = _LIFE[c.name];
     if (LF) {
       const bl = t => '<ul style="margin:0;padding-left:16px;font-size:12.5px;line-height:1.65;color:var(--fg2)">' + String(t).split(' | ').map(x => '<li>' + _esc2(x) + '</li>').join('') + '</ul>';
-      h += '<div class="stcard tlt"><div class="stt">💰 물가 수준</div>' + bl(LF[0]) + '</div><div class="stcard tlt"><div class="stt">💳 결제 환경</div>' + bl(_noTip(LF[1]).replace(/^[^.|]*?\([A-Z]{3}\)\.\s*/, '') + (_TIP[c.name] ? ' | 팁 문화: ' + _TIP[c.name] : '')) + '</div><div class="stcard tlt tllast"><div class="stt">🤝 현지 문화 및 생활 에티켓</div>' + bl(_TIP[c.name] ? _noTip(LF[2]) : LF[2]) + '</div><div class="tlfull" style="font-size:11px;color:var(--fg2);margin:-4px 2px 0">※ 물가·결제·에티켓은 일반적인 참고 정보임 (출발 전 최신 정보 확인 권장)</div>';
+      add('pr', 2, '💰 물가 수준', bl(LF[0]));
+      add('pay', 2, '💳 결제 환경', bl(_noTip(LF[1]).replace(/^[^.|]*?\([A-Z]{3}\)\.\s*/, '') + (_TIP[c.name] ? ' | 팁 문화: ' + _TIP[c.name] : '')));
+      add('cul', 2, '🤝 현지 문화 및 생활 에티켓', bl(_TIP[c.name] ? _noTip(LF[2]) : LF[2]));
+      note = '<div style="grid-column:1/-1;font-size:11px;color:var(--fg2);margin:-4px 2px 0">※ 물가·결제·에티켓은 일반적인 참고 정보임 (출발 전 최신 정보 확인 권장)</div>';
     }
     const L = _LANG[D[4]];
-    h += '<div class="stcard tlfull"><div class="stt">💬 기본 회화 · ' + L[0] + '</div><div class="tlph">' + L[1].map(r => '<div class="tlp"><div style="font-size:11.5px;color:var(--fg2)">' + r[0] + '</div><div style="font-size:15px;font-weight:800;margin:2px 0">' + _esc2(r[1]) + '</div><div style="font-size:12px;color:var(--accent)">' + _esc2(r[2]) + '</div></div>').join('') + '</div></div>';
-  }
-  if (!D) h += fxCard;
-  h += '</div>';
+    add('ph', 6, '💬 기본 회화 · ' + L[0], '<div class="tlph">' + L[1].map(r => '<div class="tlp"><div style="font-size:11.5px;color:var(--fg2)">' + r[0] + '</div><div style="font-size:15px;font-weight:800;margin:2px 0">' + _esc2(r[1]) + '</div><div style="font-size:12px;color:var(--accent)">' + _esc2(r[2]) + '</div></div>').join('') + '</div>', true);
+  } else add('fx', 3, '💱 환율', fxBody, true);
+  const cfg = _tlCfg(v), sv = _v2ctx && _v2ctx.mode === 'saved', ed = !!(typeof _ED === 'function' && _ED());
+  cfg.u.forEach(u => cards.push({ key: u.id, w: u.w || 3, h: u.h || 1, title: u.t, body: u.b, dyn: false, custom: true }));
+  window._tlDef = {}; cards.forEach(q => { window._tlDef[q.key] = q.w; });
+  const pos = k => { const i = cfg.o.indexOf(k); return i < 0 ? 1e6 : i; };
+  const ordered = cards.map((q, i) => [q, i]).sort((a, b) => (pos(a[0].key) - pos(b[0].key)) || (a[1] - b[1])).map(x => x[0]);
+  window._tlKeys = ordered.map(q => q.key);
+  const ctl = (t2, oc, title) => '<button onclick="' + oc + '" title="' + (title || '') + '" style="padding:2px 7px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:11px;font-weight:800;cursor:pointer">' + t2 + '</button>';
+  let h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><div style="font-size:13px;color:var(--fg2)">' + (c.flag || '🌐') + ' <b style="color:var(--fg)">' + _esc2(c.name || card) + '</b> 여행 도구' + (D ? '' : ' · 이 나라는 날씨·환율만 지원함') + '</div>' + (sv ? '<div style="display:flex;gap:6px">' + (ed ? _eBtn('＋ 카드 추가', '_tlAdd()') : '') + '<button onclick="_v2tripEditToggle()" style="padding:6px 11px;border-radius:8px;border:1px solid ' + (ed ? 'var(--accent)' : 'var(--border)') + ';background:' + (ed ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (ed ? '#fff' : 'var(--fg)') + ';font-size:12px;font-weight:700;cursor:pointer">' + (ed ? '✔ 편집 완료' : '✏️ 편집') + '</button></div>' : '') + '</div><div class="tlgrid">';
+  ordered.forEach(q => {
+    const x = q.custom ? {} : (cfg.c[q.key] || {}); const hid = !q.custom && x.x; if (hid && !ed) return;
+    const w = q.custom ? q.w : (x.w || q.w), hh = q.custom ? (q.h || 1) : (x.h || 1);
+    const title = q.custom ? q.title : (x.t != null ? x.t : q.title);
+    const bodyOv = q.custom ? q.body : x.b;
+    const edT = ed ? ' contenteditable="true" data-ph="제목" onblur="_tlText(\'' + q.key + '\',\'t\',this)"' : '';
+    let body;
+    if (q.custom || bodyOv != null) body = '<div' + (ed ? ' contenteditable="true" data-ph="내용을 입력하세요"' + ' onblur="_tlText(\'' + q.key + '\',\'b\',this)"' : '') + ' style="font-size:13px;line-height:1.6;white-space:pre-wrap;min-height:1.6em">' + _esc2(bodyOv || '') + '</div>';
+    else body = (ed && !q.dyn) ? '<div contenteditable="true" onblur="_tlText(\'' + q.key + '\',\'b\',this)" style="outline:1px dashed var(--accent);border-radius:6px;padding:2px 4px">' + q.body + '</div>' : q.body;
+    const ov = !q.custom && (x.t != null || x.b != null);
+    h += '<div class="stcard tlc w' + w + ' hh' + hh + '" style="' + (hid ? 'opacity:.4;' : '') + '"><div class="stt"><span' + edT + '>' + _esc2(title || (ed ? '' : '새 카드')) + '</span></div>' + body +
+      (ed ? '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;align-items:center"><span style="font-size:10.5px;color:var(--fg2)">가로</span>' + ctl('−', '_tlSize(\'' + q.key + '\',\'w\',-1)') + ctl('＋', '_tlSize(\'' + q.key + '\',\'w\',1)') + '<span style="font-size:10.5px;color:var(--fg2);margin-left:4px">세로</span>' + ctl('−', '_tlSize(\'' + q.key + '\',\'h\',-1)') + ctl('＋', '_tlSize(\'' + q.key + '\',\'h\',1)') + ctl('◀', '_tlMove(\'' + q.key + '\',-1)', '앞으로') + ctl('▶', '_tlMove(\'' + q.key + '\',1)', '뒤로') + (ov ? ctl('↺', '_tlReset(\'' + q.key + '\')', '원래 내용으로') : '') + '<span style="flex:1"></span>' + (hid ? ctl('복원', '_tlRestore(\'' + q.key + '\')') : ctl('✕', '_tlDel(\'' + q.key + '\')', q.custom ? '삭제' : '숨기기')) + '</div>' : '') + '</div>';
+  });
+  h += note + '</div>';
   return h;
 }
 let _fxLive = null;
