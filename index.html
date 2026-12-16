@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v211</title><!-- v242 -->
+<title>나의 여행 지도 · v212</title><!-- v243 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12523,6 +12523,7 @@ function _planTabHTML(card, v, mode, act) {
         (saved ? '<span class="v2x" title="항목 삭제" onclick="_v2delItem(' + di + ',' + ii + ')">✕</span><span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' : '') + '</div>';
     });
     if (saved && di === 0 && !col) h += _cardLinkBar(card, 'prev');
+    if (saved && di === v.days.length - 1) h += _cardLinkBar(card, 'bottom') + _cardLinkEditor(card);
     h += '</div>';
   });
   if (saved && v.days.length) {
@@ -12530,7 +12531,7 @@ function _planTabHTML(card, v, mode, act) {
     const _bs = 'padding:7px 12px;border-radius:9px;border:1px dashed var(--border);background:transparent;color:var(--fg2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit';
     h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px"><button onclick="_v2addDay()" style="' + _bs + '">＋ DAY 추가</button>' + (_canShift ? '<button onclick="_v2shiftDay0()" title="' + (_d0 ? 'DAY0을 DAY1로 되돌리고 번호를 한 칸씩 늦춰요' : '첫날을 출발·경유일(DAY0)로 바꾸고 번호를 한 칸씩 당겨요') + '" style="' + _bs + '">' + (_d0 ? 'DAY0 해제 (번호 +1)' : '첫날을 DAY0으로 (번호 −1)') + '</button>' : '') + '</div>';
   }
-  return h + (saved ? _cardLinkBar(card, 'bottom') + _cardLinkEditor(card) : '') + '</div></div>';
+  return h + '</div></div>';
 }
 
 // ── AI: 시간·예산 최적 추천 ──
