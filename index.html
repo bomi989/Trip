@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v207</title><!-- v238 -->
+<title>나의 여행 지도 · v208</title><!-- v239 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11970,7 +11970,7 @@ function _v2actual(pid, val) {
   const meta = item ? { title: item.title, cat: item.cat || 'etc', day: dayLbl } : _pp ? { title: _pp.title || '사전 준비 비용', cat: _pp.cat || 'etc', day: '준비' } : (_costLines(v).find(l => l.pid === pid) || { title: pid, cat: 'etc', day: '준비' });
   if (item && item.cur) {
     const amt = parseFloat(String(val).replace(/[^\d.]/g, '')) || 0; const rt = Number((v.rates || {})[item.cur]);
-    if (amt > 0 && !(rt > 0)) { _showToast('먼저 ' + item.cur + ' 환율을 입력해 주세요 (왼쪽 💱 환율)', '#f59e0b'); _renderV2(true); return; }
+    if (amt > 0 && !(rt > 0)) { _showToast('먼저 ' + item.cur + ' 환율을 입력해 주세요 (왼쪽 💱 환율). 입력한 금액은 환율을 넣은 뒤 다시 확인해 주세요', '#f59e0b'); return; }
     meta.fxcur = item.cur; meta.fxamt = amt;
     _setActualRaw(card, pid, Math.round(amt * rt), meta);
   } else _setActualRaw(card, pid, parseInt(String(val).replace(/[^\d]/g, '')) || 0, meta);
@@ -12483,9 +12483,10 @@ function _planTabHTML(card, v, mode, act) {
       const _empty = !x.cost && !x.fx && !x.alt && !x.cur && !x.prep && !a && (!x.cat || x.cat === 'etc') && !(_lk[x.id]); const _os = _v2openSet[x.id]; const bare = false; // 접기 기능 없음: 비어 있는 칸은 ＋ 버튼으로 대신해요
       const moreBtn = '';
       const hideMemo = !x.memo && !_v2memoOpen[x.id];
-      const aVal = a ? (x.cur ? (a.fxcur === x.cur ? a.fxamt : '') : a.krw) : '';
+      const _rt = x.cur ? Number((v.rates || {})[x.cur]) : 0;
+      const aVal = a ? (x.cur ? (a.fxcur === x.cur ? a.fxamt : (_rt > 0 && a.krw ? Math.round(a.krw / _rt * 100) / 100 : '')) : a.krw) : '';
       const _uc = x.cur ? (_CURS[x.cur] || x.cur) : '원';
-      const actIn = saved && on ? '<span class="v2amt">' + '<b>' + _esc2(x.cur ? _uc : '₩') + '</b><input type="text" inputmode="decimal" placeholder="-" title="실제 지출 금액" value=""' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)"></span>' : '';
+      const actIn = saved && on ? '<span class="v2amt">' + '<b>' + _esc2(x.cur ? _uc : '₩') + '</b><input type="text" inputmode="decimal" placeholder="-" title="실제 지출 금액" value="' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)"></span>' : '';
       const _lkBud = _lk[x.id] && !x.cost;
       const budShown = saved && (x.cost || x.fx || _lkBud || _v2budOpen[x.id]);
       const _nf = n => Math.round(n).toLocaleString(); const _rng = (r, f) => !r || (!r[0] && !r[1]) ? '' : (Math.round(r[0] * 100) === Math.round(r[1] * 100) ? f(r[0]) : f(r[0]) + '~' + f(r[1]));
