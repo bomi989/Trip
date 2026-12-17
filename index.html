@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v234</title><!-- v265 -->
+<title>나의 여행 지도 · v235</title><!-- v266 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1997,6 +1997,7 @@ body {
 #ci-ai-bar{padding:8px 0 0}
 .v2tabsbar{position:sticky;top:0;z-index:6;background:var(--bg)}
 .v2rhead{background:var(--bg)}
+.v2dh{position:sticky;top:var(--dhtop,0px);z-index:3;border-radius:11px 11px 0 0}
 .v2daytabs{top:0}.v2mapbox{position:relative;height:260px;border-radius:12px;overflow:hidden;background:var(--bg3);margin-bottom:14px}
 .v2other{max-width:1240px;margin:0 auto}
 .v2right{container-type:inline-size}
@@ -11876,7 +11877,10 @@ function _renderV2(keepScroll) {
   _v2FillCoords();
   if (_v2tab === 'tools') _toolsLoad(card, v);
   _routeFill();
+  _v2stickyFix(); setTimeout(_v2stickyFix, 500);
 }
+function _v2stickyFix() { try { const b = document.getElementById('ci-body'); if (!b) return; const rh = b.querySelector('.v2rhead'), tb = b.querySelector('.v2tabsbar'); let top = 0; if (rh && getComputedStyle(rh).position === 'sticky') top = rh.getBoundingClientRect().height; else if (tb) top = tb.getBoundingClientRect().height; b.style.setProperty('--dhtop', Math.round(top) + 'px'); } catch (e) {} }
+window.addEventListener('resize', () => { try { _v2stickyFix(); } catch (e) {} });
 let _v2geoTried = {}, _v2geoBusy = false, _v2geoChecked = {};
 function _hav(a, b) { const R = 6371, r = x => x * Math.PI / 180, dl = r(b.lat - a.lat), dn = r(b.lng - a.lng); const q = Math.sin(dl / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(q)); }
 async function _v2CardCenter(card, v) {
@@ -12499,7 +12503,7 @@ function _planTabHTML(card, v, mode, act) {
   v.days.forEach((d, di) => {
     if (!_v2dayAll && di !== _v2mapDay) return;
     const col = !!_v2col[di];
-    h += '<div style="border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden"><div class="v2dh" style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3)"><span style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(99,102,241,.12);border-radius:5px;padding:3px 8px">Day' + d.day + '</span>' + (saved ? '<input value="' + _esc2(d.title) + '" placeholder="제목 (예: 마쓰야마 도착)" onchange="_v2dayTitle(' + di + ',this.value)" style="flex:1;font-size:13px;color:var(--fg);min-width:0;padding:4px 7px;border-radius:7px;border:1px solid transparent;background:transparent;font-family:inherit" onfocus="this.style.borderColor=\'var(--border)\'" onblur="this.style.borderColor=\'transparent\'">' : '<span style="flex:1;font-size:13px;color:var(--fg2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + _esc2(d.title) + '</span>') + _dayMoveSum(card, v, d) +
+    h += '<div style="border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:clip"><div class="v2dh" style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3)"><span style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(99,102,241,.12);border-radius:5px;padding:3px 8px">Day' + d.day + '</span>' + (saved ? '<input value="' + _esc2(d.title) + '" placeholder="제목 (예: 마쓰야마 도착)" onchange="_v2dayTitle(' + di + ',this.value)" style="flex:1;font-size:13px;color:var(--fg);min-width:0;padding:4px 7px;border-radius:7px;border:1px solid transparent;background:transparent;font-family:inherit" onfocus="this.style.borderColor=\'var(--border)\'" onblur="this.style.borderColor=\'transparent\'">' : '<span style="flex:1;font-size:13px;color:var(--fg2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + _esc2(d.title) + '</span>') + _dayMoveSum(card, v, d) +
       (saved && di === v.days.length - 1 && v.days.length > 1 ? '<button onclick="_v2delDay(' + di + ')" title="마지막 날 삭제" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid #ef4444;background:var(--bg2);color:#ef4444;cursor:pointer">DAY 삭제</button>' : '') +
       (saved ? '<button onclick="_v2addStay(' + di + ')" title="누를 때마다 이 날 일정에 숙소 정보가 하나씩 추가돼요" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--fg2);cursor:pointer">🏨 숙소</button><button onclick="_v2addItem(' + di + ')" style="font-size:12px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--fg2);cursor:pointer">+ 항목</button>' : '') +
       '<span onclick="_v2toggleDay(' + di + ')" style="cursor:pointer;color:var(--fg2);padding:0 4px">' + (col ? '▸' : '▾') + '</span></div>';
