@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v235</title><!-- v266 -->
+<title>나의 여행 지도 · v236</title><!-- v267 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11073,11 +11073,11 @@ function _v2travelWanted(v) {
 function _v2stayFix(v) {
   let ch = false;
   (v.days || []).forEach(d => (d.items || []).forEach(it => {
+    if (it.cat === 'hotel' && /^stay\d+$/.test(String(it.id))) { const oid = it.id; it.id = _newId(); if (v.checks && v.checks[oid] != null) { v.checks[it.id] = v.checks[oid]; delete v.checks[oid]; } ch = true; }
     if (!it.auto || !/^st\d+i$/.test(it.auto)) return;
     if (it.cost) { it.cost = null; ch = true; }
     if (it.fx) { delete it.fx; ch = true; }
     if (it.prep) { delete it.prep; if (v.checks) delete v.checks[it.id]; ch = true; }
-    const nid = 'stay' + it.auto.slice(2, -1); if (it.id !== nid && !v.days.some(dd => dd.items.some(q => q.id === nid))) { it.id = nid; ch = true; }
   }));
   return ch;
 }
@@ -11094,8 +11094,7 @@ function _v2addStay(di) {
   const ci = String([o.date, o.feat, o.memo].join(' ')).match(/체크\s*인\s*[:：]?\s*(\d{1,2})(?::(\d{2}))?/);
   const t1 = ci ? String(ci[1]).padStart(2, '0') + ':' + (ci[2] || '00') : '15:00';
   const time = had ? '21:00' : t1;
-  const nid = 'stay' + idx; const used = v.days.some(dd => dd.items.some(q => q.id === nid));
-  const ni = { id: used ? _newId() : nid, time, title: '🏨 ' + o.name, place: o.name, cat: 'hotel', cost: null, memo: '' };
+  const ni = { id: _newId(), time, title: '🏨 ' + o.name, place: o.name, cat: 'hotel', cost: null, memo: '' };
   let pos = d.items.length; for (let k = 0; k < d.items.length; k++) if (d.items[k].time && d.items[k].time > time) { pos = k; break; } d.items.splice(pos, 0, ni);
   _v2save(); _renderV2(true); _showToast('🏨 ' + o.name + ' 일정에 추가 (DAY' + d.day + ' · ' + (had + 1) + '번째)', '#34d399');
 }
