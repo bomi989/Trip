@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v243</title><!-- v274 -->
+<title>나의 여행 지도 · v244</title><!-- v275 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11311,7 +11311,7 @@ function _actInput(pid, act) {
   return '<input type="text" inputmode="numeric" placeholder="실제(원)" value="' + (act ? act.krw : '') + '" onclick="event.stopPropagation()" onchange="_v2actual(\'' + pid + '\',this.value)" style="width:118px;margin-top:6px;padding:4px 7px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:12px;text-align:right;font-family:inherit">';
 }
 
-function _priceIn(val, oc) { return '<input type="text" inputmode="numeric" placeholder="금액 입력" value="' + (val ? Math.round(val).toLocaleString() : '') + '" onclick="event.stopPropagation()" onchange="' + oc + '" style="width:112px;padding:3px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--accent);font-size:15px;font-weight:800;text-align:right;font-family:inherit">'; }
+function _priceIn(val, oc) { return '<input type="text" inputmode="numeric" placeholder="금액 입력" value="' + (val ? Math.round(val).toLocaleString() : '') + '" onclick="event.stopPropagation()" oninput="this.dataset.t=1" onchange="this.dataset.t=\'\';' + oc + '" onblur="if(this.dataset.t){this.dataset.t=\'\';' + oc + '}" style="width:112px;padding:3px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--accent);font-size:15px;font-weight:800;text-align:right;font-family:inherit">'; }
 function _v2priceSet(kind, i, j, val) {
   const { v } = _v2ctx; const x = parseInt(String(val).replace(/[^\d]/g, '')) || 0; const pk = v.picks || {};
   if (kind === 'F') { const o = v.legs[i].options[j]; o.cost = x ? [x, x] : null; _v2save(); if ((pk['l' + i] || 0) === j) _v2actual('flight' + i, x); else _renderV2(true); }
