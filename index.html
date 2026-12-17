@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v239</title><!-- v270 -->
+<title>나의 여행 지도 · v240</title><!-- v271 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -2002,6 +2002,7 @@ body {
 .v2other{max-width:1240px;margin:0 auto}
 .v2right{container-type:inline-size}
 .v2item{padding:9px 12px;border-top:1px solid var(--border)}
+.v2grp{margin:6px 8px;border:1.5px dashed rgba(99,102,241,.55);border-left:4px solid var(--accent);border-radius:10px;overflow:clip;background:rgba(99,102,241,.05)}.v2grph{font-size:11px;font-weight:800;color:var(--accent);padding:6px 10px 0}.v2grp .v2item{border-top:none}.v2or{display:flex;align-items:center;gap:8px;padding:0 12px;font-size:10.5px;font-weight:800;color:var(--fg2)}.v2or::before,.v2or::after{content:'';flex:1;border-top:1px dashed var(--border)}
 .v2row{display:grid;grid-template-columns:30px 98px 1fr 128px;gap:8px;align-items:center}
 .tsel{display:inline-flex;align-items:center;gap:2px;justify-content:center}
 .tsel select{padding:7px 2px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit;min-width:0;width:46px;text-align:center;text-align-last:center;appearance:auto}
@@ -12559,12 +12560,16 @@ function _planTabHTML(card, v, mode, act) {
         ? '<div class="v2sub" style="font-size:11.5px;color:var(--fg2);margin-left:var(--ts)">' + moreBtn + (bare ? '' : alt + altSel + prep + budChip + memoChip) + memoH + '</div>'
         : '<div class="v2sub" style="font-size:11.5px;color:var(--fg2);margin-left:38px">' + alt + catSel + prep + curSel + conv + memoH + '</div>';
       const cell1 = saved ? actIn : '<input value="' + _esc2(costStr) + '" placeholder="-" onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)" style="' + inp + 'text-align:right;width:100%;font-size:12px;color:var(--fg2)"' + dis + '>';
-      h += _legConn(card, v, d, ii, nm);
+      const _pv = d.items[ii - 1], _nxi = d.items[ii + 1], _sg = q => q && q.group === x.group && q.alt;
+      const _gg = x.group && x.alt && (_sg(_pv) || _sg(_nxi)), _gs = _gg && !_sg(_pv), _ge = _gg && !_sg(_nxi);
+      if (_gs) h += _legConn(card, v, d, ii, nm) + '<div class="v2grp"><div class="v2grph">🔀 택1 · ' + d.items.filter(q => q.group === x.group && q.alt).map(q => q.alt + '안').join(' / ') + '</div>';
+      else if (_gg) h += '<div class="v2or">또는</div>';
+      else h += _legConn(card, v, d, ii, nm);
       h += '<div class="v2item' + (saved ? ' v2sv' : '') + '" data-di="' + di + '" data-ii="' + ii + '" style="opacity:' + (on ? 1 : .5) + '"><div class="v2row">' + badge +
         (saved ? _timeSel('_v2edit(' + di + ',' + ii + ',\'time\',_tsv(this))', x.time) : '<span style="text-align:center;font-size:13px">' + _esc2(x.time || '') + '</span>') +
         '<input value="' + _esc2(x.title) + '" onchange="_v2edit(' + di + ',' + ii + ',\'title\',this.value)" style="' + inp + 'width:100%;font-weight:700"' + dis + '>' +
         '<div class="v2cost">' + cell1 + '</div></div>' + row2 + row3 +
-        (saved ? '<span class="v2x" title="항목 삭제" onclick="_v2delItem(' + di + ',' + ii + ')">✕</span><span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' : '') + '</div>';
+        (saved ? '<span class="v2x" title="항목 삭제" onclick="_v2delItem(' + di + ',' + ii + ')">✕</span><span class="v2h" data-di="' + di + '" data-ii="' + ii + '" title="끌어서 순서 이동">⠿</span>' : '') + '</div>' + (_ge ? '</div>' : '');
     });
     h += '</div>';
   });
