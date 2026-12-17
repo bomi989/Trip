@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v237</title><!-- v268 -->
+<title>나의 여행 지도 · v238</title><!-- v269 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12471,10 +12471,22 @@ async function _v2MapRender(day, open) {
     host2.innerHTML = '<div id="v2-gm" style="position:absolute;inset:0"></div>' + _v2OpenBtn(open);
     const map = new google.maps.Map(document.getElementById('v2-gm'), { center: { lat: stops[0].lat, lng: stops[0].lng }, zoom: 14, mapTypeControl: false, streetViewControl: false, fullscreenControl: true, gestureHandling: 'greedy' });
     const info = new google.maps.InfoWindow(); const b = new google.maps.LatLngBounds();
-    stops.forEach(s => {
-      b.extend({ lat: s.lat, lng: s.lng });
-      const _hot = s.it.cat === 'hotel'; const m = new google.maps.Marker(Object.assign({ position: { lat: s.lat, lng: s.lng }, map, title: s.it.title, label: { text: String(s.n), color: '#fff', fontWeight: '700', fontSize: '12px' } }, _hot ? { zIndex: 999, icon: { path: 'M 0,0 C -2,-20 -10,-22 -10,-30 A 10,10 0 1,1 10,-30 C 10,-22 2,-20 0,0 z', fillColor: '#111111', fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 1.5, scale: 1.25, labelOrigin: new google.maps.Point(0, -30) } } : {}));
-      m.addListener('click', () => { const gu = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((_v2ctx.v.city || '') + ' ' + (s.it.place || s.it.title)) + (s.it.pid && s.it.pid !== '-' ? '&query_place_id=' + encodeURIComponent(s.it.pid) : ''); info.setContent('<div style="color:#111;font-family:sans-serif;font-size:13px;font-weight:700;max-width:230px">' + s.n + '. ' + _esc2(s.it.title) + (s.it.time ? '<div style="font-weight:400;font-size:12px">' + _esc2(s.it.time) + '</div>' : '') + (s.it.place && s.it.place !== s.it.title ? '<div style="font-weight:400;font-size:12px;color:#444">' + _esc2(s.it.place) + '</div>' : '') + '<a href="' + gu + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#1a73e8;text-decoration:none">구글 지도에서 보기 ↗</a></div>'); info.open({ map, anchor: m }); });
+    const groups = []; stops.forEach(s => { b.extend({ lat: s.lat, lng: s.lng }); const g = groups.find(q => _hav(q[0], s) < 0.03); if (g) g.push(s); else groups.push([s]); });
+    groups.forEach(g => {
+      const s = g[0], cnt = g.length, _hot = g.some(x => x.it.cat === 'hotel');
+      const m = new google.maps.Marker(Object.assign({ position: { lat: s.lat, lng: s.lng }, map, title: g.map(x => x.n + '. ' + x.it.title).join('\n'), label: { text: String(s.n), color: '#fff', fontWeight: '700', fontSize: '12px' } }, _hot ? { zIndex: 999, icon: { path: 'M 0,0 C -2,-20 -10,-22 -10,-30 A 10,10 0 1,1 10,-30 C 10,-22 2,-20 0,0 z', fillColor: '#111111', fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 1.5, scale: 1.25, labelOrigin: new google.maps.Point(0, -30) } } : {}));
+      const open = () => {
+        const gu = x => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((_v2ctx.v.city || '') + ' ' + (x.it.place || x.it.title)) + (x.it.pid && x.it.pid !== '-' ? '&query_place_id=' + encodeURIComponent(x.it.pid) : '');
+        const rows = g.map(x => '<div style="margin-top:3px">' + x.n + '. ' + _esc2(x.it.title) + (x.it.time ? ' <span style="font-weight:400;font-size:12px;color:#555">' + _esc2(x.it.time) + '</span>' : '') + '</div>').join('');
+        info.setContent('<div style="color:#111;font-family:sans-serif;font-size:13px;font-weight:700;max-width:240px">' + (cnt > 1 ? '<div style="font-size:12px;color:#444">' + _esc2(s.it.place || '') + ' · ' + cnt + '회 방문</div>' + rows : s.n + '. ' + _esc2(s.it.title) + (s.it.time ? '<div style="font-weight:400;font-size:12px">' + _esc2(s.it.time) + '</div>' : '') + (s.it.place && s.it.place !== s.it.title ? '<div style="font-weight:400;font-size:12px;color:#444">' + _esc2(s.it.place) + '</div>' : '')) + '<a href="' + gu(s) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#1a73e8;text-decoration:none">구글 지도에서 보기 ↗</a></div>');
+        info.open({ map, anchor: m });
+      };
+      m.addListener('click', open);
+      if (cnt > 1) {
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="15"><rect x="0.5" y="0.5" width="23" height="14" rx="7" fill="#ffffff" stroke="#6c8ef5"/><text x="12" y="11" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#333" text-anchor="middle">×' + cnt + '</text></svg>';
+        const bm = new google.maps.Marker({ position: { lat: s.lat, lng: s.lng }, map, zIndex: 1000, icon: { url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg), scaledSize: new google.maps.Size(24, 15), anchor: new google.maps.Point(-6, _hot ? 44 : 36) } });
+        bm.addListener('click', open);
+      }
     });
     if (stops.length > 1) { new google.maps.Polyline({ path: stops.map(s => ({ lat: s.lat, lng: s.lng })), map, strokeColor: '#6c8ef5', strokeOpacity: .9, strokeWeight: 4, geodesic: true }); map.fitBounds(b, 50); }
     _v2gm = map;
