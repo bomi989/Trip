@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v245</title><!-- v276 -->
+<title>나의 여행 지도 · v246</title><!-- v277 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10924,6 +10924,7 @@ async function _airApply() {
 }
 
 // ── 금액/예산 계산 ──
+function _wonS(n) { n = Math.round(n || 0); if (!n) return '0'; return String(Math.max(0.1, Math.round(n / 1000) / 10)).replace(/\.0$/, '') + '만'; }
 function _wonN(n) { n = Math.round(n || 0); return n >= 10000 ? (Math.round(n / 1000) / 10).toString().replace(/\.0$/, '') + '만' : n.toLocaleString(); }
 function _wonR(a, b) { if (a == null) return ''; if (!a && !b) return '-'; return a === b ? _wonN(a) + '원' : _wonN(a) + '~' + _wonN(b) + '원'; }
 function _picked(v, d, it) { return !(it.group && it.alt) || ((v.picks || {})[d.day + '|' + it.group] || 'A') === it.alt; }
@@ -12813,7 +12814,7 @@ function renderStats() {
   const withCost = T.filter(x => x.cost > 0), sumCost = withCost.reduce((s, x) => s + x.cost, 0);
   const PAL = ['#6366f1', '#f59e0b', '#ef4444', '#14b8a6', '#ec4899', '#22c55e', '#8b5cf6', '#06b6d4', '#f97316', '#84cc16'];
   const chip = (a, b) => '<div style="flex:1;min-width:92px;background:var(--bg3);border-radius:12px;padding:10px 12px"><div style="font-size:11px;color:var(--fg2)">' + a + '</div><div style="font-size:18px;font-weight:800;margin-top:2px">' + b + '</div></div>';
-  let h = '<div class="stcard"><div style="display:flex;gap:8px;flex-wrap:wrap">' + chip('다녀온 곳', T.length + '곳') + chip('나라', countries.length + '개국') + chip('대륙', conts.length + '개') + chip('평균 체류', avgDays ? avgDays.toFixed(1) + '일' : '-') + chip('기록된 총 경비', sumCost ? _wonN(sumCost) + '원' : '-') + '</div></div><!--SEC-->';
+  let h = '<div class="stcard"><div style="display:flex;gap:8px;flex-wrap:wrap">' + chip('다녀온 곳', T.length + '곳') + chip('나라', countries.length + '개국') + chip('대륙', conts.length + '개') + chip('평균 체류', avgDays ? avgDays.toFixed(1) + '일' : '-') + chip('기록된 총 경비', sumCost ? _wonS(sumCost) + '원' : '-') + '</div></div><!--SEC-->';
   // 취향 통계
   const flagOf = n => (T.find(x => x.country === n) || {}).flag || '';
   h += _stCard('🗺️ 방문한 나라 <span style="font-size:13px;font-weight:600;color:var(--accent);margin-left:4px">' + countries.length + '개국</span>', '<div style="display:flex;flex-wrap:wrap;gap:8px">' + countries.map(c => '<span style="display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border-radius:999px;padding:5px 11px 5px 8px;font-size:12.5px"><span style="font-size:18px;line-height:1">' + (flagOf(c[0]) ? flagImg(flagOf(c[0])) : '🌐') + '</span>' + _esc2(c[0]) + '<b style="color:var(--fg2);font-weight:700">' + c[1] + '</b></span>').join('') + '</div>', true);
@@ -12845,12 +12846,12 @@ function renderStats() {
   const catItems = Object.keys(catTot).sort((a, b) => catTot[b] - catTot[a]).map(c => { const m = _CATS[c] || _CATS.etc; return { label: m[0] + ' ' + m[1], val: catTot[c], color: m[2] }; });
   const _lastCat = catItems[catItems.length - 1];
   const _catSum = (catItems.length) ? '<div style="margin:-4px 0 12px;font-size:12.5px;color:var(--fg2);line-height:1.7">가장 큰 비중 <b style="color:var(--fg)">' + _esc2(catItems[0].label) + '</b> ' + Math.round(catItems[0].val / catSum * 100) + '% · 가장 작은 비중 <b style="color:var(--fg)">' + _esc2(_lastCat.label) + '</b> ' + Math.round(_lastCat.val / catSum * 100) + '%</div>' : '';
-  h += _stCard('💸 소비 패턴', catItems.length ? _catSum + '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center">' + _donutSVG(catItems, '총 경비', _wonN(catSum) + '원') + _legend(catItems) + '</div>' : '<div style="color:var(--fg2);font-size:12.5px">경비를 기록한 여행이 아직 없어요.</div>');
+  h += _stCard('💸 소비 패턴', catItems.length ? _catSum + '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center">' + _donutSVG(catItems, '총 경비', _wonS(catSum) + '원') + _legend(catItems) + '</div>' : '<div style="color:var(--fg2);font-size:12.5px">경비를 기록한 여행이 아직 없어요.</div>');
   const per = withCost.filter(x => x.days).map(x => ({ n: x.name, f: x.flag, avg: x.cost / (x.effDays || x.days), days: x.days, cost: x.cost })).sort((a, b) => b.avg - a.avg);
   const avgAll = per.length ? per.reduce((q, x) => q + x.avg, 0) / per.length : 0, pmx = per.length ? per[0].avg : 1;
-  h += _stCard('📊 1일 평균 경비', per.length ? '<div style="font-size:12px;color:var(--fg2);margin:-4px 0 10px;flex:none">전체 평균 <b style="color:var(--fg)">' + _wonN(avgAll) + '원</b> / 일</div><div class="stfill-box"><div class="stfill-in">' + per.map((x, i) => '<div class="cmprow"><div class="cn" title="' + _esc2(x.n) + '">' + _esc2(x.n) + '</div><div class="cb"><i style="width:' + Math.max(2, x.avg / pmx * 100).toFixed(1) + '%;background:' + (x.avg > avgAll ? 'var(--accent)' : '#64748b') + '"></i><u style="left:' + (avgAll / pmx * 100).toFixed(1) + '%"></u></div><div class="cv">' + _wonN(x.avg) + '원</div></div>').join('') + '</div></div>' : '<div style="color:var(--fg2);font-size:12.5px">경비와 여행일수가 둘 다 있는 여행이 필요해요.</div>', 'fill');
+  h += _stCard('📊 1일 평균 경비', per.length ? '<div style="font-size:12px;color:var(--fg2);margin:-4px 0 10px;flex:none">전체 평균 <b style="color:var(--fg)">' + _wonS(avgAll) + '원</b> / 일</div><div class="stfill-box"><div class="stfill-in">' + per.map((x, i) => '<div class="cmprow"><div class="cn" title="' + _esc2(x.n) + '">' + _esc2(x.n) + '</div><div class="cb"><i style="width:' + Math.max(2, x.avg / pmx * 100).toFixed(1) + '%;background:' + (x.avg > avgAll ? 'var(--accent)' : '#64748b') + '"></i><u style="left:' + (avgAll / pmx * 100).toFixed(1) + '%"></u></div><div class="cv">' + _wonS(x.avg) + '원</div></div>').join('') + '</div></div>' : '<div style="color:var(--fg2);font-size:12.5px">경비와 여행일수가 둘 다 있는 여행이 필요해요.</div>', 'fill');
   const opts = T.filter(x => x.cost > 0).sort((a, b) => (b.hasLedger - a.hasLedger) || (b.cost - a.cost));
-  h += _stCard('🔎 경비 분석', opts.length ? '<select id="st-sel" onchange="_stDetail(this.value)" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit">' + opts.map(x => '<option value="' + _esc2(x.name) + '">' + x.flag + ' ' + _esc2(x.name) + ' · ' + _wonN(x.cost) + '원</option>').join('') + '</select><div id="st-detail" style="margin-top:12px"></div>' : '<div style="color:var(--fg2);font-size:12.5px">경비가 기록된 여행이 없어요.</div>', true);
+  h += _stCard('🔎 경비 분석', opts.length ? '<select id="st-sel" onchange="_stDetail(this.value)" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit">' + opts.map(x => '<option value="' + _esc2(x.name) + '">' + x.flag + ' ' + _esc2(x.name) + ' · ' + _wonS(x.cost) + '원</option>').join('') + '</select><div id="st-detail" style="margin-top:12px"></div>' : '<div style="color:var(--fg2);font-size:12.5px">경비가 기록된 여행이 없어요.</div>', true);
   const _parts = h.split('<!--SEC-->'), sumH = _parts[0], tripH = _parts[1] || '', costH = sumH + (_parts[2] || '');
   const _subs = [['cost', '💰 경비'], ['trip', '🌍 여행 패턴'], ['badge', '🏅 뱃지']];
   el.innerHTML = '<div class="stsubnav">' + _subs.map(x => '<button data-k="' + x[0] + '" onclick="_stSubSet(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>' +
@@ -12870,8 +12871,8 @@ function _stSubSet(k) {
 function _stDetail(name) {
   const box = document.getElementById('st-detail'); if (!box) return; const t = _statTrips().find(x => x.name === name); if (!t) { box.innerHTML = ''; return; }
   const items = Object.keys(t.cats).sort((a, b) => t.cats[b] - t.cats[a]).map(c => { const m = _CATS[c] || _CATS.etc; return { label: m[0] + ' ' + m[1], val: t.cats[c], color: m[2] }; });
-  let h = '<div class="st2" style="align-items:center"><div><div style="font-size:12.5px;color:var(--fg2);margin-bottom:8px">' + (t.start ? t.start + (t.end ? ' ~ ' + t.end : '') + ' · ' : '') + (t.days ? t.days + '일' + (t.effDays && t.effDays < t.days ? '(실사용 약 ' + t.effDays + '일)' : '') + ' · 하루 평균 <b style="color:var(--fg)">' + _wonN(t.cost / (t.effDays || t.days)) + '원</b>' : '여행일수 미입력') + '</div>';
-  if (items.length) h += '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center">' + _donutSVG(items, '총 경비', _wonN(t.cost) + '원') + _legend(items) + '</div>';
+  let h = '<div class="st2" style="align-items:center"><div><div style="font-size:12.5px;color:var(--fg2);margin-bottom:8px">' + (t.start ? t.start + (t.end ? ' ~ ' + t.end : '') + ' · ' : '') + (t.days ? t.days + '일' + (t.effDays && t.effDays < t.days ? '(실사용 약 ' + t.effDays + '일)' : '') + ' · 하루 평균 <b style="color:var(--fg)">' + _wonS(t.cost / (t.effDays || t.days)) + '원</b>' : '여행일수 미입력') + '</div>';
+  if (items.length) h += '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center">' + _donutSVG(items, '총 경비', _wonS(t.cost) + '원') + _legend(items) + '</div>';
   else h += '<div style="color:var(--fg2);font-size:12.5px">항목별 내역 없이 합계만 있어요.</div>';
   h += '</div>';
   let right = '';
@@ -12880,8 +12881,8 @@ function _stDetail(name) {
       const B = _budgetCompare(name, it.v2); const rows = Object.keys(B.cats).filter(c => B.cats[c].max || B.cats[c].act).sort((a, b) => (B.cats[b].act + B.cats[b].max) - (B.cats[a].act + B.cats[a].max));
       if (rows.length) {
         const mx = Math.max.apply(null, rows.map(c => Math.max(B.cats[c].max, B.cats[c].act)).concat([1]));
-        right += '<div class="stsub">예산 vs 실제</div>' + rows.map(c => { const o = B.cats[c], m = _CATS[c] || _CATS.etc, over = o.eMax && o.act > o.eMax + 0.5; return '<div style="margin:9px 0;font-size:12.5px"><div style="display:flex;justify-content:space-between"><span>' + m[0] + ' ' + m[1] + '</span><span style="color:var(--fg2)">' + (function () { const st = _status(o); return (o.act && st[0] !== '예산 없음') ? '<span style="color:' + st[1] + ';font-weight:700">' + st[0] + '</span> · ' : ''; })() + '실제 <b style="color:var(--fg)">' + (o.act ? _wonN(o.act) + '원' : '-') + '</b></span></div>' +
-          '<div style="position:relative;height:9px;background:var(--bg3);border-radius:6px;margin:8px 0 6px"><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.act / mx * 100).toFixed(1) + '%;min-width:' + (o.act ? 9 : 0) + 'px;background:' + m[2] + ';border-radius:6px"></div>' + (o.max ? '<div title="예산 ' + _wonN(o.max) + '원" style="position:absolute;top:-4px;height:17px;width:2px;left:calc(' + Math.min(99.5, o.max / mx * 100).toFixed(1) + '% - 1px);background:var(--fg2);opacity:.85;border-radius:1px"></div>' : '') + '</div></div>'; }).join('') + '<div style="font-size:11px;color:var(--fg2);margin-top:6px">※ 회색 선 = 예산 (선을 넘으면 초과)</div>';
+        right += '<div class="stsub">예산 vs 실제</div>' + rows.map(c => { const o = B.cats[c], m = _CATS[c] || _CATS.etc, over = o.eMax && o.act > o.eMax + 0.5; return '<div style="margin:9px 0;font-size:12.5px"><div style="display:flex;justify-content:space-between"><span>' + m[0] + ' ' + m[1] + '</span><span style="color:var(--fg2)">' + (function () { const st = _status(o); return (o.act && st[0] !== '예산 없음') ? '<span style="color:' + st[1] + ';font-weight:700">' + st[0] + '</span> · ' : ''; })() + '실제 <b style="color:var(--fg)">' + (o.act ? _wonS(o.act) + '원' : '-') + '</b></span></div>' +
+          '<div style="position:relative;height:9px;background:var(--bg3);border-radius:6px;margin:8px 0 6px"><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.act / mx * 100).toFixed(1) + '%;min-width:' + (o.act ? 9 : 0) + 'px;background:' + m[2] + ';border-radius:6px"></div>' + (o.max ? '<div title="예산 ' + _wonS(o.max) + '원" style="position:absolute;top:-4px;height:17px;width:2px;left:calc(' + Math.min(99.5, o.max / mx * 100).toFixed(1) + '% - 1px);background:var(--fg2);opacity:.85;border-radius:1px"></div>' : '') + '</div></div>'; }).join('') + '<div style="font-size:11px;color:var(--fg2);margin-top:6px">※ 회색 선 = 예산 (선을 넘으면 초과)</div>';
       }
     } catch (e) {}
   }
