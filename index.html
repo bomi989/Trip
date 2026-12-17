@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v238</title><!-- v269 -->
+<title>나의 여행 지도 · v239</title><!-- v270 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11095,7 +11095,7 @@ function _v2addStay(di) {
   const t1 = ci ? String(ci[1]).padStart(2, '0') + ':' + (ci[2] || '00') : '15:00';
   const time = had ? '21:00' : t1;
   const ni = { id: _newId(), time, title: '🏨 ' + o.name, place: o.name, cat: 'hotel', cost: null, memo: '' };
-  let pos = d.items.length; for (let k = 0; k < d.items.length; k++) if (d.items[k].time && d.items[k].time > time) { pos = k; break; } d.items.splice(pos, 0, ni);
+  d.items.push(ni);
   _v2save(); _renderV2(true); _showToast('🏨 ' + o.name + ' 일정에 추가 (DAY' + d.day + ' · ' + (had + 1) + '번째)', '#34d399');
 }
 function _v2syncTravel(silent) {
