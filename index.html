@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v230</title><!-- v261 -->
+<title>나의 여행 지도 · v231</title><!-- v262 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11268,14 +11268,14 @@ function _preCostHTML(card, v, act) {
   const inp = 'padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:12.5px;font-family:inherit;min-width:0;';
   let h = '<div style="margin-top:18px;background:var(--bg3);border-radius:14px;padding:14px 15px"><div style="font-size:15px;font-weight:800;margin-bottom:4px">🧾 사전 준비 비용 <span style="font-size:12px;color:var(--fg2);font-weight:600">(1인 · 출국 전 결제)</span></div>';
   h += pre.map(q => {
-    const a = act[q.id], bud = q.cost ? (q.cost[0] === q.cost[1] ? String(q.cost[0]) : q.cost[0] + '~' + q.cost[1]) : '';
+    const a = act[q.id], bud = q.cost ? (q.cost[0] === q.cost[1] ? _commaStr(q.cost[0]) : _commaStr(q.cost[0]) + '~' + _commaStr(q.cost[1])) : '';
     const c = _CATS[q.cat] || _CATS.etc;
     if (!saved) return '<div style="display:flex;gap:8px;padding:6px 0;font-size:13px"><span>' + c[0] + ' ' + _esc2(q.title) + '</span><span style="margin-left:auto;color:var(--fg2)">' + (q.cost ? _wonF(q.cost[0], q.cost[1]) : '-') + '</span></div>';
     return '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0">' +
       '<select onchange="_v2preSet(\'' + q.id + '\',\'cat\',this.value)" style="' + inp + 'width:104px">' + _PRE_CATS.map(k => '<option value="' + k + '"' + (k === (q.cat || 'etc') ? ' selected' : '') + '>' + _CATS[k][0] + ' ' + _CATS[k][1] + '</option>').join('') + '</select>' +
       '<input type="text" value="' + _esc2(q.title) + '" placeholder="항목 (예: 여행자보험)" onchange="_v2preSet(\'' + q.id + '\',\'title\',this.value)" style="' + inp + 'flex:1 1 130px">' +
-      '<input type="text" inputmode="numeric" value="' + bud + '" placeholder="예산(원)" onchange="_v2preSet(\'' + q.id + '\',\'cost\',this.value)" style="' + inp + 'flex:1 1 130px;text-align:right">' +
-      '<input type="text" inputmode="numeric" value="' + (a ? a.krw : '') + '" placeholder="실제(원)" onchange="_v2actual(\'' + q.id + '\',this.value)" style="' + inp + 'flex:1 1 100px;text-align:right">' +
+      '<input type="text" inputmode="numeric" value="' + bud + '" placeholder="예산(원)" oninput="_commaRangeIn(this)" onchange="_v2preSet(\'' + q.id + '\',\'cost\',this.value)" style="' + inp + 'flex:1 1 130px;text-align:right">' +
+      '<input type="text" inputmode="numeric" value="' + (a ? _commaStr(a.krw) : '') + '" placeholder="실제(원)" oninput="_commaIn(this)" onchange="_v2actual(\'' + q.id + '\',this.value)" style="' + inp + 'flex:1 1 100px;text-align:right">' +
       '<span onclick="_v2preDel(\'' + q.id + '\')" style="cursor:pointer;color:var(--fg2);padding:4px 6px">✕</span></div>';
   }).join('');
   if (saved) h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' +
@@ -11554,8 +11554,9 @@ function _tripViewHTML(card, v, act) {
   let h = '';
   const sLines = lines.filter(l => /^stay/.test(String(l.pid))), smn = sLines.reduce((q, l) => q + l.min, 0), smx = sLines.reduce((q, l) => q + l.max, 0);
   const _ci = t => { const m = String(t || '').match(/체크인\s*[:：]?\s*(오전|오후)?\s*\d{1,2}(:\d{2})?\s*(시|AM|PM)?\s*[~이후]*/i); return m ? m[0].replace(/\s+/g, ' ').trim() : ''; };
-  const infoCI = (v.info || []).map(_ci).find(Boolean) || '';
-  const selStays = (v.stays || []).map((st, i) => (st.options || [])[pk['s' + i] || 0]).filter(Boolean).map(o => { const ci = _ci(o.date) || _ci(o.feat) || _ci(o.memo) || infoCI; return [o.name || '', ci || o.date || ''].filter(Boolean).join(' · '); }).filter(Boolean);
+  const _co = t => { const m = String(t || '').match(/체크아웃\s*[:：]?\s*(오전|오후)?\s*\d{1,2}(:\d{2})?\s*(시|AM|PM)?\s*[~이전까지]*/i); return m ? m[0].replace(/\s+/g, ' ').trim() : ''; };
+  const infoCI = (v.info || []).map(_ci).find(Boolean) || '', infoCO = (v.info || []).map(_co).find(Boolean) || '';
+  const selStays = (v.stays || []).map((st, i) => (st.options || [])[pk['s' + i] || 0]).filter(Boolean).map(o => { const ci = _ci(o.date) || _ci(o.feat) || _ci(o.memo) || infoCI; const co = _co(o.date) || _co(o.feat) || _co(o.memo) || infoCO; return [o.name || '', ci || o.date || '', co].filter(Boolean).join(' · '); }).filter(Boolean);
   const box = 'flex:1;min-width:200px;background:var(--bg3);border-radius:14px;padding:12px 15px';
   if (lines.length || (v.stays || []).length) h += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">' +
     '<div style="' + box + '"><div style="font-size:12px;color:var(--fg2);font-weight:700">✈️ 항공 (1인)</div><div style="font-size:15px;font-weight:800;color:var(--accent)">' + (selA[1] ? _wonF(selA[0], selA[1]) + '<span style="font-size:12px;color:var(--fg2);font-weight:600;margin-left:8px">총 ' + _wonF(selA[0] * ppl, selA[1] * ppl) + '</span>' : '-') + '</div>' + (selLegs.length ? selLegs.map(x => '<div style="font-size:12.5px;font-weight:800;margin-top:2px">' + _esc2(x) + '</div>').join('') : '<div style="font-size:13px;font-weight:800">-</div>') + '</div>' +
@@ -12000,6 +12001,7 @@ function _v2budOn(id) { _v2budOpen[id] = true; _renderV2(true); setTimeout(() =>
 function _v2memoOn(id) { _v2memoOpen[id] = true; _renderV2(true); setTimeout(() => { const e = document.querySelector('input[data-mid="' + id + '"]'); if (e) e.focus(); }, 30); }
 function _v2openTog(id, open) { _v2openSet[id] = !!open; _renderV2(true); }
 function _commaStr(v) { const t = String(v).replace(/[^\d.]/g, ''); if (!t) return ''; const i = t.indexOf('.'); const a = i < 0 ? t : t.slice(0, i), b = i < 0 ? '' : '.' + t.slice(i + 1).replace(/\./g, ''); return (a.replace(/\B(?=(\d{3})+(?!\d))/g, ',') || (b ? '0' : '')) + b; }
+function _commaRangeIn(el) { const pos = el.selectionStart, old = el.value; const dg = old.slice(0, pos).replace(/[^\d.~]/g, '').length; const nv = old.split('~').slice(0, 2).map(_commaStr).join(old.indexOf('~') >= 0 ? '~' : ''); if (nv === old) return; el.value = nv; let c = 0, k = 0; for (; k < nv.length && c < dg; k++) if (/[\d.~]/.test(nv[k])) c++; try { el.setSelectionRange(k, k); } catch (e) {} }
 function _commaIn(el) { const pos = el.selectionStart, old = el.value; const dg = old.slice(0, pos).replace(/[^\d.]/g, '').length; const nv = _commaStr(old); if (nv === old) return; el.value = nv; let c = 0, k = 0; for (; k < nv.length && c < dg; k++) if (/[\d.]/.test(nv[k])) c++; try { el.setSelectionRange(k, k); } catch (e) {} }
 function _v2actual(pid, val) {
   const { card, v } = _v2ctx; if (_v2ctx.mode !== 'saved') return;
