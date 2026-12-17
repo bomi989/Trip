@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v242</title><!-- v273 -->
+<title>나의 여행 지도 · v243</title><!-- v274 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11131,7 +11131,8 @@ function _v2syncTravel(silent) {
 }
 function _v2hasAuto() { return !!(_v2ctx && _v2ctx.v.days.some(d => d.items.some(it => /^fl/.test(it.auto || '')))); }
 
-function _v2pick(key, val) { _v2ctx.v.picks[key] = val; if (/^l\d+$/.test(key) && _v2hasAuto()) { _v2syncTravel(true); return; } _v2save(); _renderV2(true); }
+function _v2stayLedger(i) { const { card, v } = _v2ctx; const has = _actualItems(card).some(q => q.pid === 'stay' + i); if (!has) return false; const st = (v.stays || [])[i] || {}, o = (st.options || [])[(v.picks || {})['s' + i] || 0]; const x = o && o.cost ? Math.round((o.cost[0] + o.cost[1]) / 2 * (o.rooms || 1) * (st.nights || 1) / (v.people || 1)) : 0; _v2save(); _v2actual('stay' + i, x); return true; }
+function _v2pick(key, val) { _v2ctx.v.picks[key] = val; if (/^s\d+$/.test(key) && _v2ctx.mode === 'saved' && _v2stayLedger(+key.slice(1))) return; if (/^l\d+$/.test(key) && _v2hasAuto()) { _v2syncTravel(true); return; } _v2save(); _renderV2(true); }
 function _v2itemPrep(id) { const f = _v2findItem(id); if (!f) return; f.it.prep = !f.it.prep; if (!f.it.prep && _v2ctx.v.checks) delete _v2ctx.v.checks[id]; _v2save(); _renderV2(true); }
 function _v2check(key) { const c = _v2ctx.v.checks; c[key] = !c[key]; _v2save(); _renderV2(true); }
 function _v2tabSet(t) { _v2tab = t; _renderV2(); }
