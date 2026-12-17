@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v241</title><!-- v272 -->
+<title>나의 여행 지도 · v242</title><!-- v273 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10497,8 +10497,8 @@ function _prompt2(x) {
     '- days 배열은 정확히 ' + days + '개로 만들어줘 (이동·경유가 대부분인 날도 하나의 DAY로). DAY1은 "여행지에 도착한 날"이야. 가는 편 출발일과 여행지 도착일이 다른 날이면 (밤샘 비행, 전날 출발, 경유지에서 1박 이상 하거나 다음 날 도착하는 경우 — 항공 출발·도착 시각과 날짜(legs)를 보고 판단) 출발·경유로 보내는 날들을 "DAY0"(day:0)으로 맨 앞에 따로 만들고 DAY0, DAY1, … DAY' + (days - 1) + ' 순서로 써줘. 경유지에서 여러 날을 보내도 DAY0은 하나로 합쳐 title에 경유지를 적어줘 (예: "싱가포르 경유"). 출발일과 도착일이 같은 날이면 DAY0 없이 DAY1부터 DAY' + days + '까지. 귀국편이 다음 날 도착해도 귀국 날(출발일)이 마지막 DAY이고 DAY를 더 만들지 마. DAY0에는 집→공항 이동, 수속, 항공 탑승 전후 대기, 경유지 일정을 넣고, 입국·시내 이동·본 일정은 DAY1부터.\n' +
     '- DAY별로 시간대(HH:MM)를 포함해 이동·식사·관광·휴식을 빠짐없이 촘촘히 (하루 10~16개 항목). DAY1(DAY0이 없으면 첫날)은 공항 도착 후 입국·시내 이동, 마지막날은 체크아웃 후 공항 이동까지 포함. 단, 항공 출발·도착과 숙소 체크인·체크아웃 항목은 앱이 legs·stays 정보로 자동 입력하므로 days에 따로 넣지 마.\n' +
     '- 각 항목의 방문 시각은 영업시간·휴무일·식사 시간대·체류 소요시간·대중교통 이동시간을 반영해 현실적으로 정하고, 앞뒤 항목 시간이 겹치지 않게. 같은 날 안에서는 이동 동선이 가장 효율적인 순서로 배치해줘.\n' +
-    '- 식사·카페·마사지·야경 등 선택지가 있는 곳은 같은 group에 alt "A","B","C"안으로 2~3개씩 제시 (A가 1순위 추천).\n' +
-    '- 항목마다 1인 기준 예상 비용 cost:[최소,최대]와 결제 통화 cur을 적어줘. 항공·숙소처럼 한국에서 원화로 미리 결제하는 것은 cur "KRW"(원화 정수), 현지에서 현지 통화로 내는 식비·교통·입장료·쇼핑 등은 현지 통화코드(예: "JPY")와 그 통화 기준 금액으로 (무료/불필요하면 cost null). 환율 환산은 하지 말고 그 통화 금액 그대로.\n' +
+    '- 식사·카페·마사지·야경 등 선택지가 있는 곳은 같은 group에 alt "A","B","C"안으로 2~3개씩 제시 (A가 1순위 추천). group 값은 앱에 "택1 · 점심"처럼 묶음 이름으로 그대로 보이니 "점심", "저녁 식당", "카페", "야경" 같은 짧은 한글 이름으로, 같은 날 서로 다른 묶음은 이름도 다르게.\n' +
+    '- 항목마다 1인 기준 예상 비용 cost:[최소,최대]와 결제 통화 cur을 적어줘. 입장권·투어·패키지처럼 한국에서 원화로 미리 결제하는 것은 cur "KRW"(원화 정수), 항공·숙소 금액은 days 항목에 넣지 말고 legs·stays에만, 현지에서 현지 통화로 내는 식비·교통·입장료·쇼핑 등은 현지 통화코드(예: "JPY")와 그 통화 기준 금액으로 (무료/불필요하면 cost null). 환율 환산은 하지 말고 그 통화 금액 그대로.\n' +
     '- memo에 예약 필요 여부·영업시간·소요시간·교통편·꿀팁을 짧게 (괄호 안 부연설명은 최소화).\n' +
     '- place에는 구글지도에서 검색되는 정확한 장소명(현지어/영문 병기 가능), 이동·휴식처럼 장소가 아니면 null.\n' +
     '- cat은 flight/hotel/food/transport/activity/shopping/insurance/visa/etc 중 하나.\n' +
@@ -12563,7 +12563,7 @@ function _planTabHTML(card, v, mode, act) {
       const cell1 = saved ? actIn : '<input value="' + _esc2(costStr) + '" placeholder="-" onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)" style="' + inp + 'text-align:right;width:100%;font-size:12px;color:var(--fg2)"' + dis + '>';
       const _pv = d.items[ii - 1], _nxi = d.items[ii + 1], _sg = q => q && q.group === x.group && q.alt;
       const _gg = x.group && x.alt && (_sg(_pv) || _sg(_nxi)), _gs = _gg && !_sg(_pv), _ge = _gg && !_sg(_nxi);
-      if (_gs) h += _legConn(card, v, d, ii, nm) + '<div class="v2grp"><div class="v2grph"><span>🔀 택1</span>' + (saved ? '<input class="v2gn" value="' + _esc2((v.gname || {})[x.group] || '') + '" placeholder="이름 입력 (예: 식당/카페)" onchange="_v2gname(\'' + _esc2(x.group) + '\',this.value)">' : ((v.gname || {})[x.group] ? '<b>' + _esc2((v.gname || {})[x.group]) + '</b>' : '')) + '<span class="v2gl">' + d.items.filter(q => q.group === x.group && q.alt).map(q => q.alt + '안').join(' / ') + '</span></div>';
+      if (_gs) h += _legConn(card, v, d, ii, nm) + '<div class="v2grp"><div class="v2grph"><span>🔀 택1</span>' + (saved ? '<input class="v2gn" value="' + _esc2((v.gname || {})[x.group] || (/^g[0-9a-z]{8,}$/.test(String(x.group)) ? '' : x.group)) + '" placeholder="이름 입력 (예: 식당/카페)" onchange="_v2gname(\'' + _esc2(x.group) + '\',this.value)">' : (((v.gname || {})[x.group] || (/^g[0-9a-z]{8,}$/.test(String(x.group)) ? '' : x.group)) ? '<b>' + _esc2((v.gname || {})[x.group] || x.group) + '</b>' : '')) + '<span class="v2gl">' + d.items.filter(q => q.group === x.group && q.alt).map(q => q.alt + '안').join(' / ') + '</span></div>';
       else if (_gg) h += '<div class="v2or">또는</div>';
       else h += _legConn(card, v, d, ii, nm);
       h += '<div class="v2item' + (saved ? ' v2sv' : '') + '" data-di="' + di + '" data-ii="' + ii + '" style="opacity:' + (on ? 1 : .5) + '"><div class="v2row">' + badge +
@@ -12590,7 +12590,7 @@ function _tbSource() {
 }
 function _tbPrompt(src, o) {
   const v = src.v; const city = _baseCityName(v.city || src.card);
-  const list = v.days.map(d => 'DAY ' + d.day + (d.title ? ' (' + d.title + ')' : '') + '\n' + d.items.map(it => it.id + ' | ' + (it.alt ? '[' + it.alt + '안] ' : '') + it.title + (it.place ? ' @' + it.place : '') + ' | 시간:' + (it.time || '-') + ' | 예산:' + (it.cost ? _wonR(it.cost[0], it.cost[1]) : '-')).join('\n')).join('\n\n');
+  const list = v.days.map(d => 'DAY ' + d.day + (d.title ? ' (' + d.title + ')' : '') + '\n' + d.items.map(it => it.id + ' | ' + (it.alt ? '[' + ((v.gname || {})[it.group] || (/^g[0-9a-z]{8,}$/.test(String(it.group)) ? '' : it.group || '') ) + ' ' + it.alt + '안] ' : '') + it.title + (it.place ? ' @' + it.place : '') + ' | 시간:' + (it.time || '-') + ' | 예산:' + (it.cost ? _wonR(it.cost[0], it.cost[1]) : '-')).join('\n')).join('\n\n');
   return '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보(영업시간·휴무일·입장료/메뉴 가격·소요시간·대중교통 이동시간)를 검색해서, 내가 정한 아래 장소 목록에 1인 예산을 가장 현실적으로 채워줘.\n\n' +
     '여행지: ' + city + '\n인원: ' + o.people + '명\n시기: ' + (o.when || '미정') + '\n요청: ' + (o.note || '무리하지 않는 일정') + '\n\n' +
     '[규칙]\n- 각 항목 id마다 1인 기준 예상 비용 cost:[최소,최대]와 결제 통화 cur(한국에서 원화로 선결제하는 항목은 "KRW", 현지에서 현지 통화로 내는 항목은 현지 통화코드 예 "JPY")를 채워줘. cost는 그 통화 기준 정수 금액이고 환율 환산은 하지 마.\n' +
