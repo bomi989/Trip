@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v244</title><!-- v275 -->
+<title>나의 여행 지도 · v245</title><!-- v276 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -3126,7 +3126,7 @@ async function _loadLedgerFromDB() {
       window._ledgerCache[_decodeDocId(doc.id)] = doc.data().entries || null;
     });
     // 가계부 데이터가 있는 모든 여행지 → 카드 경비 자동 반영
-    _syncAllCostToCards();
+    _syncAllCostToCards(); try { _ledgerReconcileAll(); } catch (e) {}
   } catch(e) {
     console.warn('userLedger DB 로드 실패:', e);
   }
@@ -11260,7 +11260,9 @@ function _v2setRate(cur, val) {
 function _v2setCur(di, ii, cur) {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return;
   const v = _v2ctx.v; const it = v.days[di].items[ii];
-  const nums = it.fx || it.cost || null; _setItemCost(v, it, cur, nums);
+  const krw0 = it.cost ? [it.cost[0], it.cost[1]] : null; cur = _curCode(cur);
+  if (!cur || !krw0) _setItemCost(v, it, cur, cur ? (it.fx || it.cost || null) : krw0);
+  else { const rt = Number((v.rates || {})[cur]); if (rt > 0) { _setItemCost(v, it, cur, [Math.round(krw0[0] / rt * 100) / 100, Math.round(krw0[1] / rt * 100) / 100]); it.cost = krw0; } else _setItemCost(v, it, cur, it.fx || it.cost || null); }
   _v2save(); _renderV2(true);
 }
 
@@ -11840,6 +11842,7 @@ function _prepHTML(v) {
   return h + '</div></div>';
 }
 function _renderV2(keepScroll) {
+  try { if (_v2ctx && _v2ctx.mode === 'saved') _ledgerReconcile(_v2ctx.card, _v2ctx.v); } catch (e) {}
   const { card, v, mode } = _v2ctx;
   const body = document.getElementById('ci-body'); const _sq = s => { const e = body.querySelector(s); return e ? e.scrollTop : 0; }; const sc = [body.scrollTop, _sq('.v2left'), _sq('.v2right')];
   _fixLegacyFlightActual(card, v);
@@ -12010,6 +12013,52 @@ function _v2openTog(id, open) { _v2openSet[id] = !!open; _renderV2(true); }
 function _commaStr(v) { const t = String(v).replace(/[^\d.]/g, ''); if (!t) return ''; const i = t.indexOf('.'); const a = i < 0 ? t : t.slice(0, i), b = i < 0 ? '' : '.' + t.slice(i + 1).replace(/\./g, ''); return (a.replace(/\B(?=(\d{3})+(?!\d))/g, ',') || (b ? '0' : '')) + b; }
 function _commaRangeIn(el) { const pos = el.selectionStart, old = el.value; const dg = old.slice(0, pos).replace(/[^\d.~]/g, '').length; const nv = old.split('~').slice(0, 2).map(_commaStr).join(old.indexOf('~') >= 0 ? '~' : ''); if (nv === old) return; el.value = nv; let c = 0, k = 0; for (; k < nv.length && c < dg; k++) if (/[\d.~]/.test(nv[k])) c++; try { el.setSelectionRange(k, k); } catch (e) {} }
 function _commaIn(el) { const pos = el.selectionStart, old = el.value; const dg = old.slice(0, pos).replace(/[^\d.]/g, '').length; const nv = _commaStr(old); if (nv === old) return; el.value = nv; let c = 0, k = 0; for (; k < nv.length && c < dg; k++) if (/[\d.]/.test(nv[k])) c++; try { el.setSelectionRange(k, k); } catch (e) {} }
+// ── 일정 ↔ 가계부 자동 동기화: 일정에서 고친 이름·분류·날짜·통화를 가계부 기록에 맞춰 주고, 중복을 정리한다 ──
+function _ledgerReconcile(card, v) {
+  try {
+    const u = getUserLedger(card); if (!u || !u.items || !u.items.length || !v) return false;
+    const items = u.items; let ch = false, del = false;
+    const src = {};
+    (v.days || []).forEach(d => (d.items || []).forEach(it => { src[it.id] = { it, title: (it.alt ? '[' + it.alt + '안] ' : '') + it.title, cat: it.cat || 'etc', day: (it.cat === 'flight' || it.cat === 'hotel') ? '준비' : 'DAY' + d.day }; }));
+    (v.pre || []).forEach(q => { if (q && q.id) src[q.id] = { pre: q, title: q.title || '사전 준비 비용', cat: q.cat || 'etc', day: '준비' }; });
+    const lines = _costLines(v); lines.forEach(l => { if (/^(flight|stay)\d*$/.test(String(l.pid)) && !src[l.pid]) src[l.pid] = { title: l.title, cat: l.cat, day: '준비' }; });
+    const rates = v.rates || {};
+    // (1) 숙소 탭 줄에 기록이 없고, 같은 숙소의 일별 숙소 항목에 금액이 적혀 있으면 숙소 줄로 옮긴다
+    (v.stays || []).forEach((st, i) => {
+      const pid = 'stay' + i; if (items.some(a => a.pid === pid)) return;
+      const o = (st.options || [])[(v.picks || {})['s' + i] || 0]; if (!o || !o.name) return;
+      const k = items.findIndex(a => a.pid && src[a.pid] && src[a.pid].it && src[a.pid].it.cat === 'hotel' && src[a.pid].it.place === o.name && (parseInt(a.krw) || 0) > 0);
+      if (k >= 0) { items[k].pid = pid; ch = true; }
+    });
+    // (2) 이름·분류·날짜·통화 맞추기
+    items.forEach(a => {
+      if (!a.pid) return; const t = src[a.pid]; if (!t) return;
+      if (a.name !== t.title) { a.name = t.title; ch = true; }
+      const c = t.cat; if (a.cat !== c) { a.cat = c; ch = true; }
+      if (a.day !== t.day) { a.day = t.day; ch = true; }
+      const ic = t.it && t.it.cur;
+      if (!ic) { if (a.fxcur || a.fxamt != null) { delete a.fxcur; delete a.fxamt; ch = true; } }
+      else if (a.fxcur && a.fxcur !== ic) { const rt = Number(rates[ic]); if (rt > 0 && a.krw) { a.fxcur = ic; a.fxamt = Math.round(a.krw / rt * 100) / 100; } else { delete a.fxcur; delete a.fxamt; } ch = true; }
+    });
+    // (3) 중복 정리: 같은 pid는 하나만, pid 없는 기록은 같은 내용이 이미 있으면 제거
+    const seen = {}, out = [];
+    for (let i = items.length - 1; i >= 0; i--) { const a = items[i]; if (a.pid) { if (seen[a.pid]) { del = true; continue; } seen[a.pid] = 1; } out.unshift(a); }
+    const nn = x => String(x || '').replace(/[\s\/·\-\[\]()]/g, '').toLowerCase();
+    const fin = [];
+    out.forEach(a => {
+      if (!a.pid) {
+        const k = parseInt(a.krw) || 0;
+        if (fin.some(b => (parseInt(b.krw) || 0) === k && b.day === a.day && (b.pid ? (nn(b.name).includes(nn(a.name)) || nn(a.name).includes(nn(b.name))) : (nn(b.name) === nn(a.name) && b.cat === a.cat)) && nn(a.name))) { del = true; return; }
+        if (out.some(b => b !== a && b.pid && (parseInt(b.krw) || 0) === k && b.day === a.day && nn(a.name) && (nn(b.name).includes(nn(a.name)) || nn(a.name).includes(nn(b.name))))) { del = true; return; }
+      }
+      fin.push(a);
+    });
+    if (del) { try { localStorage.setItem('bak_ledger_' + card + '_' + Date.now(), JSON.stringify(u)); } catch (e) {} }
+    if (ch || del) { u.items = fin; saveUserLedger(card, u); return true; }
+  } catch (e) { console.warn('ledger reconcile', e); }
+  return false;
+}
+function _ledgerReconcileAll() { try { Object.keys(cityItineraries || {}).forEach(k => { const it = cityItineraries[k]; if (it && it.v2) _ledgerReconcile(k, it.v2); }); } catch (e) {} }
 function _v2actual(pid, val) {
   const { card, v } = _v2ctx; if (_v2ctx.mode !== 'saved') return;
   let item = null, dayLbl = '';
@@ -12547,7 +12596,8 @@ function _planTabHTML(card, v, mode, act) {
       const aVal = a ? (x.cur ? (a.fxcur === x.cur ? a.fxamt : (_rt > 0 && a.krw ? Math.round(a.krw / _rt * 100) / 100 : '')) : a.krw) : '';
       const _uc = x.cur ? (_CURS[x.cur] || x.cur) : '원';
       const _auto = !!(x.auto && /^st\d+i$/.test(x.auto)); const _pre = _auto || ((x.cat === 'flight' || x.cat === 'hotel') && !x.cost && !x.fx && !a); // 항공·숙소는 일별에 금액을 적지 않음
-      const actIn = saved ? '<span class="v2amt">' + '<b>' + _esc2(x.cur ? _uc : '₩') + '</b><input type="text" inputmode="decimal" placeholder="-" title="실제 지출 금액" value="' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)"></span>' : '';
+      const _hotelLk = x.cat === 'hotel';
+      const actIn = saved ? '<span class="v2amt"' + (_hotelLk ? ' style="opacity:.55"' : '') + '>' + '<b>' + _esc2(x.cur ? _uc : '₩') + '</b><input type="text" inputmode="decimal" placeholder="-" ' + (_hotelLk ? 'readonly title="숙소 금액은 항공·숙소 탭에서 입력해요 (중복 방지)"' : 'title="실제 지출 금액"') + ' value="' + (aVal ? _commaStr(aVal) : '') + '" oninput="_commaIn(this)" onchange="_v2actual(\'' + x.id + '\',this.value)"></span>' : '';
       const _lkBud = _lk[x.id] && !x.cost;
       const _nz = r => r && (r[0] || r[1]); const budShown = saved && !_pre && (_nz(x.cost) || _nz(x.fx) || _lkBud || _v2budOpen[x.id]);
       const _nf = n => Math.round(n).toLocaleString(); const _rng = (r, f) => !r || (!r[0] && !r[1]) ? '' : (Math.round(r[0] * 100) === Math.round(r[1] * 100) ? f(r[0]) : f(r[0]) + '~' + f(r[1]));
