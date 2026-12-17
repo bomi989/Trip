@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v229</title><!-- v260 -->
+<title>나의 여행 지도 · v230</title><!-- v261 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10935,7 +10935,7 @@ function _costLines(v) {
     if (o && o.cost) L.push({ pid: 'stay' + i, cat: 'hotel', day: '준비', title: '숙소 ' + (s.area || '') + ' ' + (o.name || ''), min: o.cost[0] * (o.rooms || 1) * (s.nights || 1) / ppl, max: o.cost[1] * (o.rooms || 1) * (s.nights || 1) / ppl });
   });
   (v.days || []).forEach(d => (d.items || []).forEach(it => {
-    if (it.cost && _picked(v, d, it) && !(it.auto && /^st\d+i$/.test(it.auto))) L.push({ pid: it.id, cat: it.cat || 'etc', day: (it.cat === 'flight' || it.cat === 'hotel') ? '준비' : 'DAY' + d.day, title: it.title, min: it.cost[0], max: it.cost[1] });
+    if (it.cost && (it.cost[0] || it.cost[1]) && _picked(v, d, it) && !(it.auto && /^st\d+i$/.test(it.auto))) L.push({ pid: it.id, cat: it.cat || 'etc', day: (it.cat === 'flight' || it.cat === 'hotel') ? '준비' : 'DAY' + d.day, title: it.title, min: it.cost[0], max: it.cost[1] });
   }));
   (v.pre || []).forEach(q => { if (q && q.cost) L.push({ pid: q.id, cat: q.cat || 'etc', day: '준비', title: q.title || '사전 준비 비용', min: q.cost[0], max: q.cost[1] }); });
   return L;
