@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v231</title><!-- v262 -->
+<title>나의 여행 지도 · v232</title><!-- v263 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12997,7 +12997,9 @@ function _tlDel(k) { const c = _tlCfg(_v2ctx.v); const ui = c.u.findIndex(q => q
 function _tlRestore(k) { const c = _tlCfg(_v2ctx.v); if (c.c[k]) delete c.c[k].x; _tlSave(); _renderV2(true); }
 function _tlReset(k) { const c = _tlCfg(_v2ctx.v); if (c.c[k]) { delete c.c[k].t; delete c.c[k].b; } _tlSave(); _renderV2(true); }
 function _tlAdd() { const c = _tlCfg(_v2ctx.v); c.u.push({ id: 'u' + Date.now().toString(36), t: '', b: '', w: 3, h: 1 }); _tlSave(); _renderV2(true); }
-function _tlText(k, part, el) { const c = _tlCfg(_v2ctx.v); const txt = String(el.innerText || '').replace(/ /g, ' ').replace(/\n+$/, ''); const u = c.u.find(q => q.id === k); const t = u || (c.c[k] = c.c[k] || {}); if (part === 't') t.t = txt.replace(/\s*\n\s*/g, ' ').trim(); else t.b = txt; _tlSave(); }
+function _tlText(k, part, el) { const c = _tlCfg(_v2ctx.v); const txt = String(el.innerText || '').replace(/ /g, ' ').replace(/\n+$/, ''); const u = c.u.find(q => q.id === k); const t = u || (c.c[k] = c.c[k] || {}); if (part === 't') t.t = txt.replace(/\s*\n\s*/g, ' ').trim(); else t.b = txt.split('\n').map(x => x.replace(/^\s*[•·▪-]\s+/, '').trimEnd()).filter(x => x.trim()).join('\n'); _tlSave(); }
+function _tlUL(txt, ed) { const ls = String(txt || '').split('\n').map(x => x.replace(/^\s*[•·▪-]\s+/, '')).filter(x => x.trim()); if (!ls.length && ed) ls.push(''); return '<ul style="margin:0;padding-left:16px;font-size:12.5px;line-height:1.65;color:var(--fg2)">' + ls.map(x => '<li>' + (x ? _esc2(x) : '<br>') + '</li>').join('') + '</ul>'; }
+function _tlEnsure(el) { if (!el.querySelector('li')) el.innerHTML = _tlUL('', true); }
 function _toolsHTML(card, v) {
   const c = _toolCountry(card), D = _CTRY[c.name], cur = _curLocal(card);
   const cards = []; const add = (key, w, title, body, dyn) => cards.push({ key, w, title, body, dyn: !!dyn });
@@ -13037,7 +13039,7 @@ function _toolsHTML(card, v) {
     const bodyOv = q.custom ? q.body : x.b;
     const edT = ed ? ' contenteditable="true" data-ph="제목" onblur="_tlText(\'' + q.key + '\',\'t\',this)"' : '';
     let body;
-    if (q.custom || bodyOv != null) body = '<div' + (ed ? ' contenteditable="true" data-ph="내용을 입력하세요"' + ' onblur="_tlText(\'' + q.key + '\',\'b\',this)"' : '') + ' style="font-size:13px;line-height:1.6;white-space:pre-wrap;min-height:1.6em">' + _esc2(bodyOv || '') + '</div>';
+    if (q.custom || bodyOv != null) body = '<div' + (ed ? ' contenteditable="true" onfocus="_tlEnsure(this)" onblur="_tlText(\'' + q.key + '\',\'b\',this)"' : '') + ' style="min-height:1.6em' + (ed ? ';outline:1px dashed var(--accent);border-radius:6px;padding:2px 4px' : '') + '">' + _tlUL(bodyOv || '', ed) + '</div>';
     else body = (ed && !q.dyn) ? '<div contenteditable="true" onblur="_tlText(\'' + q.key + '\',\'b\',this)" style="outline:1px dashed var(--accent);border-radius:6px;padding:2px 4px">' + q.body + '</div>' : q.body;
     const ov = !q.custom && (x.t != null || x.b != null);
     h += '<div class="stcard tlc w' + w + ' hh' + hh + '" style="' + (hid ? 'opacity:.4;' : '') + '"><div class="stt"><span' + edT + '>' + _esc2(title || (ed ? '' : '새 카드')) + '</span></div>' + body +
