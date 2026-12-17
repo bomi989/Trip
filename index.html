@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v246</title><!-- v277 -->
+<title>나의 여행 지도 · v247</title><!-- v278 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10478,13 +10478,13 @@ function _prompt1(x) {
     '- 제외: AI가 생성했거나 AI가 요약한 글·답변, 광고·협찬 글, 여행사 패키지 상품 소개, 출처 없는 일반론. 후기를 못 찾으면 지어내지 말고 reviews를 비우고 reason에 "후기 부족"이라고 써줘.\n' +
     '- 후기마다 출처명, 가능하면 URL, 작성 시기(YYYY-MM), 그 후기의 일정 길이(N박 M일), 만족한 점·아쉬운 점을 확인해서 한 줄로 요약해.\n' +
     '- 일정안은 일수가 서로 다른 A, B, C 3가지로, A가 가장 추천하는 안이야. nights는 현지 체류 박수(경유·레이오버 숙박 제외), days는 출발일~귀국일 총 일수(이동·경유일 포함, 예: 7박 9일이면 nights 7, days 9).\n' +
-    '- budget은 위 현지 물가에 맞춘 1인 총경비(항공 포함)의 [최소, 최대] 원화 정수야. 후기의 경비가 다른 시기·물가 기준이면 보정하고 reason에 한 줄로 밝혀줘.\n' +
+    '- budget은 위 현지 물가에 맞춘 1인 총경비(항공 포함)의 평균값 하나를 [평균,평균](같은 값 두 개) 원화 정수로 줘. 범위로 쓰지 마. 후기의 경비가 다른 시기·물가 기준이면 보정하고 reason에 한 줄로 밝혀줘.\n' +
     '- 계절·항공·숙소 정보도 후기와 최신 정보를 바탕으로 간단히 정리해줘.\n\n' +
     '[출력 형식] 설명 없이 아래 JSON 하나만 코드블록으로 출력해줘 (주석·말줄임 금지):\n' +
     '```json\n{\n "city":"' + x.city + '",\n "options":[\n' +
-    '  {"id":"A","nights":6,"days":8,"title":"한 줄 제목","pace":"여유","reason":"추천 이유(후기 근거)","budget":[1500000,2200000],"reviews":[{"source":"출처명","url":"https://…","period":"2026-03","trip":"6박 8일","summary":"후기 요약 한 줄"}]},\n' +
-    '  {"id":"B","nights":4,"days":6,"title":"…","pace":"보통","reason":"…","budget":[1100000,1600000],"reviews":[]},\n' +
-    '  {"id":"C","nights":8,"days":10,"title":"…","pace":"빡빡","reason":"…","budget":[1900000,2800000],"reviews":[]}],\n' +
+    '  {"id":"A","nights":6,"days":8,"title":"한 줄 제목","pace":"여유","reason":"추천 이유(후기 근거)","budget":[1850000,1850000],"reviews":[{"source":"출처명","url":"https://…","period":"2026-03","trip":"6박 8일","summary":"후기 요약 한 줄"}]},\n' +
+    '  {"id":"B","nights":4,"days":6,"title":"…","pace":"보통","reason":"…","budget":[1350000,1350000],"reviews":[]},\n' +
+    '  {"id":"C","nights":8,"days":10,"title":"…","pace":"빡빡","reason":"…","budget":[2350000,2350000],"reviews":[]}],\n' +
     ' "season":{"best":"추천 시즌","avoid":"피할 시기와 이유"},\n' +
     ' "flight":"1인 왕복 대략 가격대(원), 저렴한 시기·요일 팁, 직항/경유 소요시간",\n' +
     ' "stayAreas":[{"area":"지역","price":"1박 가격대(객실 1개, 원)","note":"특징"}]\n}\n```';
@@ -10498,14 +10498,14 @@ function _prompt2(x) {
     '- DAY별로 시간대(HH:MM)를 포함해 이동·식사·관광·휴식을 빠짐없이 촘촘히 (하루 10~16개 항목). DAY1(DAY0이 없으면 첫날)은 공항 도착 후 입국·시내 이동, 마지막날은 체크아웃 후 공항 이동까지 포함. 단, 항공 출발·도착과 숙소 체크인·체크아웃 항목은 앱이 legs·stays 정보로 자동 입력하므로 days에 따로 넣지 마.\n' +
     '- 각 항목의 방문 시각은 영업시간·휴무일·식사 시간대·체류 소요시간·대중교통 이동시간을 반영해 현실적으로 정하고, 앞뒤 항목 시간이 겹치지 않게. 같은 날 안에서는 이동 동선이 가장 효율적인 순서로 배치해줘.\n' +
     '- 식사·카페·마사지·야경 등 선택지가 있는 곳은 같은 group에 alt "A","B","C"안으로 2~3개씩 제시 (A가 1순위 추천). group 값은 앱에 "택1 · 점심"처럼 묶음 이름으로 그대로 보이니 "점심", "저녁 식당", "카페", "야경" 같은 짧은 한글 이름으로, 같은 날 서로 다른 묶음은 이름도 다르게.\n' +
-    '- 항목마다 1인 기준 예상 비용 cost:[최소,최대]와 결제 통화 cur을 적어줘. 입장권·투어·패키지처럼 한국에서 원화로 미리 결제하는 것은 cur "KRW"(원화 정수), 항공·숙소 금액은 days 항목에 넣지 말고 legs·stays에만, 현지에서 현지 통화로 내는 식비·교통·입장료·쇼핑 등은 현지 통화코드(예: "JPY")와 그 통화 기준 금액으로 (무료/불필요하면 cost null). 환율 환산은 하지 말고 그 통화 금액 그대로.\n' +
+    '- 항목마다 1인 기준 예상 비용 cost를 [평균,평균]처럼 같은 값 두 개로 적고(범위로 쓰지 말고 현실적인 평균값 하나), 결제 통화 cur도 적어줘. 입장권·투어·패키지처럼 한국에서 원화로 미리 결제하는 것은 cur "KRW"(원화 정수), 항공·숙소 금액은 days 항목에 넣지 말고 legs·stays에만, 현지에서 현지 통화로 내는 식비·교통·입장료·쇼핑 등은 현지 통화코드(예: "JPY")와 그 통화 기준 금액으로 (무료/불필요하면 cost null). 환율 환산은 하지 말고 그 통화 금액 그대로.\n' +
     '- memo에 예약 필요 여부·영업시간·소요시간·교통편·꿀팁을 짧게 (괄호 안 부연설명은 최소화).\n' +
     '- place에는 구글지도에서 검색되는 정확한 장소명(현지어/영문 병기 가능), 이동·휴식처럼 장소가 아니면 null.\n' +
     '- cat은 flight/hotel/food/transport/activity/shopping/insurance/visa/etc 중 하나.\n' +
     '- prep:true는 사전 예약·결제·준비가 필요한 항목.\n' +
-    '- pre는 출국 전 한국에서 미리 쓰는 비용 중 days에 넣기 애매한 것 (여행자보험, 비자·전자입국신고·관광세 등 입국 수수료, eSIM·유심, 환전 수수료 등)을 1인 기준 원화 cost:[최소,최대]로 2~5개. 비자 면제·무료면 그 항목은 빼고, cat은 insurance/visa/etc 중 하나.\n' +
-    '- legs는 항공을 편도 구간별로 (가는 편, 오는 편; 다구간이면 구간 추가). 구간마다 date(출발일 YYYY-MM-DD, 정확한 날짜를 모르면 ""), route("ICN→XXX" 공항 IATA 코드), options에 후보 항공편 1~3안: airline(항공사·편명), depart·arrive(각각 출발지·도착지 현지 시각 HH:MM — 시차는 앱이 계산하니 직접 계산하지 마), cost(1인 편도 원화 [최소,최대]), memo. 경유 항공편은 segs에 구간별로 {airline, from, to(공항 IATA 코드), depart, arrive(각 공항 현지 시각)}를 순서대로 넣고, 직항은 segs를 생략.\n' +
-    '- stays는 숙박 구간별로 area, nights, checkin·checkout(날짜 YYYY-MM-DD, 모르면 ""), 추천 숙소 2~3안(options: name, cost=객실 1개 1박 원화 [최소,최대], checkinTime·checkoutTime(HH:MM), feat=특징 한 줄, memo). nights는 실제 숙박 수.\n' +
+    '- pre는 출국 전 한국에서 미리 쓰는 비용 중 days에 넣기 애매한 것 (여행자보험, 비자·전자입국신고·관광세 등 입국 수수료, eSIM·유심, 환전 수수료 등)을 1인 기준 원화 cost를 [평균,평균](같은 값 두 개)으로 2~5개. 비자 면제·무료면 그 항목은 빼고, cat은 insurance/visa/etc 중 하나.\n' +
+    '- legs는 항공을 편도 구간별로 (가는 편, 오는 편; 다구간이면 구간 추가). 구간마다 date(출발일 YYYY-MM-DD, 정확한 날짜를 모르면 ""), route("ICN→XXX" 공항 IATA 코드), options에 후보 항공편 1~3안: airline(항공사·편명), depart·arrive(각각 출발지·도착지 현지 시각 HH:MM — 시차는 앱이 계산하니 직접 계산하지 마), cost(1인 편도 원화 평균값 하나 [평균,평균]), memo. 경유 항공편은 segs에 구간별로 {airline, from, to(공항 IATA 코드), depart, arrive(각 공항 현지 시각)}를 순서대로 넣고, 직항은 segs를 생략.\n' +
+    '- stays는 숙박 구간별로 area, nights, checkin·checkout(날짜 YYYY-MM-DD, 모르면 ""), 추천 숙소 2~3안(options: name, cost=객실 1개 1박 원화 평균값 하나 [평균,평균], checkinTime·checkoutTime(HH:MM), feat=특징 한 줄, memo). nights는 실제 숙박 수.\n' +
     '- before는 출국 전/후 체크리스트를 기본적인 것만 6~10개, 항목당 짧게 (여권 유효기간, 항공·숙소 예약, 여행자보험, 환전·카드, eSIM, 온라인 체크인, 비자·입국서류 등). 세부 단계나 장소별 팁은 쓰지 마. 각 항목 맨 앞에 반드시 [출국 전], [출국 후], [기타] 중 하나를 붙여줘 (예약·서류·결제·온라인 체크인은 [출국 전], 공항·현지 도착 후 할 일은 [출국 후], 그 외 [기타]).\n' +
     '- prep은 앱이 기본 준비물(여권·충전기·상비약·의류 등)과 이 나라·계절에 맞는 준비물을 자동으로 넣어주니, 이 여행에만 필요한 특수 준비물만 카테고리별로 3~8개 (예: 트레킹 장비, 사원·모스크 복장, 사전 예약 바우처). 기본 품목은 쓰지 마.\n' +
     '- info는 입국 서류·비자·사전 예약·현지 필수 팁 등 이 여행에만 해당하는 안내 4~6개를 "제목: 내용"(제목 30자 이내) 형태로. 시차·날씨·전압·환율·긴급연락처·물가·에티켓은 앱이 자동으로 보여주니 넣지 마.\n' +
@@ -10515,17 +10515,17 @@ function _prompt2(x) {
     ' "info":["입국 서류: …","사전 예약: …"],\n' +
     ' "legs":[\n' +
     '  {"title":"가는 편","route":"ICN→XXX","date":"2026-09-01","options":[\n' +
-    '   {"airline":"항공사 KE000","depart":"09:00","arrive":"12:30","cost":[150000,250000],"memo":"직항"},\n' +
-    '   {"airline":"항공사 OZ000 + 항공사 OZ001","depart":"21:00","arrive":"10:20","cost":[120000,180000],"memo":"경유 1회","segs":[{"airline":"OZ000","from":"ICN","to":"SIN","depart":"21:00","arrive":"02:30"},{"airline":"OZ001","from":"SIN","to":"XXX","depart":"08:00","arrive":"10:20"}]}]},\n' +
-    '  {"title":"오는 편","route":"XXX→ICN","date":"2026-09-06","options":[{"airline":"항공사 KE000","depart":"13:00","arrive":"20:30","cost":[150000,250000],"memo":""}]}],\n' +
-    ' "stays":[{"area":"지역","nights":' + x.nights + ',"checkin":"2026-09-01","checkout":"2026-09-04","options":[{"name":"호텔명","cost":[90000,130000],"checkinTime":"15:00","checkoutTime":"11:00","feat":"역 도보 3분 · 조식 포함","memo":"객실 1개/1박"}]}],\n' +
+    '   {"airline":"항공사 KE000","depart":"09:00","arrive":"12:30","cost":[200000,200000],"memo":"직항"},\n' +
+    '   {"airline":"항공사 OZ000 + 항공사 OZ001","depart":"21:00","arrive":"10:20","cost":[150000,150000],"memo":"경유 1회","segs":[{"airline":"OZ000","from":"ICN","to":"SIN","depart":"21:00","arrive":"02:30"},{"airline":"OZ001","from":"SIN","to":"XXX","depart":"08:00","arrive":"10:20"}]}]},\n' +
+    '  {"title":"오는 편","route":"XXX→ICN","date":"2026-09-06","options":[{"airline":"항공사 KE000","depart":"13:00","arrive":"20:30","cost":[200000,200000],"memo":""}]}],\n' +
+    ' "stays":[{"area":"지역","nights":' + x.nights + ',"checkin":"2026-09-01","checkout":"2026-09-04","options":[{"name":"호텔명","cost":[110000,110000],"checkinTime":"15:00","checkoutTime":"11:00","feat":"역 도보 3분 · 조식 포함","memo":"객실 1개/1박"}]}],\n' +
     ' "before":["[출국 전] 여권 유효기간 확인","[출국 전] 항공권·숙소 예약","[출국 전] 여행자보험","[출국 전] 환전·카드","[출국 후] 공항 유심 수령"],\n' +
     ' "prep":[{"cat":"의류","items":["방수 자켓"]},{"cat":"기타","items":["고산병약"]}],\n' +
-    ' "pre":[{"title":"여행자보험","cat":"insurance","cost":[15000,25000]},{"title":"eSIM 5일","cat":"etc","cost":[8000,12000]}],\n' +
+    ' "pre":[{"title":"여행자보험","cat":"insurance","cost":[20000,20000]},{"title":"eSIM 5일","cat":"etc","cost":[10000,10000]}],\n' +
     ' "days":[{"day":1,"title":"도착·시내","items":[\n' +
-    '  {"time":"13:30","title":"공항에서 시내 이동","place":null,"cat":"transport","cost":[1500,2000],"cur":"JPY","prep":false,"memo":"…","group":null,"alt":null},\n' +
-    '  {"time":"15:30","title":"점심 – 식당명","place":"식당명","cat":"food","cost":[1200,1800],"cur":"JPY","prep":true,"memo":"예약 필수","group":"점심","alt":"A"},\n' +
-    '  {"time":"15:30","title":"점심 – 다른식당","place":"다른식당","cat":"food","cost":[1000,1500],"cur":"JPY","prep":false,"memo":"…","group":"점심","alt":"B"}\n' +
+    '  {"time":"13:30","title":"공항에서 시내 이동","place":null,"cat":"transport","cost":[1750,1750],"cur":"JPY","prep":false,"memo":"…","group":null,"alt":null},\n' +
+    '  {"time":"15:30","title":"점심 – 식당명","place":"식당명","cat":"food","cost":[1500,1500],"cur":"JPY","prep":true,"memo":"예약 필수","group":"점심","alt":"A"},\n' +
+    '  {"time":"15:30","title":"점심 – 다른식당","place":"다른식당","cat":"food","cost":[1250,1250],"cur":"JPY","prep":false,"memo":"…","group":"점심","alt":"B"}\n' +
     ' ]}]\n}\n```';
   return x.ref ? pr2.replace('[작성 규칙]', x.ref + '\n[작성 규칙]') : pr2;
 }
@@ -12645,10 +12645,10 @@ function _tbPrompt(src, o) {
   const list = v.days.map(d => 'DAY ' + d.day + (d.title ? ' (' + d.title + ')' : '') + '\n' + d.items.map(it => it.id + ' | ' + (it.alt ? '[' + ((v.gname || {})[it.group] || (/^g[0-9a-z]{8,}$/.test(String(it.group)) ? '' : it.group || '') ) + ' ' + it.alt + '안] ' : '') + it.title + (it.place ? ' @' + it.place : '') + ' | 시간:' + (it.time || '-') + ' | 예산:' + (it.cost ? _wonR(it.cost[0], it.cost[1]) : '-')).join('\n')).join('\n\n');
   return '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보(영업시간·휴무일·입장료/메뉴 가격·소요시간·대중교통 이동시간)를 검색해서, 내가 정한 아래 장소 목록에 1인 예산을 가장 현실적으로 채워줘.\n\n' +
     '여행지: ' + city + '\n인원: ' + o.people + '명\n시기: ' + (o.when || '미정') + '\n요청: ' + (o.note || '무리하지 않는 일정') + '\n\n' +
-    '[규칙]\n- 각 항목 id마다 1인 기준 예상 비용 cost:[최소,최대]와 결제 통화 cur(한국에서 원화로 선결제하는 항목은 "KRW", 현지에서 현지 통화로 내는 항목은 현지 통화코드 예 "JPY")를 채워줘. cost는 그 통화 기준 정수 금액이고 환율 환산은 하지 마.\n' +
+    '[규칙]\n- 각 항목 id마다 1인 기준 예상 비용 cost를 [평균,평균]처럼 같은 값 두 개로(범위로 쓰지 말고 현실적인 평균값 하나) 채우고, 결제 통화 cur(한국에서 원화로 선결제하는 항목은 "KRW", 현지에서 현지 통화로 내는 항목은 현지 통화코드 예 "JPY")를 채워줘. cost는 그 통화 기준 정수 금액이고 환율 환산은 하지 마.\n' +
     '- 방문 시간·순서는 건드리지 말고 예산만 채워줘. 새 항목도 추가하지 마.\n' +
     '- memo에는 입장료·메뉴 가격대·예약 필요 등 비용 관련 정보를 한 줄로. 없으면 빈 문자열.\n' +
-    '- [A안]/[B안] 같은 대안 항목도 각각 cost를 채워줘.\n- 비용이 없는 항목(도보 이동·휴식·숙소 체크인·무료 입장 등)은 cost를 [0,0]으로 줘. 화면에는 엑셀처럼 0이 "-"로 표시돼. 금액을 모르겠으면 지어내지 말고 null로 줘 (이것도 "-"로 표시돼).\n\n' +
+    '- [A안]/[B안] 같은 대안 항목도 각각 평균값 하나로 cost를 채워줘. 메뉴·가격대가 넓으면 대표 메뉴 기준 평균으로.\n- 비용이 없는 항목(도보 이동·휴식·숙소 체크인·무료 입장 등)은 cost를 [0,0]으로 줘. 화면에는 엑셀처럼 0이 "-"로 표시돼. 금액을 모르겠으면 지어내지 말고 null로 줘 (이것도 "-"로 표시돼).\n\n' +
     '[출력] 설명 없이 JSON 하나만 코드블록으로:\n```json\n{"days":[{"day":1,"items":[{"id":"d1-0","cost":[0,0],"cur":"JPY","memo":"입장료 무료"}]}]}\n```\n\n[내 장소 목록]\n' + list;
 }
 function openTimeBudgetAI() {
