@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v250</title><!-- v281 -->
+<title>나의 여행 지도 · v251</title><!-- v282 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10742,6 +10742,55 @@ function _cardLinkBar(card, pos, withEd) {
 }
 
 // ── 일정표 행만 있는 카드 → 다른 카드와 같은 상세 형식(v2)으로 바꾸기 ──
+// 일정이 아직 없는 카드도 같은 화면(일정·항공숙소·준비물·도구·AI 추천 일정)으로 연다. 아무것도 입력하지 않고 닫으면 저장하지 않고 치운다.
+var _v2stubs = {};
+function _v2Stub(card) {
+  const made = !cityItineraries[card]; const it = cityItineraries[card] || (cityItineraries[card] = {});
+  const rows = (it.days || []).filter(r => r.plan || r.content);
+  let v;
+  if (rows.length) {
+    const byDay = {}; rows.forEach(r => { const d = Number(r.day) || 1; (byDay[d] = byDay[d] || []).push(r); });
+    const keys = Object.keys(byDay).map(Number).sort((a, b) => a - b);
+    v = { version: 2, city: card, nights: _v2Nights(card, { nights: Math.max(0, keys.length - 1) }), people: 2, summary: '', info: [], flights: [], stays: [], before: [], prep: [], picks: {}, checks: {}, days: [] };
+    keys.forEach((d, di) => {
+      const items = byDay[d].map((r, ii) => {
+        const title = String(r.plan || r.content || '').trim();
+        const place = title.replace(/\s*[\(（][^)）]*[\)）]/g, '').replace(/\s*\+.*$/, '').trim() || title;
+        const memo = r.content && r.content !== r.plan ? String(r.content) : '';
+        return { id: 'd' + (di + 1) + '-' + ii, time: r.time || '', title, place, cat: _normCat(title) === 'etc' ? 'activity' : _normCat(title), cost: null, memo, group: null, alt: null };
+      });
+      v.days.push({ day: di + 1, title: '', items });
+    });
+  } else {
+    const n = Math.min(30, Math.max(0, _v2Nights(card, { nights: 0 })));
+    v = { version: 2, city: card, nights: n, people: 2, summary: '', info: [], flights: [], stays: [], before: [], prep: [], picks: {}, checks: {}, days: [] };
+    for (let i = 1; i <= n + 1; i++) v.days.push({ day: i, title: '', items: [] });
+  }
+  it.v2 = v; _v2stubs[card] = { made, v };
+  return v;
+}
+function _v2filled(v, k, card) {
+  try {
+    if (k === 'plan') return (v.days || []).some(d => (d.items || []).length);
+    if (k === 'trip') return (v.flights || []).length > 0 || (v.stays || []).some(x => (x.options || []).some(o => (o.name && o.name !== '새 숙소') || (o.cost && (o.cost[0] || o.cost[1])))) || (v.legs || []).some(l => (l.options || []).some(o => o.airline || o.depart || o.arrive || (o.cost && (o.cost[0] || o.cost[1]))));
+    if (k === 'prep') return (v.before || []).length > 0 || (v.prep || []).some(g => (g.items || []).length);
+    if (k === 'tools') { const c = v.toolCfg || {}; return (c.u || []).length > 0 || Object.keys(c.c || {}).length > 0 || (v.info || []).length > 0; }
+    if (k === 'ai') { const ap = (cityItineraries[card] || {}).aiPlan; return !!(ap && (ap.days || []).length); }
+  } catch (e) {}
+  return true;
+}
+function _v2stubCleanup() {
+  Object.keys(_v2stubs).forEach(card => {
+    const st = _v2stubs[card], it = cityItineraries[card];
+    if (!it || it.v2 !== st.v) { delete _v2stubs[card]; return; }
+    const v = st.v;
+    const any = ['plan', 'trip', 'prep', 'tools'].some(k => _v2filled(v, k, card)) || (v.summary || '').trim();
+    if (any) { delete _v2stubs[card]; return; }
+    delete it.v2; if (st.made && !Object.keys(it).length) delete cityItineraries[card];
+    delete _v2stubs[card];
+  });
+}
+(function () { try { const m = document.getElementById('city-itinerary-modal'); if (m) new MutationObserver(() => { if (m.style.display === 'none') { try { _v2stubCleanup(); } catch (e) {} } }).observe(m, { attributes: true, attributeFilter: ['style'] }); } catch (e) {} })();
 function _v2UpgradeBox(card) {
   const it = cityItineraries[card];
   if (!it || it.v2 || !(it.days || []).some(r => r.plan || r.content)) return '';
@@ -11049,7 +11098,7 @@ function _openV2(card, v, mode) {
   const _ft = document.getElementById('ci-foot'); if (_ft) _ft.style.display = 'none';
   document.getElementById('city-itinerary-modal').style.display = 'flex';
 }
-function _v2save() { if (_v2ctx && _v2ctx.mode === 'saved') { cityItineraries[_v2ctx.card].v2 = _v2ctx.v; cityItineraries[_v2ctx.card].days = _flatDays(_v2ctx.v); _persistItin(_v2ctx.card); } else if (_v2ctx && _planAIMap[_planCurrentCity && _planCurrentCity.name]) { _planAIMap[_planCurrentCity.name].picks = _v2ctx.v.picks; _persistPlanAI(); } }
+function _v2save() { if (_v2ctx && _v2ctx.mode === 'saved' && _v2stubs[_v2ctx.card] && _v2stubs[_v2ctx.card].v === _v2ctx.v && !['plan', 'trip', 'prep', 'tools'].some(k => _v2filled(_v2ctx.v, k, _v2ctx.card)) && !String(_v2ctx.v.summary || '').trim()) return; if (_v2ctx && _v2ctx.mode === 'saved') { cityItineraries[_v2ctx.card].v2 = _v2ctx.v; cityItineraries[_v2ctx.card].days = _flatDays(_v2ctx.v); _persistItin(_v2ctx.card); } else if (_v2ctx && _planAIMap[_planCurrentCity && _planCurrentCity.name]) { _planAIMap[_planCurrentCity.name].picks = _v2ctx.v.picks; _persistPlanAI(); } }
 
 // ── 항공·숙소 → 일정 자동 반영 ──
 const _APN = { ICN:'인천국제공항', GMP:'김포국제공항', PUS:'김해국제공항', CJU:'제주국제공항', MFM:'마카오국제공항', HKG:'홍콩국제공항', NRT:'나리타국제공항', HND:'하네다공항', KIX:'간사이국제공항', FUK:'후쿠오카공항', CTS:'신치토세공항', OKA:'나하공항', NGO:'주부국제공항', BKK:'수완나품공항', DMK:'돈므앙공항', SIN:'창이공항', TPE:'타오위안국제공항', TSA:'쑹산공항', DAD:'다낭국제공항', HAN:'노이바이국제공항', SGN:'떤선녓국제공항', CEB:'막탄세부국제공항', MNL:'니노이아키노국제공항', KUL:'쿠알라룸푸르국제공항', PVG:'푸둥국제공항', PEK:'베이징수도국제공항', CDG:'샤를드골공항', LHR:'히스로공항', FCO:'피우미치노공항', JFK:'JFK국제공항', LAX:'로스앤젤레스국제공항', SYD:'시드니공항', GUM:'괌국제공항', HNL:'호놀룰루국제공항' };
@@ -11816,6 +11865,12 @@ function _prepFillBase() {
   _v2save(); _renderV2(true);
   try { _showToast('🧳 ' + (c ? c + ' ' : '') + (m ? m + '월 ' : '') + '기본 준비물 ' + n + '개를 추가했어요', '#22c55e'); } catch (e) {}
 }
+function _v2AiTabHTML(card) {
+  const ap = (cityItineraries[card] || {}).aiPlan, q = String(card).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  if (ap && (ap.days || []).length) return _ciAIPane(ap, card);
+  const b = 'padding:11px 16px;border-radius:10px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);font-size:14px;font-weight:800;cursor:pointer';
+  return '<div style="text-align:center;padding:40px 20px;color:var(--fg2)"><div style="font-size:36px;margin-bottom:12px">✨</div><div style="font-size:15px;font-weight:600;margin-bottom:8px">저장된 AI 추천 일정이 없어요</div><div style="font-size:13px;line-height:1.6;margin-bottom:16px">연관지에서 AI 상세 일정을 만든 뒤 저장하면<br>여기에 따로 보관돼요</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button style="' + b + '" onclick="openCityV2Prompt(\'' + q + '\')">✨ AI로 일정 만들기</button><button style="' + b + '" onclick="openSnapshotImport(\'' + q + '\')">📥 완성본 가져오기</button></div></div>';
+}
 function _prepHTML(v) {
   const saved = _v2ctx && _v2ctx.mode === 'saved'; if (!saved) _v2prepEdit = false;
   if (_beforeMigrate(v) && saved) { try { _v2save(); } catch (e) {} }
@@ -11856,7 +11911,8 @@ function _renderV2(keepScroll) {
   if (mode === 'saved' && _v2stayFix(v)) { try { _v2save(); } catch (e) {} }
   const act = {}; _actualItems(card).forEach(a => { if (a.pid) act[a.pid] = a; });
   const tabs = [['plan', '📅 일정'], ['trip', '✈️ 항공·숙소'], ['prep', '🎒 준비물'], ['tools', '🧰 도구']];
-  const tabsH = '<div style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto">' + tabs.map(t => '<button onclick="_v2tabSet(\'' + t[0] + '\')" style="flex:1;white-space:nowrap;padding:8px 6px;border-radius:10px;border:1px solid ' + (_v2tab === t[0] ? 'var(--accent)' : 'var(--border)') + ';background:' + (_v2tab === t[0] ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (_v2tab === t[0] ? '#fff' : 'var(--fg)') + ';font-size:12.5px;font-weight:800;cursor:pointer">' + t[1] + '</button>').join('') + '</div>';
+  if (mode === 'saved') tabs.push(['ai', '✨ AI 추천 일정']);
+  const tabsH = '<div style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto">' + tabs.map(t => '<button onclick="_v2tabSet(\'' + t[0] + '\')" style="flex:1;white-space:nowrap;padding:8px 6px;border-radius:10px;border:1px solid ' + (_v2tab === t[0] ? 'var(--accent)' : 'var(--border)') + ';background:' + (_v2tab === t[0] ? 'var(--accent)' : 'var(--bg3)') + ';color:' + (_v2filled(v, t[0], card) ? (_v2tab === t[0] ? '#fff' : 'var(--fg)') : (_v2tab === t[0] ? 'rgba(255,255,255,.6)' : '#7b8494')) + ';font-size:12.5px;font-weight:800;cursor:pointer">' + t[1] + '</button>').join('') + '</div>';
   let h = '';
   if (_v2tab !== 'plan') h += '<div class="v2other">';
   if (_v2tab === 'plan') {
@@ -11867,6 +11923,8 @@ function _renderV2(keepScroll) {
     h += _toolsHTML(card, v);
   } else if (_v2tab === 'trip') {
     h += _tripHTML(card, v, act);
+  } else if (_v2tab === 'ai') {
+    h += _v2AiTabHTML(card);
   } else {
     h += _prepHTML(v);
   }
@@ -11998,7 +12056,10 @@ function _v2editInPlan() {
   openCityItinerary = function (name) {
     const it = cityItineraries[name];
     const _bx = document.getElementById('ci-box'); if (_bx) _bx.classList.remove('wide'); const _ab = document.getElementById('ci-ai-bar'); if (_ab) _ab.innerHTML = ''; const _cb = document.getElementById('ci-body'); if (_cb) _cb.className = '';
-    if (it && it.v2) { Object.keys(_v2geoTried).forEach(k => { if (k.indexOf(name + '|') === 0) delete _v2geoTried[k]; }); _openV2(name, it.v2, 'saved'); return; }
+    try { _v2stubCleanup(); } catch (e) {}
+    if (!(it && it.v2)) { try { _v2Stub(name); } catch (e) { console.warn('빈 상세 일정 준비 실패', e); } }
+    const it2 = cityItineraries[name];
+    if (it2 && it2.v2) { Object.keys(_v2geoTried).forEach(k => { if (k.indexOf(name + '|') === 0) delete _v2geoTried[k]; }); _openV2(name, it2.v2, 'saved'); return; }
     const _ft = document.getElementById('ci-foot'); if (_ft) _ft.style.display = 'flex';
     return o.apply(this, arguments);
   };
@@ -12453,6 +12514,7 @@ function _v2toggleDay(di) { _v2col[di] = !_v2col[di]; _renderV2(true); }
 function _v2expandAll(open) { _v2ctx.v.days.forEach((d, i) => { _v2col[i] = !open; }); _renderV2(true); }
 function _v2save() {
   if (!_v2ctx) return;
+  if (_v2ctx.mode === 'saved' && _v2stubs[_v2ctx.card] && _v2stubs[_v2ctx.card].v === _v2ctx.v && !['plan', 'trip', 'prep', 'tools'].some(k => _v2filled(_v2ctx.v, k, _v2ctx.card)) && !String(_v2ctx.v.summary || '').trim()) return;
   if (_v2ctx.mode === 'saved') {
     const it = cityItineraries[_v2ctx.card]; it.v2 = _v2ctx.v; it.days = _flatDays(_v2ctx.v); it.planSpots = _spotsFromV2(_v2ctx.card, _v2ctx.v);
     _persistItin(_v2ctx.card);
