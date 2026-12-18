@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v256</title><!-- v287 -->
+<title>나의 여행 지도 · v257</title><!-- v288 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11879,7 +11879,6 @@ function _aiGenView(g, card) {
   const tags = days.map(d => d.title).filter(Boolean);
   if (tags.length) h += '<div style="margin-bottom:12px"><div style="font-size:12px;color:var(--fg2);margin-bottom:6px">🎯 여행 테마</div><div style="display:flex;gap:6px;flex-wrap:wrap">' + tags.map(x => '<span style="font-size:12px;background:rgba(99,102,241,.12);color:var(--accent);border-radius:20px;padding:3px 10px">#' + e(x) + '</span>').join('') + '</div></div>';
   h += '<div style="display:flex;align-items:baseline;gap:8px;margin:6px 0 10px"><span style="font-size:17px;font-weight:800">' + e(card) + '</span><span style="font-size:12px;color:var(--fg2)">' + nights + '박</span></div>';
-  if (photo) h += '<div style="margin-bottom:12px;border-radius:12px;overflow:hidden;max-height:180px"><img src="' + e(photo) + '" alt="" style="width:100%;height:180px;object-fit:cover;display:block"></div>';
   if (v.summary) h += '<div style="font-size:13.5px;line-height:1.6;margin-bottom:12px">' + e(v.summary) + '</div>';
   h += '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">' + days.map((d, i) => {
     const flow = shown(d).map(it => '<span style="white-space:nowrap">' + (it.time ? e(it.time) + ' ' : '') + e(it.title || '') + '</span>').join('<span style="color:var(--fg2)"> → </span>');
@@ -11894,7 +11893,9 @@ function _aiGenView(g, card) {
   const sc = (v.stays || []).map(s => (s.options || []).map(o => avg(o.cost || [0, 0])).filter(x => x)).filter(a => a.length).map(a => [Math.min(...a), Math.max(...a)]);
   if (sc.length) rows.push([L.hotel, rng(sc)]);
   ['food', 'transport', 'etc'].forEach(k => { if (sums[k]) rows.push([L[k], Object.keys(sums[k]).map(cu => (cu === 'KRW' ? '₩' : cu + ' ') + Math.round(sums[k][cu]).toLocaleString()).join(' + ')]); });
-  if (rows.length) h += '<div style="' + box + '"><b style="' + tt + '">💰 예상 경비 <span style="font-weight:500;color:var(--fg2);font-size:11px">(AI가 적어 준 금액 · 항공·숙소는 후보 범위)</span></b><table style="width:100%;margin-top:6px;font-size:13px;border-collapse:collapse">' + rows.map(r => '<tr style="border-top:1px solid var(--border)"><td style="padding:5px 8px 5px 0;color:var(--fg2);white-space:nowrap;vertical-align:top">' + r[0] + '</td><td style="padding:5px 0;text-align:right;font-weight:600">' + e(r[1]) + '</td></tr>').join('') + '</table></div>';
+  let costH = '', infoH = '';
+  if (rows.length) costH = '<div style="' + box + ';height:100%;box-sizing:border-box"><b style="' + tt + '">💰 예상 경비 <span style="font-weight:500;color:var(--fg2);font-size:11px">(AI가 적어 준 금액 · 항공·숙소는 후보 범위)</span></b><table style="width:100%;margin-top:6px;font-size:13px;border-collapse:collapse">' + rows.map(r => '<tr style="border-top:1px solid var(--border)"><td style="padding:5px 8px 5px 0;color:var(--fg2);white-space:nowrap;vertical-align:top">' + r[0] + '</td><td style="padding:5px 0;text-align:right;font-weight:600">' + e(r[1]) + '</td></tr>').join('') + '</table></div>';
+  h += '@@CI@@';
   const uniq = a => [...new Set(a)].slice(0, 8);
   const nm = it => String(it.place || it.title || '').replace(/^(점심|저녁|아침|간식|카페)\s*[–\-:]\s*/, '').replace(/\s*[\(（][^)）]*[\)）]/g, '').trim();
   const all = []; days.forEach(d => (d.items || []).forEach(it => all.push(it)));
@@ -11902,20 +11903,21 @@ function _aiGenView(g, card) {
   if (see.length || eat.length) h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:10px">' +
     (see.length ? '<div style="background:var(--bg3);border-radius:10px;padding:10px 12px"><div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px">📍 꼭 가야 할 곳</div>' + see.map(s => '<div style="font-size:12px;color:var(--fg2);padding:2px 0;display:flex;gap:5px"><span style="color:var(--accent);flex-shrink:0">•</span>' + e(s) + '</div>').join('') + '</div>' : '') +
     (eat.length ? '<div style="background:var(--bg3);border-radius:10px;padding:10px 12px"><div style="font-size:11px;font-weight:700;color:#f59e0b;margin-bottom:6px">🍽️ 꼭 먹어봐야 할 것</div>' + eat.map(s => '<div style="font-size:12px;color:var(--fg2);padding:2px 0;display:flex;gap:5px"><span style="color:#f59e0b;flex-shrink:0">•</span>' + e(s) + '</div>').join('') + '</div>' : '') + '</div>';
-  if ((v.info || []).length) h += '<div style="' + box + '"><b style="' + tt + '">ℹ️ 안내</b><ul style="margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.7">' + v.info.map(x => '<li>' + e(x) + '</li>').join('') + '</ul></div>';
+  if ((v.info || []).length) infoH = '<div style="' + box + ';height:100%;box-sizing:border-box"><b style="' + tt + '">ℹ️ 안내</b><ul style="margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.7">' + v.info.map(x => '<li>' + e(x) + '</li>').join('') + '</ul></div>';
+  h = h.replace('@@CI@@', (costH || infoH) ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;align-items:stretch">' + costH + infoH + '</div>' : '');
   const legs = (v.legs || []).filter(l => (l.options || []).length), W = n => '₩' + Math.round(n).toLocaleString();
-  const grid = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:6px', cbox = 'background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-width:0';
+  const grid = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:6px', cbox = 'background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-width:0';
   const chip = t => '<span style="font-size:11px;color:var(--fg2);background:var(--bg2);border-radius:6px;padding:2px 7px">' + e(t) + '</span>';
   const chips = m => String(m || '').split(/\s*[·,]\s*/).filter(Boolean).slice(0, 4).map(chip).join(' ');
   if (legs.length) {
     const mins = legs.map(l => Math.min(...l.options.map(o => avg(o.cost || [0, 0])).filter(x => x > 0).concat([Infinity]))), maxs = legs.map(l => Math.max(...l.options.map(o => avg(o.cost || [0, 0])), 0));
     const okAll = mins.every(isFinite);
-    h += '<div style="' + box + '"><b style="' + tt + '">✈️ 항공 후보</b>' + (okAll && legs.length > 1 ? '<div style="margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(99,102,241,.12);color:var(--accent);font-size:13px;font-weight:800">왕복 1인 ' + W(mins.reduce((a, x) => a + x, 0)) + ' ~ ' + W(maxs.reduce((a, x) => a + x, 0)) + ' <span style="font-weight:500;font-size:11px">(구간별 최저·최고 후보 합)</span></div>' : '');
+    h += '<div style="' + box + '"><b style="' + tt + '">✈️ 항공 후보</b>' + (okAll && legs.length > 1 ? '<div style="margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(99,102,241,.12);color:var(--accent);font-size:13px;font-weight:800">왕복 1인 최저 ' + W(mins.reduce((a, x) => a + x, 0)) + ' ~ 최고 ' + W(maxs.reduce((a, x) => a + x, 0)) + '<div style="font-weight:500;font-size:11px;margin-top:2px">가장 저렴한 가는 편 + 오는 편 ~ 가장 비싼 가는 편 + 오는 편 · 카드의 금액은 편도예요</div></div>' : '');
     legs.forEach((l, li) => {
       h += '<div style="margin-top:12px;font-size:13px"><b>' + e(l.title || '') + '</b> <span style="color:var(--fg2)">' + e(l.route || '') + '</span></div><div style="' + grid + '">' + l.options.map(o => {
         const p = avg(o.cost || [0, 0]), rt = (okAll && legs.length > 1 && p > 0 && li === 0) ? mins.slice(1).reduce((a, x) => a + x, p) : 0;
         return '<div style="' + cbox + '"><div style="font-size:12px;color:var(--fg2)">' + e(o.airline || '') + '</div><div style="font-size:16px;font-weight:800;margin:3px 0;white-space:nowrap">' + e(o.depart || '') + ' <span style="color:var(--fg2);font-weight:500">→</span> ' + e(o.arrive || '') + '</div>' +
-          (p ? '<div style="font-size:14px;font-weight:800;color:var(--accent)">편도 ' + W(p) + '</div>' : '') + (rt ? '<div style="font-size:12px;font-weight:700">왕복 ' + W(rt) + ' <span style="font-weight:500;color:var(--fg2)">(오는 편 최저가 기준)</span></div>' : '') +
+          (p ? '<div style="font-size:14px;font-weight:800;color:var(--accent)">편도 ' + W(p) + '</div>' : '') + 
           '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">' + chips(o.memo) + '</div></div>';
       }).join('') + '</div>';
     });
