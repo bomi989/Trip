@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v258</title><!-- v289 -->
+<title>나의 여행 지도 · v259</title><!-- v290 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10979,7 +10979,9 @@ async function _airApply() {
 function _wonS(n) { n = Math.round(n || 0); if (!n) return '0'; return String(Math.max(0.1, Math.round(n / 1000) / 10)).replace(/\.0$/, '') + '만'; }
 function _wonN(n) { n = Math.round(n || 0); return n >= 10000 ? (Math.round(n / 1000) / 10).toString().replace(/\.0$/, '') + '만' : n.toLocaleString(); }
 function _wonR(a, b) { if (a == null) return ''; if (!a && !b) return '-'; return a === b ? _wonN(a) + '원' : _wonN(a) + '~' + _wonN(b) + '원'; }
-function _picked(v, d, it) { return !(it.group && it.alt) || ((v.picks || {})[d.day + '|' + it.group] || 'A') === it.alt; }
+function _picked(v, d, it) { return !(it.group && it.alt) || String((v.picks || {})[d.day + '|' + it.group] || 'A').split(',').includes(it.alt); }
+// A/B/C안은 여러 개를 함께 고를 수 있어요 (값은 'A,C'처럼 저장, 최소 1개는 유지)
+function _v2pickAlt(key, alt) { const pk = _v2ctx.v.picks, cur = String(pk[key] || 'A').split(',').filter(Boolean), i = cur.indexOf(alt); if (i >= 0) { if (cur.length === 1) return; cur.splice(i, 1); } else cur.push(alt); pk[key] = cur.sort().join(','); _v2save(); _renderV2(true); }
 function _costLines(v) {
   const L = [], ppl = v.people || 1;
   const legs = _v2legs(v);
@@ -11202,7 +11204,7 @@ function _itemRow(v, d, it, act) {
   const alt = it.alt ? true : false, on = _picked(v, d, it);
   const mapLink = it.place ? ' <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((v.city || '') + ' ' + it.place) + '" target="_blank" rel="noopener" style="text-decoration:none">🗺️</a>' : '';
   const prep = it.prep ? ' <span onclick="_v2check(\'' + it.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 6px;border-radius:6px;background:' + (v.checks[it.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[it.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[it.id] ? '준비완료' : '준비필요') + '</span>' : '';
-  const pickBtn = alt ? '<span onclick="_v2pick(\'' + d.day + '|' + _esc2(it.group) + '\',\'' + it.alt + '\')" style="cursor:pointer;margin-right:4px">' + _chip(on, it.alt + '안', '') + '</span>' : '';
+  const pickBtn = alt ? '<span onclick="_v2pickAlt(\'' + d.day + '|' + _esc2(it.group) + '\',\'' + it.alt + '\')" style="cursor:pointer;margin-right:4px">' + _chip(on, it.alt + '안', '') + '</span>' : '';
   return '<div style="display:grid;grid-template-columns:46px 1fr auto;gap:8px;padding:9px 10px;border-top:1px solid var(--border);opacity:' + (on ? 1 : .5) + '">' +
     '<div style="font-size:12px;font-weight:700;color:var(--accent)">' + _esc2(it.time || '') + '</div>' +
     '<div style="min-width:0"><div style="font-size:13px;font-weight:700;line-height:1.4">' + pickBtn + '<span style="color:' + c[2] + '">' + c[0] + '</span> ' + _esc2(it.title) + mapLink + prep + '</div>' + (it.memo ? '<div style="font-size:11.5px;color:var(--fg2);margin-top:2px;line-height:1.5">' + _esc2(it.memo) + '</div>' : '') + '</div>' +
@@ -11913,7 +11915,7 @@ function _aiGenView(g, card, opt) {
         if (used[gk]) return; used[gk] = 1;
         const sib = (d.items || []).filter(x => x.alt && String(x.group || x.time || '') === gk), c = ci(it.cat);
         const lab = /^g[0-9a-z]{8,}$/.test(gk) ? '' : gk;
-        rows += '<div style="display:flex;gap:10px"><div style="width:44px;flex-shrink:0;font-size:12.5px;font-weight:800;color:var(--accent);padding-top:1px">' + e(it.time || '') + '</div><div style="flex:1;min-width:0;border-left:2px solid var(--border);padding:0 0 12px 14px;position:relative"><span style="position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:' + c[1] + '"></span><div style="font-size:12px;color:var(--fg2);margin-bottom:5px">' + c[0] + ' ' + e(lab || '선택') + ' · 택1</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px">' +
+        rows += '<div style="display:flex;gap:10px"><div style="width:44px;flex-shrink:0;font-size:12.5px;font-weight:800;color:var(--accent);padding-top:1px">' + e(it.time || '') + '</div><div style="flex:1;min-width:0;border-left:2px solid var(--border);padding:0 0 12px 14px;position:relative"><span style="position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:' + c[1] + '"></span><div style="font-size:12px;color:var(--fg2);margin-bottom:5px">' + c[0] + ' ' + e(lab || '선택') + ' · 선택</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px">' +
           sib.map(x => '<div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:7px 10px;min-width:0"><div style="font-size:13px;font-weight:700;line-height:1.4"><span style="font-size:11px;color:' + c[1] + ';margin-right:5px">' + e(x.alt) + '</span>' + e(String(x.title || '').replace(/^[^–\-:]{1,8}\s*[–\-:]\s*/, '')) + '</div>' + (money(x) ? '<div style="font-size:12px;color:var(--fg2);margin-top:2px">' + e(money(x)) + '</div>' : '') + (x.memo ? '<div style="font-size:11px;color:var(--fg2);margin-top:2px;line-height:1.45">' + e(x.memo) + '</div>' : '') + '</div>').join('') + '</div></div></div>';
         return;
       }
@@ -11954,7 +11956,7 @@ function _aiGenView(g, card, opt) {
     const mins = legs.map(l => Math.min(...l.options.map(o => avg(o.cost || [0, 0])).filter(x => x > 0).concat([Infinity]))), maxs = legs.map(l => Math.max(...l.options.map(o => avg(o.cost || [0, 0])), 0));
     const okAll = mins.every(isFinite) && legs.length > 1;
     const allDur = []; legs.forEach(l => l.options.forEach(o => { const m = legMins(l, o); if (m) allDur.push(m); }));
-    h += '<div style="' + box + '"><b style="' + tt + '">✈️ 항공 후보</b>' + ((okAll || allDur.length) ? '<div style="margin-top:8px;padding:10px 14px;border-radius:10px;background:rgba(99,102,241,.12);color:var(--accent);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:700">' + (allDur.length ? '⏱ 편도 ' + _durTxt(Math.min(...allDur)) + (Math.min(...allDur) === Math.max(...allDur) ? '' : ' ~ ' + _durTxt(Math.max(...allDur))) + ' <span style="font-weight:500;font-size:11px">(경유 포함)</span>' : '') + '</span><span style="font-size:15px;font-weight:800">' + (okAll ? '왕복 1인 최저 ' + W(mins.reduce((a, x) => a + x, 0)) + ' ~ 최고 ' + W(maxs.reduce((a, x) => a + x, 0)) : '') + '</span></div>' : '');
+    h += '<div style="' + box + '"><b style="' + tt + '">✈️ 항공 후보</b>' + ((okAll || allDur.length) ? '<div style="margin-top:8px;padding:10px 14px;border-radius:10px;background:rgba(99,102,241,.12);color:var(--accent);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:700;color:var(--fg)">' + (allDur.length ? '⏱ 편도 ' + _durTxt(Math.min(...allDur)) + (Math.min(...allDur) === Math.max(...allDur) ? '' : ' ~ ' + _durTxt(Math.max(...allDur))) + ' <span style="font-weight:500;font-size:11px;color:var(--fg2)">(경유 포함)</span>' : '') + '</span><span style="font-size:15px;font-weight:800">' + (okAll ? '왕복 1인 최저 ' + W(mins.reduce((a, x) => a + x, 0)) + ' ~ 최고 ' + W(maxs.reduce((a, x) => a + x, 0)) : '') + '</span></div>' : '');
     legs.forEach(l => {
       const ps = l.options.map(o => avg(o.cost || [0, 0])), ds = l.options.map(o => legMins(l, o));
       const pMin = Math.min(...ps.filter(x => x > 0).concat([Infinity])), pMax = Math.max(...ps), dv = ds.filter(Boolean), dMin = dv.length ? Math.min(...dv) : null, dMax = dv.length ? Math.max(...dv) : null;
@@ -11970,12 +11972,13 @@ function _aiGenView(g, card, opt) {
   }
   // ── 숙소 후보 (1인 기준)
   if (stays.length) {
-    h += '<div style="' + box + '"><b style="' + tt + '">🏨 숙소 후보 <span style="font-weight:500;color:var(--fg2);font-size:11px">(1인 기준 · ' + ppl + '명이 객실을 나눠 쓸 때)</span></b>';
+    const sAll = []; stays.forEach(x => x.options.forEach(o => { const p = avg(o.cost || [0, 0]) * (Number(o.rooms) || 1) / ppl; if (p > 0) sAll.push(p); }));
+    h += '<div style="' + box + '"><b style="' + tt + '">🏨 숙소 후보 <span style="font-weight:500;color:var(--fg2);font-size:11px">(1인 기준)</span></b>' + (sAll.length ? '<div style="margin-top:8px;padding:10px 14px;border-radius:10px;background:rgba(99,102,241,.12);color:var(--accent);display:flex;justify-content:flex-end;align-items:center"><span style="font-size:15px;font-weight:800">1인 1박 최저 ' + W(Math.min(...sAll)) + ' ~ 최고 ' + W(Math.max(...sAll)) + '</span></div>' : '');
     stays.forEach(x => {
       const n = Number(x.nights) || 1;
       h += '<div style="margin-top:12px;font-size:13px"><b>' + e(x.area || '') + '</b> <span style="color:var(--fg2)">' + n + '박</span></div><div style="' + grid + '">' + x.options.map(o => {
         const room = avg(o.cost || [0, 0]) * (Number(o.rooms) || 1), p = room / ppl;
-        return '<div style="' + cbox + '"><div style="font-size:14px;font-weight:800;line-height:1.35;word-break:keep-all">' + e(o.name || '') + '</div>' + (p ? '<div style="margin-top:4px;font-size:14px;font-weight:800;color:var(--accent)">' + W(p) + ' <span style="font-size:11px;font-weight:500;color:var(--fg2)">/ 1인 1박</span></div>' + (ppl > 1 ? '<div style="font-size:11px;color:var(--fg2)">객실 ' + W(room) + ' ÷ ' + ppl + '명</div>' : '') + (n > 1 ? '<div style="font-size:12px;font-weight:700;margin-top:2px">' + n + '박 1인 ' + W(p * n) + '</div>' : '') : '') +
+        return '<div style="' + cbox + '"><div style="font-size:14px;font-weight:800;line-height:1.35;word-break:keep-all">' + e(o.name || '') + '</div>' + (p ? '<div style="margin-top:4px;font-size:14px;font-weight:800;color:var(--accent)">' + W(p) + ' <span style="font-size:11px;font-weight:500;color:var(--fg2)">/ 1인 1박</span></div>' + (n > 1 ? '<div style="font-size:12px;font-weight:700;margin-top:2px">' + n + '박 1인 ' + W(p * n) + '</div>' : '') : '') +
           (o.feat ? '<div style="font-size:12px;color:var(--fg2);margin-top:5px;line-height:1.5">' + e(o.feat) + '</div>' : '') + (o.memo ? '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">' + chips(o.memo, /객실\s*\d+\s*개/) + '</div>' : '') + '</div>';
       }).join('') + '</div>';
     });
@@ -12798,7 +12801,7 @@ function _planTabHTML(card, v, mode, act) {
       const bs0 = nm[x.id]; const bd = 'display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-size:12px;font-weight:800;box-sizing:border-box;';
       const _pc = saved ? 'cursor:pointer;' : '';
       const badge = bs0 ? (bs0.lat != null ? '<span ' + (saved ? 'onclick="_v2pinOff(\'' + x.id + '\')" ' : '') + 'title="누르면 지도 좌표를 사용하지 않아요 (회색 원으로 변경)" style="' + bd + _pc + 'background:#ea4335;color:#fff">' + bs0.n + '</span>' : '<span ' + (saved ? 'onclick="_v2pinOff(\'' + x.id + '\')" ' : '') + 'title="지도 좌표를 아직 못 찾았어요 (구글 지도에서 찾는 중이거나 검색 실패). 누르면 좌표를 사용하지 않아요" style="' + bd + _pc + 'border:2px dashed #ea4335;color:#ea4335">' + bs0.n + '</span>') : '<span ' + (saved ? 'onclick="_v2pinLink(\'' + x.id + '\')" ' : '') + 'title="' + (saved ? '누르면 장소를 검색해 연결해요' : '') + '" style="' + bd + _pc + 'border:2px solid var(--border);color:var(--fg2)"></span>';
-      const alt = x.alt ? '<span onclick="_v2pick(\'' + d.day + '|' + _esc2(x.group) + '\',\'' + x.alt + '\')" style="cursor:pointer">' + _chip(on, x.alt + '안', '') + '</span>' : '';
+      const alt = x.alt ? '<span onclick="_v2pickAlt(\'' + d.day + '|' + _esc2(x.group) + '\',\'' + x.alt + '\')" style="cursor:pointer">' + _chip(on, x.alt + '안', '') + '</span>' : '';
       const mapLink = ''; // 지도 아이콘은 이동 경로 지도의 번호(마커)를 눌러 구글 지도로 연결
       const prep = x.prep ? '<span onclick="_v2check(\'' + x.id + '\')" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;background:' + (v.checks[x.id] ? '#22c55e' : 'rgba(245,158,11,.18)') + ';color:' + (v.checks[x.id] ? '#fff' : '#f59e0b') + ';font-weight:800">' + (v.checks[x.id] ? '준비완료' : '준비필요') + '</span>' + (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="준비필요 표시 해제" style="cursor:pointer;font-size:11px;color:var(--fg2);padding:0 2px">✕</span>' : '') : (saved ? '<span onclick="_v2itemPrep(\'' + x.id + '\')" title="사전 예약·준비가 필요한 항목으로 표시" style="cursor:pointer;font-size:11px;padding:1px 7px;border-radius:6px;border:1px dashed var(--border);color:var(--fg2);opacity:.75">＋ 준비</span>' : '');
       const a = act[x.id];
@@ -12836,7 +12839,7 @@ function _planTabHTML(card, v, mode, act) {
       const cell1 = saved ? actIn : '<input value="' + _esc2(costStr) + '" placeholder="-" onchange="_v2edit(' + di + ',' + ii + ',\'cost\',this.value)" style="' + inp + 'text-align:right;width:100%;font-size:12px;color:var(--fg2)"' + dis + '>';
       const _pv = d.items[ii - 1], _nxi = d.items[ii + 1], _sg = q => q && q.group === x.group && q.alt;
       const _gg = x.group && x.alt && (_sg(_pv) || _sg(_nxi)), _gs = _gg && !_sg(_pv), _ge = _gg && !_sg(_nxi);
-      if (_gs) h += _legConn(card, v, d, ii, nm) + '<div class="v2grp"><div class="v2grph"><span>🔀 택1</span>' + (saved ? '<input class="v2gn" value="' + _esc2((v.gname || {})[x.group] || (/^g[0-9a-z]{8,}$/.test(String(x.group)) ? '' : x.group)) + '" placeholder="이름 입력 (예: 식당/카페)" onchange="_v2gname(\'' + _esc2(x.group) + '\',this.value)">' : (((v.gname || {})[x.group] || (/^g[0-9a-z]{8,}$/.test(String(x.group)) ? '' : x.group)) ? '<b>' + _esc2((v.gname || {})[x.group] || x.group) + '</b>' : '')) + '<span class="v2gl">' + d.items.filter(q => q.group === x.group && q.alt).map(q => q.alt + '안').join(' / ') + '</span></div>';
+      if (_gs) h += _legConn(card, v, d, ii, nm) + '<div class="v2grp"><div class="v2grph"><span>🔀 선택 (여러 개 가능)</span>' + (saved ? '<input class="v2gn" value="' + _esc2((v.gname || {})[x.group] || (/^g[0-9a-z]{8,}$/.test(String(x.group)) ? '' : x.group)) + '" placeholder="이름 입력 (예: 식당/카페)" onchange="_v2gname(\'' + _esc2(x.group) + '\',this.value)">' : (((v.gname || {})[x.group] || (/^g[0-9a-z]{8,}$/.test(String(x.group)) ? '' : x.group)) ? '<b>' + _esc2((v.gname || {})[x.group] || x.group) + '</b>' : '')) + '<span class="v2gl">' + d.items.filter(q => q.group === x.group && q.alt).map(q => q.alt + '안').join(' / ') + '</span></div>';
       else if (_gg) h += '<div class="v2or">또는</div>';
       else h += _legConn(card, v, d, ii, nm);
       h += '<div class="v2item' + (saved ? ' v2sv' : '') + '" data-di="' + di + '" data-ii="' + ii + '" style="opacity:' + (on ? 1 : .5) + '"><div class="v2row">' + badge +
