@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v248</title><!-- v279 -->
+<title>나의 여행 지도 · v249</title><!-- v280 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10968,7 +10968,7 @@ function _budgetCompare(card, v) {
   const T = { min: 0, max: 0, act: 0, eMin: 0, eMax: 0 };
   lines.forEach(l => {
     [get(cats, l.cat), get(days, l.day), T].forEach(o => { o.min += l.min; o.max += l.max; });
-    const a = l.agg ? act.find(x => _normCat(x.cat) === l.cat && parseInt(x.krw)) : byPid[l.pid];
+    const a = l.agg ? act.find(x => _normCat(x.cat) === l.cat && parseInt(x.krw)) : (byPid[l.pid] || ((l.cat === 'flight' || l.cat === 'hotel') ? act.find(x => !x.pid && _normCat(x.cat) === l.cat && parseInt(x.krw)) : null));
     if (a) { const k = parseInt(a.krw) || 0; [get(cats, l.cat), get(days, l.day), T].forEach(o => { o.eMin += l.min; o.eMax += l.max; }); }
   });
   act.forEach(a => {
@@ -10980,7 +10980,7 @@ function _budgetCompare(card, v) {
   const td = travelDates[card] || {}, endD = new Date(String(td.end || '').replace(/\./g, '-').replace(/-+$/, '')), t0 = new Date(); t0.setHours(0, 0, 0, 0);
   const full = td.done === 'done' || td.done === true || (!isNaN(endD) && endD < t0);
   if (full) [T].concat(Object.values(cats), Object.values(days)).forEach(o => { o.eMin = o.min; o.eMax = o.max; });
-  return { cats, days, T, lines, full, extras: act.filter(a => !a.pid || (!lines.some(l => l.pid === a.pid) && !lines.some(l => l.agg && l.cat === _normCat(a.cat)))) };
+  return { cats, days, T, lines, full, extras: act.filter(a => (!a.pid && !((_normCat(a.cat) === 'flight' || _normCat(a.cat) === 'hotel') && lines.some(l => l.cat === _normCat(a.cat)))) || (a.pid && (!lines.some(l => l.pid === a.pid) && !lines.some(l => l.agg && l.cat === _normCat(a.cat))))) };
 }
 function _status(o) {
   if (!o.act) return ['미입력', 'var(--fg2)'];
