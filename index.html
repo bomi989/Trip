@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v255</title><!-- v286 -->
+<title>나의 여행 지도 · v256</title><!-- v287 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10775,7 +10775,7 @@ function _v2filled(v, k, card) {
     if (k === 'trip') return (v.flights || []).length > 0 || (v.stays || []).some(x => (x.options || []).some(o => (o.name && o.name !== '새 숙소') || (o.cost && (o.cost[0] || o.cost[1])))) || (v.legs || []).some(l => (l.options || []).some(o => o.airline || o.depart || o.arrive || (o.cost && (o.cost[0] || o.cost[1]))));
     if (k === 'prep') return (v.before || []).length > 0 || (v.prep || []).some(g => (g.items || []).length);
     if (k === 'tools') { const c = v.toolCfg || {}; return (c.u || []).length > 0 || Object.keys(c.c || {}).length > 0 || (v.info || []).length > 0; }
-    if (k === 'ai') { const c = cityItineraries[card] || {}, ap = c.aiPlan; return !!(c.aiGen && c.aiGen.v) || !!(ap && (ap.days || []).length); }
+    if (k === 'ai') { const c = cityItineraries[card] || {}, ap = c.aiPlan; return !!(c.aiGen && c.aiGen.v) || !!(ap && (ap.days || []).length) || (v.days || []).some(d => (d.items || []).length); }
   } catch (e) {}
   return true;
 }
@@ -11942,6 +11942,12 @@ function _v2AiTabHTML(card) {
   if (g && g.v) {
     const bar = '<div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:12px"><button data-city="' + e(card) + '" style="' + sm + '" onclick="_aiGenToPlan(this.dataset.city)">🗂️ 일정표 넣기</button><button data-city="' + e(card) + '" style="' + sm + '" onclick="openCityV2Prompt(this.dataset.city)">🔄 일정 다시 생성하기</button></div>';
     return bar + _aiGenView(g, card) + (ap && (ap.days || []).length ? '<div style="font-size:13px;font-weight:800;margin:18px 0 8px">✨ 연관지에서 받은 추천</div>' + _ciAIPane(ap, null) : '');
+  }
+  const v2 = it.v2, hasPlan = v2 && (v2.days || []).some(d => (d.items || []).length);
+  if (hasPlan) {
+    const bar2 = '<div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:10px"><button data-city="' + e(card) + '" style="' + sm + '" onclick="openCityV2Prompt(this.dataset.city)">🔄 일정 다시 생성하기</button></div>' +
+      '<div style="font-size:12px;color:var(--fg2);background:var(--bg3);border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.6">이 카드는 AI 결과가 따로 저장돼 있지 않아서, 지금 일정 탭에 있는 내용을 같은 형식으로 보여드려요. 다시 생성하면 AI가 만든 원본이 여기에 보관돼요.</div>';
+    return bar2 + _aiGenView({ at: it.savedAt || '', v: v2 }, card) + (ap && (ap.days || []).length ? '<div style="font-size:13px;font-weight:800;margin:18px 0 8px">✨ 연관지에서 받은 추천</div>' + _ciAIPane(ap, null) : '');
   }
   if (ap && (ap.days || []).length) return _ciAIPane(ap, card);
   const b = 'padding:11px 16px;border-radius:10px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);font-size:14px;font-weight:800;cursor:pointer', q = String(card).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
