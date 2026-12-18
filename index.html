@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v253</title><!-- v284 -->
+<title>나의 여행 지도 · v254</title><!-- v285 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -5625,7 +5625,7 @@ function _ciAIPane(ap, city) {
     return '<div style="text-align:center;padding:40px 20px;color:var(--fg2)"><div style="font-size:36px;margin-bottom:12px">✨</div><div style="font-size:15px;font-weight:600;margin-bottom:8px">저장된 AI 추천 일정이 없어요</div><div style="font-size:13px;line-height:1.6">연관지에서 AI 상세 일정을 만든 뒤 저장하면<br>여기에 따로 보관돼요</div></div>';
   }
   const e = _esc2, box = 'background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px';
-  let h = (city ? '<button data-city="' + e(city) + '" onclick="openCityV2Prompt(this.dataset.city)" style="width:100%;margin-bottom:12px;padding:11px;border-radius:10px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);font-size:14px;font-weight:800;cursor:pointer">🗂️ 일정표 넣기</button>' : '') + '<div style="font-size:12px;color:var(--fg2);margin-bottom:10px">저장일 ' + e(ap.savedAt || '') + (ap.startDate ? ' · 출발 ' + e(ap.startDate) : '') + ' · ' + ap.days.length + '일</div>';
+  let h = (city ? '<button data-city="' + e(city) + '" onclick="openCityV2Prompt(this.dataset.city)" style="width:100%;margin-bottom:12px;padding:11px;border-radius:10px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);font-size:14px;font-weight:800;cursor:pointer">✨ AI로 일정 만들기</button>' : '') + '<div style="font-size:12px;color:var(--fg2);margin-bottom:10px">저장일 ' + e(ap.savedAt || '') + (ap.startDate ? ' · 출발 ' + e(ap.startDate) : '') + ' · ' + ap.days.length + '일</div>';
   if (ap.best) h += '<div style="' + box + '"><b style="font-size:13px">📅 추천 시기</b><div style="font-size:14px;margin-top:4px">' + e(ap.best) + '</div></div>';
   if (ap.themes && ap.themes.length) h += '<div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap">' + ap.themes.map(x => '<span style="font-size:12px;background:rgba(99,102,241,.12);color:var(--accent);border-radius:20px;padding:3px 10px">' + e(x) + '</span>').join('') + '</div>';
   if (ap.budget) {
@@ -6511,7 +6511,7 @@ function generateAIPlan() {
           <span style="font-size:12px; color:var(--fg2)">${countryStr} · ${nights}박</span>
         </div>
         ${photoSrc ? `<div style="margin-bottom:12px; border-radius:12px; overflow:hidden; max-height:180px"><img src="${photoSrc}" alt="${city}" style="width:100%; height:180px; object-fit:cover; display:block"></div>` : `<div class="ai-wiki" data-city="${_esc2(city)}" style="display:none; margin-bottom:12px; border-radius:12px; overflow:hidden; max-height:180px"></div>`}
-        <button data-city="${_esc2(city)}" onclick="openCityV2Prompt(this.dataset.city)" style="width:100%; margin-bottom:12px; padding:11px; border-radius:10px; border:1px solid var(--accent); background:rgba(99,102,241,.12); color:var(--accent); font-size:14px; font-weight:800; cursor:pointer">🗂️ 일정표 넣기</button>
+        <button data-city="${_esc2(city)}" onclick="openCityV2Prompt(this.dataset.city)" style="width:100%; margin-bottom:12px; padding:11px; border-radius:10px; border:1px solid var(--accent); background:rgba(99,102,241,.12); color:var(--accent); font-size:14px; font-weight:800; cursor:pointer">✨ AI로 일정 만들기</button>
         <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:12px">
           ${days.map((plan, i) => `
           <div style="display:flex; gap:10px; align-items:flex-start">
