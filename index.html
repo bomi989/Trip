@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v247</title><!-- v278 -->
+<title>나의 여행 지도 · v248</title><!-- v279 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11066,8 +11066,8 @@ function _v2travelWanted(v) {
     const o = (l.options || [])[pk['l' + i] || 0]; if (!o) return;
     const [f, t] = apOf(l, o); const day = (i === 0) ? 1 : (i === legs.length - 1 ? days.length : null); if (!day) return;
     const al = String(o.airline || '').replace(/\s*·\s*/g, ' ').trim();
-    if (o.depart) out.push({ key: 'fl' + i + 'd', day, time: o.depart, cat: 'flight', title: '✈️ ' + (f ? _apName(f).replace(/국제공항|공항/, '') + ' 출발' : '출발') + (al ? ' · ' + al : ''), place: f ? _apName(f) : '' });
-    if (o.arrive) out.push({ key: 'fl' + i + 'a', day, time: o.arrive, cat: 'flight', title: '🛬 ' + (t ? _apName(t).replace(/국제공항|공항/, '') + ' 도착' : '도착'), place: t ? _apName(t) : '' });
+    if (o.depart) out.push({ key: 'fl' + i + 'd', day, time: o.depart, cat: 'flight', title: (f ? f + ' 출발' : '출발'), memo: al, code: f, kw: '출발', place: f ? _apName(f) : '' });
+    if (o.arrive) out.push({ key: 'fl' + i + 'a', day, time: o.arrive, cat: 'flight', title: (t ? t + ' 도착' : '도착'), memo: al, code: t, kw: '도착', place: t ? _apName(t) : '' });
   });
   return out;
 }
@@ -11116,13 +11116,19 @@ function _v2syncTravel(silent) {
       const kw = w.key.slice(-1) === 'i' ? '체크인' : '체크아웃';
       v.days.forEach((d, dj) => d.items.forEach(it => { if (!found && !it.auto && String(it.title || '').indexOf(kw) >= 0 && String(it.title || '').indexOf(w.place) >= 0) { found = it; fd = dj; it.auto = w.key; upd++; } }));
     }
+    if (!found && /^fl\d+[da]$/.test(w.key) && w.code) {
+      // 손으로 적어 둔 같은 공항 출발/도착 항공 항목(예: "ICN 출발", "MYJ 도착 🏠")이 있으면 새로 만들지 않고 그걸 연결한다
+      v.days.forEach((d, dj) => d.items.forEach(it => { if (!found && !it.auto && it.cat === 'flight' && String(it.title || '').indexOf(w.code) >= 0 && String(it.title || '').indexOf(w.kw) >= 0) { found = it; fd = dj; it.auto = w.key; upd++; } }));
+    }
     if (found) {
       // 이미 있는 항목은 자리를 옮기지 않고 내용만 맞춘다 (사용자가 놓은 날짜·순서 유지)
       if (found.place !== w.place) { found.place = w.place; found.lat = null; found.lng = null; found.address = ''; }
       if (found.title !== w.title || found.time !== w.time) upd++;
       found.title = w.title; found.time = w.time; found.cat = w.cat;
+      if (w.memo != null && (!found.memo || found._am === found.memo || String(found.memo).indexOf(w.memo) >= 0 && w.memo)) { if (found.memo !== w.memo && (!found.memo || found._am === found.memo)) found.memo = w.memo; found._am = w.memo; }
     } else {
-      const ni = { id: _newId(), time: w.time, title: w.title, place: w.place, cat: w.cat, cost: null, memo: '', auto: w.key };
+      const ni = { id: _newId(), time: w.time, title: w.title, place: w.place, cat: w.cat, cost: null, memo: w.memo || '', auto: w.key };
+      if (w.memo) ni._am = w.memo;
       const arr = v.days[di].items; let pos = arr.length; for (let k = 0; k < arr.length; k++) if (arr[k].time && arr[k].time > w.time) { pos = k; break; } arr.splice(pos, 0, ni); add++;
     }
   });
