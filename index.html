@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v259</title><!-- v290 -->
+<title>나의 여행 지도 · v260</title><!-- v291 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11990,12 +11990,12 @@ function _v2AiTabHTML(card) {
   const it = cityItineraries[card] || {}, ap = it.aiPlan, g = it.aiGen;
   const e = _esc2, sm = 'width:150px;text-align:center;box-sizing:border-box;padding:7px 0;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);font-size:12px;font-weight:800;cursor:pointer';
   if (g && g.v) {
-    const bar = '<div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button data-city="' + e(card) + '" style="' + sm + '" onclick="_aiGenToPlan(this.dataset.city)">🗂️ 일정표 넣기</button><button data-city="' + e(card) + '" style="' + sm + '" onclick="openCityV2Prompt(this.dataset.city)">🔄 일정 다시 생성하기</button></div>';
+    const bar = '<div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button data-city="' + e(card) + '" style="' + sm + '" onclick="_aiGenToPlan(this.dataset.city)">🗂️ 일정표 넣기</button><button data-city="' + e(card) + '" style="' + sm + '" onclick="openCityV2Prompt(this.dataset.city)">🔄 다시 생성하기</button></div>';
     return _aiGenView(g, card, { bar }) + (ap && (ap.days || []).length ? '<div style="font-size:13px;font-weight:800;margin:18px 0 8px">✨ 연관지에서 받은 추천</div>' + _ciAIPane(ap, null) : '');
   }
   const v2 = it.v2, hasPlan = v2 && (v2.days || []).some(d => (d.items || []).length);
   if (hasPlan) {
-    const bar2 = '<button data-city="' + e(card) + '" style="' + sm + '" onclick="openCityV2Prompt(this.dataset.city)">🔄 일정 다시 생성하기</button>', note = '<div style="font-size:12px;color:var(--fg2);background:var(--bg3);border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.6">이 카드는 AI 결과가 따로 저장돼 있지 않아서, 지금 일정 탭에 있는 내용을 같은 형식으로 보여드려요. 다시 생성하면 AI가 만든 원본이 여기에 보관돼요.</div>';
+    const bar2 = '<button data-city="' + e(card) + '" style="' + sm + '" onclick="openCityV2Prompt(this.dataset.city)">🔄 다시 생성하기</button>', note = '<div style="font-size:12px;color:var(--fg2);background:var(--bg3);border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.6">이 카드는 AI 결과가 따로 저장돼 있지 않아서, 지금 일정 탭에 있는 내용을 같은 형식으로 보여드려요. 다시 생성하면 AI가 만든 원본이 여기에 보관돼요.</div>';
     return note + _aiGenView({ at: it.savedAt || '', v: v2 }, card, { bar: bar2, label: '현재 일정 기준 · 저장일' }) + (ap && (ap.days || []).length ? '<div style="font-size:13px;font-weight:800;margin:18px 0 8px">✨ 연관지에서 받은 추천</div>' + _ciAIPane(ap, null) : '');
   }
   if (ap && (ap.days || []).length) return _ciAIPane(ap, card);
@@ -12784,7 +12784,7 @@ function _planTabHTML(card, v, mode, act) {
   h += '<div class="v2lab" style="margin:0 0 6px">🧭 이동 경로</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + v.days.map((d, i) => '<span class="v2-mapchip" onclick="_v2mapSet(' + i + ')" style="' + _mapChipCss(!_v2dayAll && i === _v2mapDay) + '">DAY ' + d.day + '</span>').join('') + '<span class="v2-mapchip" onclick="_v2dayTab(-1)" style="' + _mapChipCss(_v2dayAll) + '">전체</span></div>' +
     '<div id="v2-map" class="v2mapbox">' + _v2MapInner() + '</div>' + (saved ? '<div style="margin:18px 0 0"><div class="v2lab" style="margin-bottom:6px">🗺️ 구글 지도 링크</div><input type="url" id="ci-map-link" placeholder="https://maps.google.com/..." value="' + _esc2(it.mapLink || '') + '" style="width:100%;padding:10px 13px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:15px;box-sizing:border-box;font-family:inherit"></div>' : '');
   const all = v.days.flatMap(d => d.items); const need = all.filter(i => !i.time || !i.cost).length;
-  h += '</div><div class="v2right"><div class="v2rhead"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="_v2syncTravel()" title="항공·숙소 탭에서 선택한 항공편을 출발·도착 시간에 맞춰 일정에 넣어요" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">✈️ 항공 반영</button></span>' : '') + '</div>' +
+  h += '</div><div class="v2right"><div class="v2rhead"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap"><div class="v2lab">📝 일별 일정</div>' + (saved ? '<span style="display:flex;gap:6px;flex-wrap:wrap"><button onclick="_v2syncTravel()" title="항공·숙소 탭에서 선택한 항공편을 출발·도착 시간에 맞춰 일정에 넣어요" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">✈️ 항공 반영</button><button data-city="' + _esc2(_v2ctx.card) + '" onclick="openCityV2Prompt(this.dataset.city)" title="AI로 일정을 다시 만들어요 (결과는 AI 추천 일정 탭에 보관돼요)" style="font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--accent);background:rgba(99,102,241,.12);color:var(--accent);cursor:pointer;font-weight:700">🔄 다시 생성하기</button></span>' : '') + '</div>' +
     '<div class="v2daytabs" style="display:none">' + v.days.map((d, i) => '<span onclick="_v2dayTab(' + i + ')" class="v2dt' + (!_v2dayAll && i === _v2mapDay ? ' on' : '') + '">DAY ' + d.day + '<small>' + d.items.filter(x => _picked(v, d, x)).length + '</small></span>').join('') + '<span onclick="_v2dayTab(-1)" class="v2dt' + (_v2dayAll ? ' on' : '') + '">전체</span></div>' +
     '<div class="v2row v2head" style="padding:8px ' + (saved ? 44 : 12) + 'px 8px 12px;background:var(--bg3);border-radius:10px;font-size:12px;color:var(--fg2);font-weight:700;margin-bottom:6px"><span>#</span><span>시간</span><span>내용</span><span style="text-align:right">' + (saved ? '실제 / 예산' : '예산(1인)') + '</span></div></div>';
   const _lk = _v2Links(v);
