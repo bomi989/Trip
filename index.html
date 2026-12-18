@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v249</title><!-- v280 -->
+<title>나의 여행 지도 · v250</title><!-- v281 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12008,9 +12008,9 @@ function _v2editInPlan() {
 function _setActualRaw(card, pid, n, meta) {
   const u = getUserLedger(card) || { items: [] }; if (!u.items) u.items = [];
   const idx = u.items.findIndex(i => i.pid === pid);
-  const rec = { name: meta.title, krw: n, cat: meta.cat, day: meta.day, pid };
+  const rec = { name: meta.title, krw: n, cat: meta.cat, day: meta.day, pid }; if (meta.auto) rec.auto = 1;
   if (meta.fxcur) { rec.fxcur = meta.fxcur; rec.fxamt = meta.fxamt; }
-  if (n > 0) { if (idx >= 0) { const o = Object.assign({}, u.items[idx], rec); if (!meta.fxcur) { delete o.fxcur; delete o.fxamt; } u.items[idx] = o; } else u.items.push(rec); } else if (idx >= 0) u.items.splice(idx, 1);
+  if (n > 0) { if (idx >= 0) { const o = Object.assign({}, u.items[idx], rec); if (!meta.fxcur) { delete o.fxcur; delete o.fxamt; } if (!meta.auto) delete o.auto; u.items[idx] = o; } else u.items.push(rec); } else if (idx >= 0) u.items.splice(idx, 1);
   saveUserLedger(card, u);
 }
 var _v2openSet = {}, _v2memoOpen = {}, _v2budOpen = {};
@@ -12386,6 +12386,19 @@ function _parseWon(t, dec) {
 
 // ── 일정 편집 ──
 let _v2col = {}, _v2mapDay = 0, _v2dayAll = false;
+// 새로 추가한 항목(na)은 예산 금액을 넣으면 실제 경비에도 같은 금액이 자동으로 들어간다. 실제 칸을 직접 고치면 그 뒤로는 자동으로 건드리지 않는다.
+function _v2naActual(di, it) {
+  try {
+    const card = _v2ctx.card, u = getUserLedger(card), cur = u && u.items ? u.items.find(a => a.pid === it.id) : null;
+    if (cur && !cur.auto) return;
+    const day = 'DAY' + _v2ctx.v.days[di].day;
+    if (!it.cost || !(it.cost[0] || it.cost[1])) { if (cur) _setActualRaw(card, it.id, 0, { title: it.title, cat: it.cat || 'etc', day }); return; }
+    const krw = Math.round((it.cost[0] + it.cost[1]) / 2), meta = { title: it.title, cat: it.cat || 'etc', day, auto: 1 };
+    if (it.cur && it.fx) { meta.fxcur = it.cur; meta.fxamt = Math.round((it.fx[0] + it.fx[1]) / 2 * 100) / 100; }
+    _setActualRaw(card, it.id, krw, meta);
+    try { _syncCostToCard(card); } catch (e) {}
+  } catch (e) {}
+}
 function _v2edit(di, ii, f, val) {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return;
   const it = _v2ctx.v.days[di].items[ii];
@@ -12411,7 +12424,7 @@ function _v2edit(di, ii, f, val) {
     }
     it.title = nt;
   }
-  else if (f === 'cost') { const _rg = _parseAmt(val, !!it.cur); const _none = !_rg || (!_rg[0] && !_rg[1]); if (_none) _v2budOpen[it.id] = false; _setItemCost(_v2ctx.v, it, it.cur, _none ? null : _rg); }
+  else if (f === 'cost') { const _rg = _parseAmt(val, !!it.cur); const _none = !_rg || (!_rg[0] && !_rg[1]); if (_none) _v2budOpen[it.id] = false; _setItemCost(_v2ctx.v, it, it.cur, _none ? null : _rg); if (it.na) _v2naActual(di, it); }
   else if (f === 'memo') it.memo = String(val).trim();
   _v2save(); _renderV2(true);
 }
@@ -12434,7 +12447,7 @@ function _v2setAlt(di, ii, val) {
   }
   _v2save(); _renderV2(true);
 }
-function _v2addItem(di) { if (_v2ctx.mode !== 'saved') return; { const ni = { id: _newId(), time: '', title: '새 항목', place: null, cat: 'etc', cost: null, memo: '' }; const lc = _curLocal(_v2ctx.card); if (lc) { ni.cur = lc; ni.fx = null; } _v2ctx.v.days[di].items.push(ni); } _v2save(); _renderV2(true); }
+function _v2addItem(di) { if (_v2ctx.mode !== 'saved') return; { const ni = { id: _newId(), time: '', title: '새 항목', place: null, cat: 'etc', cost: null, memo: '', na: 1 }; const lc = _curLocal(_v2ctx.card); if (lc) { ni.cur = lc; ni.fx = null; } _v2ctx.v.days[di].items.push(ni); } _v2save(); _renderV2(true); }
 function _v2delItem(di, ii) { if (_v2ctx.mode !== 'saved') return; _v2ctx.v.days[di].items.splice(ii, 1); _v2save(); _renderV2(true); }
 function _v2toggleDay(di) { _v2col[di] = !_v2col[di]; _renderV2(true); }
 function _v2expandAll(open) { _v2ctx.v.days.forEach((d, i) => { _v2col[i] = !open; }); _renderV2(true); }
