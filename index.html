@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v273</title><!-- v304 -->
+<title>나의 여행 지도 · v274</title><!-- v305 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -3248,7 +3248,7 @@ function closeLedgerEditPanel(city) {
   const allItems = getAllLedgerItems(city);
   if (allItems.length) {
     document.getElementById('ledger-total-bar').style.display = '';
-    const cats = ['전체', ...new Set(allItems.map(i=>i.cat).filter(Boolean))];
+    const cats = ['전체', ..._sortLedgerCats([...new Set(allItems.map(i=>i.cat).filter(Boolean))])];
     document.getElementById('ledger-cats').innerHTML = cats.map(c => {
       const label = c === '전체' ? '전체' : (LEDGER_CAT_LABELS[c] || c);
       return `<span class="ledger-cat-chip${c==='전체'?' active':''}" onclick="filterLedger('${c}',this,'${city}')">${label}</span>`;
@@ -3691,6 +3691,8 @@ function showToast(msg) {
   setTimeout(() => { toast.style.opacity = '0'; }, 2000);
 }
 
+// 유형 칩 순서: 항공, 숙소, 식사, 카페·간식, 교통, 쇼핑, 그 외, 기타
+function _sortLedgerCats(a) { const ord = ['flight', 'hotel', 'lodging', 'food', 'cafe', 'transport', 'shopping', 'activity', 'insurance', 'visa', 'education', 'etc'], r = k => { const i = ord.indexOf(k); return i >= 0 ? i : 90; }; return a.slice().sort((x, y) => r(x) - r(y)); }
 function filterLedger(cat, el, city) {
   ledgerActiveCat = cat;
   document.querySelectorAll('.ledger-cat-chip').forEach(c=>c.classList.remove('active'));
@@ -3704,7 +3706,7 @@ function renderLedgerList(city, cat) {
   const total = filtered.reduce((s,i)=>s+(parseInt(i.krw)||0), 0);
 
   document.getElementById('ledger-total-amount').textContent = total.toLocaleString() + '원';
-  document.getElementById('ledger-filtered-label').textContent = cat==='전체' ? '총 지출' : cat + ' 합계';
+  document.getElementById('ledger-filtered-label').textContent = cat==='전체' ? '총 지출' : String(LEDGER_CAT_LABELS[cat] || cat).replace(/^\S+\s/, '') + ' 합계';
 
   const CAT_ORDER = ['flight','lodging','hotel','transport','food','cafe','activity','shopping','insurance','visa','etc'];
   const DAY_ORDER = ['준비','DAY1','DAY2','DAY3','DAY4','DAY5','DAY6','DAY7','DAY8','DAY9','DAY10'];
@@ -4096,7 +4098,7 @@ function openLedger(city) {
   const ledgerCatsEl = document.getElementById('ledger-cats');
   if (allItems.length && ledgerCatsEl) {
     document.getElementById('ledger-total-bar').style.display = '';
-    const usedCats = [...new Set(allItems.map(i=>i.cat).filter(Boolean))];
+    const usedCats = _sortLedgerCats([...new Set(allItems.map(i=>i.cat).filter(Boolean))]);
     ledgerCatsEl.innerHTML = ['전체', ...usedCats].map(c => {
       const label = c === '전체' ? '전체' : (LEDGER_CAT_LABELS[c] || c);
       return `<span class="ledger-cat-chip${c==='전체'?' active':''}" onclick="filterLedger('${c}',this,'${city}')">${label}</span>`;
