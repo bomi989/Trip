@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v270</title><!-- v301 -->
+<title>나의 여행 지도 · v271</title><!-- v302 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11068,7 +11068,7 @@ function _budgetHTML(card, v) {
     '<div style="height:8px;border-radius:4px;background:var(--bg);margin-top:10px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:var(--accent)"></div></div>' +
     '</div>';
   h += head('유형별');
-  Object.keys(B.cats).sort((a, b) => Object.keys(_CATS).indexOf(a) - Object.keys(_CATS).indexOf(b)).forEach(k => { const c = _CATS[k] || _CATS.etc; h += row(c[0] + ' ' + c[1], B.cats[k]); });
+  Object.keys(B.cats).sort((a, b) => { const ord = ['flight', 'hotel', 'food', 'transport', 'shopping'], r = k => { const i = ord.indexOf(k); return i >= 0 ? i : (k === 'etc' ? 99 : 50 + Object.keys(_CATS).indexOf(k)); }; return r(a) - r(b); }).forEach(k => { const c = _CATS[k] || _CATS.etc; h += row(c[0] + ' ' + c[1], B.cats[k]); });
   h += head('일자별');
   Object.keys(B.days).sort((a, b) => _DAYSORT(a) - _DAYSORT(b)).forEach(k => { h += row(k === '준비' ? '🧳 사전 준비' : k, B.days[k]); });
   if (B.extras.length) {
