@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v263</title><!-- v294 -->
+<title>나의 여행 지도 · v264</title><!-- v295 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12847,7 +12847,7 @@ function _planTabHTML(card, v, mode, act) {
       const budChip = saved && !bare && !budShown && !_pre ? _chip2('_v2budOn', '＋ 예산') : '';
       const memoChip = saved && !bare && !x.memo && !_v2memoOpen[x.id] && _os !== false ? _chip2('_v2memoOn', '＋ 메모') : '';
       const memoH = hideMemo ? '' : saved ? '<input data-mid="' + x.id + '" value="' + _esc2(_memoShort(x.memo)) + '" title="' + _esc2(x.memo || '') + '" placeholder="메모" onchange="_v2edit(' + di + ',' + ii + ',\'memo\',this.value)" style="padding:3px 6px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--fg2);font-size:11.5px;font-family:inherit">' : '<span class="v2memo" style="font-size:11.5px">' + _esc2(_memoShort(x.memo)) + '</span>';
-      const row2 = _pre ? '' : saved && !bare && (budShown || (x.cur && a && a.krw)) ? '<div class="v2sub2">' + catSel + curSel + conv + (budShown ? budIn : '') + '</div>' : '';
+      const row2 = _pre ? '' : saved && !bare && (budShown || (a && a.krw)) ? '<div class="v2sub2">' + catSel + curSel + conv + (budShown ? budIn : '') + '</div>' : '';
       const row3 = saved
         ? '<div class="v2sub" style="font-size:11.5px;color:var(--fg2);margin-left:var(--ts)">' + moreBtn + (bare ? '' : alt + altSel + prep + budChip + memoChip) + memoH + '</div>'
         : '<div class="v2sub" style="font-size:11.5px;color:var(--fg2);margin-left:38px">' + alt + catSel + prep + curSel + conv + memoH + '</div>';
