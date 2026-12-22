@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v261</title><!-- v292 -->
+<title>나의 여행 지도 · v262</title><!-- v293 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12230,7 +12230,7 @@ var _v2openSet = {}, _v2memoOpen = {}, _v2budOpen = {};
 function _v2budOn(id) { _v2budOpen[id] = true; _renderV2(true); setTimeout(() => { const e = document.querySelector('input[data-bid="' + id + '"]'); if (e) e.focus(); }, 30); }
 function _v2memoOn(id) { _v2memoOpen[id] = true; _renderV2(true); setTimeout(() => { const e = document.querySelector('input[data-mid="' + id + '"]'); if (e) e.focus(); }, 30); }
 function _v2openTog(id, open) { _v2openSet[id] = !!open; _renderV2(true); }
-function _commaStr(v) { const t = String(v).replace(/[^\d.]/g, ''); if (!t) return ''; const i = t.indexOf('.'); const a = i < 0 ? t : t.slice(0, i), b = i < 0 ? '' : '.' + t.slice(i + 1).replace(/\./g, ''); return (a.replace(/\B(?=(\d{3})+(?!\d))/g, ',') || (b ? '0' : '')) + b; }
+function _commaStr(v) { const t = String(v).replace(/[^\d.]/g, ''); if (!t) return ''; const i = t.indexOf('.'); const a = i < 0 ? t : t.slice(0, i), b = i < 0 ? '' : '.' + t.slice(i + 1).replace(/\./g, '').slice(0, 2); return (a.replace(/\B(?=(\d{3})+(?!\d))/g, ',') || (b ? '0' : '')) + b; }
 function _commaRangeIn(el) { const pos = el.selectionStart, old = el.value; const dg = old.slice(0, pos).replace(/[^\d.~]/g, '').length; const nv = old.split('~').slice(0, 2).map(_commaStr).join(old.indexOf('~') >= 0 ? '~' : ''); if (nv === old) return; el.value = nv; let c = 0, k = 0; for (; k < nv.length && c < dg; k++) if (/[\d.~]/.test(nv[k])) c++; try { el.setSelectionRange(k, k); } catch (e) {} }
 function _commaIn(el) { const pos = el.selectionStart, old = el.value; const dg = old.slice(0, pos).replace(/[^\d.]/g, '').length; const nv = _commaStr(old); if (nv === old) return; el.value = nv; let c = 0, k = 0; for (; k < nv.length && c < dg; k++) if (/[\d.]/.test(nv[k])) c++; try { el.setSelectionRange(k, k); } catch (e) {} }
 // ── 일정 ↔ 가계부 자동 동기화: 일정에서 고친 이름·분류·날짜·통화를 가계부 기록에 맞춰 주고, 중복을 정리한다 ──
@@ -12617,6 +12617,8 @@ function _v2edit(di, ii, f, val) {
   const it = _v2ctx.v.days[di].items[ii];
   if (f === 'time') {
     const ot = it.time; it.time = _normTime(val) || (String(val).trim() ? it.time : '');
+    // A/B/C안은 같은 시간대의 선택지라서, 하나의 시간을 고치면 같은 묶음의 나머지도 함께 바꾼다
+    if (it.group && it.alt && it.time !== ot) _v2ctx.v.days[di].items.forEach(q => { if (q !== it && q.group === it.group && q.alt) q.time = it.time; });
     // 시간을 바꾸면 하루 안에서 시간순 자리로 옮긴다 (A/B안 묶음 항목과 시간 비운 항목은 제자리)
     if (it.time && it.time !== ot && !it.group) {
       const arr = _v2ctx.v.days[di].items; arr.splice(ii, 1);
