@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v262</title><!-- v293 -->
+<title>나의 여행 지도 · v263</title><!-- v294 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -12290,7 +12290,11 @@ function _v2actual(pid, val) {
     if (amt > 0 && !(rt > 0)) { _showToast('먼저 ' + item.cur + ' 환율을 입력해 주세요 (왼쪽 💱 환율). 입력한 금액은 환율을 넣은 뒤 다시 확인해 주세요', '#f59e0b'); return; }
     meta.fxcur = item.cur; meta.fxamt = amt;
     _setActualRaw(card, pid, Math.round(amt * rt), meta);
-  } else _setActualRaw(card, pid, parseInt(String(val).replace(/[^\d]/g, '')) || 0, meta);
+  } else {
+    const raw = String(val).replace(/[^\d.]/g, '');
+    if (raw.indexOf('.') >= 0 && item) _showToast('원화(₩)에는 소수점이 없어서 ' + Math.round(parseFloat(raw) || 0).toLocaleString() + '원으로 저장했어요. 엔화 등으로 입력하려면 항목의 통화를 먼저 바꿔 주세요 (＋ 예산 → 통화)', '#f59e0b');
+    _setActualRaw(card, pid, Math.round(parseFloat(raw) || 0), meta);
+  }
   try { _syncCostToCard(card); } catch (e) {}
   _renderV2(true);
 }
