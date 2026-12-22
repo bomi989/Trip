@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v271</title><!-- v302 -->
+<title>나의 여행 지도 · v272</title><!-- v303 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -11005,7 +11005,7 @@ function _costLines(v) {
   (v.pre || []).forEach(q => { if (q && q.cost) L.push({ pid: q.id, cat: q.cat || 'etc', day: '준비', title: q.title || '사전 준비 비용', min: q.cost[0], max: q.cost[1] }); });
   return L;
 }
-function _actualItems(card) { const u = getUserLedger(card); return (u && u.items) || []; }
+function _actualItems(card) { const u = getUserLedger(card), L = (u && u.items) || []; L.forEach(a => { if (a && typeof a.name === 'string' && /^\[[A-Z]안\]\s*/.test(a.name)) a.name = a.name.replace(/^\[[A-Z]안\]\s*/, ''); }); return L; }
 function _fixLegacyFlightActual(card, v) {
   try {
     const legs = _v2legs(v); if (!legs || !legs.length) return;
@@ -12233,7 +12233,7 @@ function _ledgerReconcile(card, v) {
     const u = getUserLedger(card); if (!u || !u.items || !u.items.length || !v) return false;
     const items = u.items; let ch = false, del = false;
     const src = {};
-    (v.days || []).forEach(d => (d.items || []).forEach(it => { src[it.id] = { it, title: (it.alt ? '[' + it.alt + '안] ' : '') + it.title, cat: it.cat || 'etc', day: (it.cat === 'flight' || it.cat === 'hotel') ? '준비' : 'DAY' + d.day }; }));
+    (v.days || []).forEach(d => (d.items || []).forEach(it => { src[it.id] = { it, title: it.title, cat: it.cat || 'etc', day: (it.cat === 'flight' || it.cat === 'hotel') ? '준비' : 'DAY' + d.day }; }));
     (v.pre || []).forEach(q => { if (q && q.id) src[q.id] = { pre: q, title: q.title || '사전 준비 비용', cat: q.cat || 'etc', day: '준비' }; });
     const lines = _costLines(v); lines.forEach(l => { if (/^(flight|stay)\d*$/.test(String(l.pid)) && !src[l.pid]) src[l.pid] = { title: l.title, cat: l.cat, day: '준비' }; });
     const rates = v.rates || {};
@@ -12294,7 +12294,7 @@ function _v2actual(pid, val) {
 }
 function _allLines(v) {
   const L = _costLines(v).filter(l => /^(flight|stay|pre)/.test(l.pid));
-  v.days.forEach(d => d.items.forEach(it => { if (it.cost) L.push({ pid: it.id, cat: it.cat || 'etc', day: 'DAY' + d.day, title: (it.alt ? '[' + it.alt + '안] ' : '') + it.title, min: it.cost[0], max: it.cost[1] }); }));
+  v.days.forEach(d => d.items.forEach(it => { if (it.cost) L.push({ pid: it.id, cat: it.cat || 'etc', day: 'DAY' + d.day, title: it.title, min: it.cost[0], max: it.cost[1] }); }));
   return L;
 }
 function _actualPrompt(card, v, notes) {
@@ -12332,7 +12332,7 @@ async function _snapOne(c) {
   const lines = _allLines(v); let a = 0, e = 0;
   (c.actuals || []).forEach(x => {
     let meta = null;
-    v.days.forEach(d => d.items.forEach(it => { if (it.id === x.id) meta = { title: (it.alt ? '[' + it.alt + '안] ' : '') + it.title, cat: it.cat || 'etc', day: 'DAY' + d.day }; }));
+    v.days.forEach(d => d.items.forEach(it => { if (it.id === x.id) meta = { title: it.title, cat: it.cat || 'etc', day: 'DAY' + d.day }; }));
     if (!meta) { const l = lines.find(y => y.pid === x.id); if (l) meta = { title: l.title, cat: l.cat, day: l.day }; }
     if (!meta) return;
     const cur = _curCode(x.cur), amt = Number(x.amt) || 0; if (!(amt > 0)) return;
