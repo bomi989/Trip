@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v267</title><!-- v298 -->
+<title>나의 여행 지도 · v268</title><!-- v299 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10504,8 +10504,8 @@ function _prompt2(x) {
     '- cat은 flight/hotel/food/transport/activity/shopping/insurance/visa/etc 중 하나.\n' +
     '- prep:true는 사전 예약·결제·준비가 필요한 항목.\n' +
     '- pre는 출국 전 한국에서 미리 쓰는 비용 중 days에 넣기 애매한 것 (여행자보험, 비자·전자입국신고·관광세 등 입국 수수료, eSIM·유심, 환전 수수료 등)을 1인 기준 원화 cost를 [평균,평균](같은 값 두 개)으로 2~5개. 비자 면제·무료면 그 항목은 빼고, cat은 insurance/visa/etc 중 하나.\n' +
-    '- legs는 항공을 편도 구간별로 (가는 편, 오는 편; 다구간이면 구간 추가). 구간마다 date(출발일 YYYY-MM-DD, 정확한 날짜를 모르면 ""), route("ICN→XXX" 공항 IATA 코드), options에 후보 항공편 1~3안: airline(항공사·편명), depart·arrive(각각 출발지·도착지 현지 시각 HH:MM — 시차는 앱이 계산하니 직접 계산하지 마), cost(1인 편도 원화 평균값 하나 [평균,평균]), memo. 경유 항공편은 segs에 구간별로 {airline, from, to(공항 IATA 코드), depart, arrive(각 공항 현지 시각)}를 순서대로 넣고, 직항은 segs를 생략.\n' +
-    '- stays는 숙박 구간별로 area, nights, checkin·checkout(날짜 YYYY-MM-DD, 모르면 ""), 추천 숙소 2~3안(options: name, cost=객실 1개 1박 원화 평균값 하나 [평균,평균], checkinTime·checkoutTime(HH:MM), feat=특징 한 줄, memo). nights는 실제 숙박 수.\n' +
+    '- legs는 항공을 편도 구간별로 (가는 편, 오는 편; 다구간이면 구간 추가). 구간마다 date(출발일 YYYY-MM-DD, 정확한 날짜를 모르면 ""), route("ICN→XXX" 공항 IATA 코드), options에 실제 운항 중이고 많이 이용하는 후보 항공편을 A·B·C 3안(순서대로, 가격·소요시간·시간대 등 특징이 서로 다르게): airline(항공사·편명), depart·arrive(각각 출발지·도착지 현지 시각 HH:MM — 시차는 앱이 계산하니 직접 계산하지 마), cost(1인 편도 원화 평균값 하나 [평균,평균]), memo. 경유 항공편은 segs에 구간별로 {airline, from, to(공항 IATA 코드), depart, arrive(각 공항 현지 시각)}를 순서대로 넣고, 직항은 segs를 생략.\n' +
+    '- stays는 숙박 구간별로 area, nights, checkin·checkout(날짜 YYYY-MM-DD, 모르면 ""), 인터넷 후기·평점이 좋고 많이 찾는 인기 숙소를 A·B·C 3안으로, 가격대·위치는 서로 다르게 (options: name, cost=객실 1개 1박 원화 평균값 하나 [평균,평균], checkinTime·checkoutTime(HH:MM), feat=특징 한 줄, memo). nights는 실제 숙박 수.\n' +
     '- before는 출국 전/후 체크리스트를 기본적인 것만 6~10개, 항목당 짧게 (여권 유효기간, 항공·숙소 예약, 여행자보험, 환전·카드, eSIM, 온라인 체크인, 비자·입국서류 등). 세부 단계나 장소별 팁은 쓰지 마. 각 항목 맨 앞에 반드시 [출국 전], [출국 후], [기타] 중 하나를 붙여줘 (예약·서류·결제·온라인 체크인은 [출국 전], 공항·현지 도착 후 할 일은 [출국 후], 그 외 [기타]).\n' +
     '- prep은 앱이 기본 준비물(여권·충전기·상비약·의류 등)과 이 나라·계절에 맞는 준비물을 자동으로 넣어주니, 이 여행에만 필요한 특수 준비물만 카테고리별로 3~8개 (예: 트레킹 장비, 사원·모스크 복장, 사전 예약 바우처). 기본 품목은 쓰지 마.\n' +
     '- info는 입국 서류·비자·사전 예약·현지 필수 팁 등 이 여행에만 해당하는 안내 4~6개를 "제목: 내용"(제목 30자 이내) 형태로. 시차·날씨·전압·환율·긴급연락처·물가·에티켓은 앱이 자동으로 보여주니 넣지 마.\n' +
@@ -11930,7 +11930,7 @@ function _aiGenView(g, card, opt) {
     return '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px 2px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span style="font-size:12px;font-weight:800;color:#fff;background:var(--accent);border-radius:6px;padding:3px 10px;white-space:nowrap">Day ' + e(d.day != null ? d.day : i + 1) + '</span><span style="font-size:14px;font-weight:800">' + e(d.title || '') + '</span></div>' + rows + '</div>';
   }).join('') + '</div>';
   // ── 예상 경비(왼쪽) · 안내(오른쪽)
-  const L = { flight: '🧳 교통편', hotel: '🏨 숙소/박', food: '🍜 식비', transport: '🚇 시내교통', etc: '🎟️ 기타' };
+  const L = { flight: '✈️ 항공(왕복)', hotel: '🏨 숙소/박', food: '🍜 식비', transport: '🚇 시내교통', etc: '🎟️ 기타' };
   const sums = {}; days.forEach(d => shown(d).forEach(it => { if (!money(it)) return; const k = (it.cat === 'food' || it.cat === 'transport') ? it.cat : 'etc'; const cu = it.fx ? (it.cur || '') : 'KRW', val = it.fx ? avg(it.fx) : avg(it.cost || [0, 0]); sums[k] = sums[k] || {}; sums[k][cu] = (sums[k][cu] || 0) + val; }));
   const rng = arr => { const lo = arr.reduce((a, x) => a + x[0], 0), hi = arr.reduce((a, x) => a + x[1], 0); return lo === hi ? W(lo) : W(lo) + ' ~ ' + W(hi); };
   const rows2 = [];
@@ -11968,7 +11968,7 @@ function _aiGenView(g, card, opt) {
       h += '<div style="margin-top:12px;font-size:13px"><b>' + e(l.title || '') + '</b> <span style="color:var(--fg2)">' + e(l.route || '') + '</span></div><div style="' + grid + '">' + l.options.map((o, oi) => {
         const p = ps[oi], m = ds[oi], bd = [];
         if (l.options.length > 1) { if (p > 0 && p === pMin && pMin < pMax) bd.push(badge('최저가', '#22c55e')); if (m && m === dMin && dMin < dMax) bd.push(badge('최단 시간', '#38bdf8')); if (p > 0 && p === pMax && pMin < pMax) bd.push(badge('최고가', '#f59e0b')); }
-        return '<div style="' + cbox + '"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:20px"><span style="font-size:12px;color:var(--fg2);min-width:0">' + e(o.airline || '') + '</span><span style="display:flex;gap:4px;flex-shrink:0">' + bd.slice(0, 2).join('') + '</span></div>' +
+        return '<div style="' + cbox + '"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:20px"><span style="font-size:12px;color:var(--fg2);min-width:0"><b style="color:var(--accent);margin-right:5px">' + 'ABCDEF'[oi] + '안</b>' + e(o.airline || '') + '</span><span style="display:flex;gap:4px;flex-shrink:0">' + bd.slice(0, 2).join('') + '</span></div>' +
           '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0"><span style="font-size:16px;font-weight:800;white-space:nowrap">' + e(o.depart || '') + ' <span style="color:var(--fg2);font-weight:500">→</span> ' + e(o.arrive || '') + '</span>' + (p ? '<span style="font-size:14px;font-weight:800;color:var(--accent);white-space:nowrap">' + W(p) + '</span>' : '') + '</div>' +
           '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">' + (m ? chip('⏱ ' + _durTxt(m)) : '') + ' ' + chips(o.memo, /소요/) + '</div></div>';
       }).join('') + '</div>';
@@ -11981,9 +11981,9 @@ function _aiGenView(g, card, opt) {
     h += '<div style="' + box + '"><b style="' + tt + '">🏨 숙소 후보 <span style="font-weight:500;color:var(--fg2);font-size:11px">(1인 기준)</span></b>' + (sAll.length ? '<div style="margin-top:8px;padding:10px 14px;border-radius:10px;background:rgba(99,102,241,.12);color:var(--accent);display:flex;justify-content:flex-end;align-items:center"><span style="font-size:15px;font-weight:800">1인 1박 최저 ' + W(Math.min(...sAll)) + ' ~ 최고 ' + W(Math.max(...sAll)) + '</span></div>' : '');
     stays.forEach(x => {
       const n = Number(x.nights) || 1;
-      h += '<div style="margin-top:12px;font-size:13px"><b>' + e(x.area || '') + '</b> <span style="color:var(--fg2)">' + n + '박</span></div><div style="' + grid + '">' + x.options.map(o => {
+      h += '<div style="margin-top:12px;font-size:13px"><b>' + e(x.area || '') + '</b> <span style="color:var(--fg2)">' + n + '박</span></div><div style="' + grid + '">' + x.options.map((o, oi) => {
         const room = avg(o.cost || [0, 0]) * (Number(o.rooms) || 1), p = room / ppl;
-        return '<div style="' + cbox + '"><div style="font-size:14px;font-weight:800;line-height:1.35;word-break:keep-all">' + e(o.name || '') + '</div>' + (p ? '<div style="margin-top:4px;font-size:14px;font-weight:800;color:var(--accent)">' + W(p) + ' <span style="font-size:11px;font-weight:500;color:var(--fg2)">/ 1인 1박</span></div>' + (n > 1 ? '<div style="font-size:12px;font-weight:700;margin-top:2px">' + n + '박 1인 ' + W(p * n) + '</div>' : '') : '') +
+        return '<div style="' + cbox + '"><div style="font-size:14px;font-weight:800;line-height:1.35;word-break:keep-all"><span style="color:var(--accent);margin-right:5px">' + 'ABCDEF'[oi] + '안</span>' + e(o.name || '') + '</div>' + (p ? '<div style="margin-top:4px;font-size:14px;font-weight:800;color:var(--accent)">' + W(p) + ' <span style="font-size:11px;font-weight:500;color:var(--fg2)">/ 1인 1박</span></div>' + (n > 1 ? '<div style="font-size:12px;font-weight:700;margin-top:2px">' + n + '박 1인 ' + W(p * n) + '</div>' : '') : '') +
           (o.feat ? '<div style="font-size:12px;color:var(--fg2);margin-top:5px;line-height:1.5">' + e(o.feat) + '</div>' : '') + (o.memo ? '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">' + chips(o.memo, /객실\s*\d+\s*개/) + '</div>' : '') + '</div>';
       }).join('') + '</div>';
     });
