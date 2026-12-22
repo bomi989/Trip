@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v269</title><!-- v300 -->
+<title>나의 여행 지도 · v270</title><!-- v301 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10974,6 +10974,9 @@ async function _airApply() {
 // ── 금액/예산 계산 ──
 function _wonS(n) { n = Math.round(n || 0); if (!n) return '0'; return String(Math.max(0.1, Math.round(n / 1000) / 10)).replace(/\.0$/, '') + '만'; }
 function _wonN(n) { n = Math.round(n || 0); return n >= 10000 ? (Math.round(n / 1000) / 10).toString().replace(/\.0$/, '') + '만' : n.toLocaleString(); }
+// 예산 비교 화면 전용: 만원 단위 소수점 한 자리로 통일 (계획 외 지출은 원 단위 그대로)
+function _wonM(n) { n = Math.round(n || 0); return n ? (n / 10000).toFixed(1) + '만원' : '-'; }
+function _wonMR(a, b) { if (a == null) return ''; if (!a && !b) return '-'; return Math.round(a / 1000) === Math.round(b / 1000) ? _wonM(a) : (a / 10000).toFixed(1) + '~' + (b / 10000).toFixed(1) + '만원'; }
 function _wonR(a, b) { if (a == null) return ''; if (!a && !b) return '-'; return a === b ? _wonN(a) + '원' : _wonN(a) + '~' + _wonN(b) + '원'; }
 function _picked(v, d, it) { return !(it.group && it.alt) || String((v.picks || {})[d.day + '|' + it.group] || 'A').split(',').includes(it.alt); }
 // A/B/C안은 여러 개를 함께 고를 수 있어요 (값은 'A,C'처럼 저장, 최소 1개는 유지)
@@ -11054,14 +11057,14 @@ function _budgetHTML(card, v) {
   const B = _budgetCompare(card, v), ppl = v.people || 1;
   const row = (label, o) => {
     const st = _status(o);
-    return '<div style="display:grid;grid-template-columns:1.1fr 1.2fr .8fr 1fr;gap:6px;padding:8px 4px;border-top:1px solid var(--border);font-size:12px;align-items:center"><div style="font-weight:700">' + label + '</div><div>' + (o.max ? _wonR(o.min, o.max) : '-') + '</div><div style="font-weight:700">' + (o.act ? _wonN(o.act) + '원' : '-') + '</div><div style="color:' + st[1] + ';font-weight:700">' + st[0] + '</div></div>';
+    return '<div style="display:grid;grid-template-columns:1.1fr 1.2fr .8fr 1fr;gap:6px;padding:8px 4px;border-top:1px solid var(--border);font-size:12px;align-items:center"><div style="font-weight:700">' + label + '</div><div>' + (o.max ? _wonMR(o.min, o.max) : '-') + '</div><div style="font-weight:700">' + (o.act ? _wonM(o.act) : '-') + '</div><div style="color:' + st[1] + ';font-weight:700">' + st[0] + '</div></div>';
   };
   const head = t => '<div style="font-size:13px;font-weight:800;margin:16px 0 4px">' + t + '</div><div style="display:grid;grid-template-columns:1.1fr 1.2fr .8fr 1fr;gap:6px;padding:4px;font-size:11px;color:var(--fg2)"><div>구분</div><div>예산(범위)</div><div>실제</div><div>비교</div></div>';
   const T = B.T, st = _status(T);
   const pct = T.max ? Math.min(100, Math.round(T.act / T.max * 100)) : 0;
   let h = '<div style="background:var(--bg3);border-radius:14px;padding:14px;margin-top:6px">' +
-    '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><div style="font-size:11px;color:var(--fg2)">예산 (1인)</div><div style="font-size:18px;font-weight:800">' + (T.max ? _wonR(T.min, T.max) : '-') + '</div><div style="font-size:11px;color:var(--fg2)">' + ppl + '인 합계 ' + (T.max ? _wonR(T.min * ppl, T.max * ppl) : '-') + '</div></div>' +
-    '<div><div style="font-size:11px;color:var(--fg2)">실제 사용 (1인)</div><div style="font-size:18px;font-weight:800;color:var(--accent)">' + (T.act ? _wonN(T.act) + '원' : '-') + '</div><div style="font-size:11px;color:' + st[1] + '">' + st[0] + '</div></div></div>' +
+    '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><div style="font-size:11px;color:var(--fg2)">예산 (1인)</div><div style="font-size:18px;font-weight:800">' + (T.max ? _wonMR(T.min, T.max) : '-') + '</div><div style="font-size:11px;color:var(--fg2)">' + ppl + '인 합계 ' + (T.max ? _wonMR(T.min * ppl, T.max * ppl) : '-') + '</div></div>' +
+    '<div><div style="font-size:11px;color:var(--fg2)">실제 사용 (1인)</div><div style="font-size:18px;font-weight:800;color:var(--accent)">' + (T.act ? _wonM(T.act) : '-') + '</div><div style="font-size:11px;color:' + st[1] + '">' + st[0] + '</div></div></div>' +
     '<div style="height:8px;border-radius:4px;background:var(--bg);margin-top:10px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:var(--accent)"></div></div>' +
     '</div>';
   h += head('유형별');
