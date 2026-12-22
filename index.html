@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v266</title><!-- v297 -->
+<title>나의 여행 지도 · v267</title><!-- v298 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -10491,7 +10491,7 @@ function _prompt1(x) {
 }
 function _prompt2(x) {
   const days = x.days || (x.nights + 1);
-  const pr2 = '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보(영업시간·휴무일·요금·예약 필요 여부·항공 스케줄)를 검색해서 아래 조건의 여행 개요(큰 흐름 중심의 추천 일정)를 만들어줘. 분 단위 상세 동선이 아니라, 여행 전체 흐름과 핵심 일정이 한눈에 보이는 가벼운 개요여야 해.\n\n' +
+  const pr2 = '너는 꼼꼼한 여행 플래너야. 인터넷에서 최신 정보(영업시간·휴무일·요금·예약 필요 여부·항공 스케줄)를 검색해서 아래 조건의 여행 개요(큰 흐름 중심의 추천 일정)를 만들어줘. 기존에 짜 둔 일정은 없다고 보고, 여행 블로그·후기·지도 리뷰에서 실제로 사람들이 많이 가는 대표 명소·맛집·인기 코스를 검색해서 그 기간에 맞게 처음부터 구성해줘. 분 단위 상세 동선이 아니라, 여행 전체 흐름과 핵심 일정이 한눈에 보이는 가벼운 개요여야 해.\n\n' +
     '여행지: ' + x.city + '\n일수: ' + (x.nights === 0 && days <= 1 ? '당일치기 (숙박 없음, DAY1 하나)' : x.nights + '박 ' + days + '일 (현지 체류 ' + x.nights + '박 — 경유·레이오버 숙박은 제외 / 출발일~귀국일 총 ' + days + '일 — 이동·경유로 보내는 날도 DAY로 포함)') + '\n출발지: ' + x.origin + '\n인원: ' + x.people + '명\n시기: ' + x.when + '\n취향: ' + x.style + '\n현지 물가: ' + x.level + '\n(' + _lvDesc(x.level) + ')\n\n' +
     '[작성 규칙]\n' +
     '- days 배열은 정확히 ' + days + '개로 만들어줘 (이동·경유가 대부분인 날도 하나의 DAY로). DAY1은 "여행지에 도착한 날"이야. 가는 편 출발일과 여행지 도착일이 다른 날이면 (밤샘 비행, 전날 출발, 경유지에서 1박 이상 하거나 다음 날 도착하는 경우 — 항공 출발·도착 시각과 날짜(legs)를 보고 판단) 출발·경유로 보내는 날들을 "DAY0"(day:0)으로 맨 앞에 따로 만들고 DAY0, DAY1, … DAY' + (days - 1) + ' 순서로 써줘. 경유지에서 여러 날을 보내도 DAY0은 하나로 합쳐 title에 경유지를 적어줘 (예: "싱가포르 경유"). 출발일과 도착일이 같은 날이면 DAY0 없이 DAY1부터 DAY' + days + '까지. 귀국편이 다음 날 도착해도 귀국 날(출발일)이 마지막 DAY이고 DAY를 더 만들지 마. DAY0에는 집→공항 이동, 수속, 항공 탑승 전후 대기, 경유지 일정을 넣고, 입국·시내 이동·본 일정은 DAY1부터.\n' +
@@ -10644,12 +10644,8 @@ function _cv2Prompt() {
   const city = document.getElementById('cv2-modal').dataset.city, s = _cv2Src(city);
   const x = { city: _baseCityName(city), origin: g('cv2-origin') || '서울(인천공항)', people: g('cv2-people') || '2', when: g('cv2-when') || '미정',
     style: g('cv2-style') || '대표 명소와 맛집의 균형', nights: parseInt(g('cv2-nights')) || 1, days: parseInt(g('cv2-days')) || 0, level: g('cv2-level') || '보통' };
+  // 기존에 짠 일정·추천을 참고로 넣지 않는다: 아무 베이스 없이 인터넷에서 인기 코스를 찾아 개요를 짠다
   let pr = _prompt2(x);
-  if (s.plans.length) {
-    const ref = '[참고] 이미 추천받은 대략 일정입니다. 이 흐름과 장소를 바탕으로 시간대별로 더 촘촘하게 발전시켜주세요.\n' +
-      s.plans.map((pl, i) => 'DAY' + (i + 1) + ': ' + pl).join('\n') + '\n\n';
-    pr = pr.replace('[작성 규칙]', ref + '[작성 규칙]');
-  }
   document.getElementById('cv2-prompt').value = pr;
 }
 function openCityV2Prompt(city) {
@@ -10660,9 +10656,9 @@ function openCityV2Prompt(city) {
   const inp = 'width:100%;box-sizing:border-box;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit;';
   const btn = 'padding:8px 12px;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;';
   const lab = 'font-size:13px;color:var(--fg2);margin:0 0 4px;display:block';
-  const style0 = [s.themes.join(', '), s.mustSee.length ? '꼭 볼 곳: ' + s.mustSee.join(', ') : '', s.mustEat.length ? '꼭 먹을 것: ' + s.mustEat.join(', ') : ''].filter(Boolean).join(' / ');
+  const style0 = ''; // 베이스 없이 시작 (취향은 직접 입력)
   m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:94vh;overflow:auto;padding:16px">' +
-    '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">🗂️ ' + _esc2(city) + ' 상세 일정 (카드 형식)</b><button onclick="document.getElementById(\'cv2-modal\').remove()" style="background:none;border:none;color:var(--fg2);font-size:22px;cursor:pointer">×</button></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">🗂️ ' + _esc2(city) + ' AI 추천 일정 만들기</b><button onclick="document.getElementById(\'cv2-modal\').remove()" style="background:none;border:none;color:var(--fg2);font-size:22px;cursor:pointer">×</button></div>' +
     '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin:6px 0 10px">추천받은 일정을 바탕으로 다른 카드와 같은 형식(시간대별 항목·예산·A/B안·항공·숙소)으로 만들어요. ① 프롬프트 복사 → ② Gemini/ChatGPT에 붙여넣기 → ③ 답변 JSON 붙여넣고 저장</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
     '<div><span style="' + lab + '">출발지</span><input id="cv2-origin" value="서울(인천공항)" style="' + inp + '"></div>' +
