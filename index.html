@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v282</title><!-- v313 -->
+<title>나의 여행 지도 · v283</title><!-- v314 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -20,7 +20,7 @@
     SP.clear = function () { mem = {}; };
     SP.key = function (i) { return Object.keys(mem)[i] || null; };
   } catch (e) {}
-  var WRITE = /\b(save\w*|delete\w*|del[A-Z]\w*|remove\w*|clearAll\w*|add[A-Z]\w*|openAdd\w*|openPhotoLinkModal|openSnapshot\w*|openAI\w*|openItinAI|openCityV2Prompt|openTimeBudgetAI|openActualAI|markAs\w*|diaryQuickAdd|planAddNew|plmSave|tmgr\w*|confirmAddTag|reopenPlan|dmLeftBtn|dmRightBtn|apmLeftBtn|apmRightBtn|dmSelectStatus|apmSelectStatus|_cloud\w*|_backup\w*|_restore\w*|_tripSync\.\w+|_snap\w*|_aiGenToPlan|_lk[A-Z]\w*|_v2(del\w*|add\w*|regen|SaveAll|edit\w*|pin\w*|pick\w*|check|pre[A-Z]\w*|actual|set[A-Z]\w*|bulkFx|retryCoords|shiftDay0|syncTravel|itemPrep|tripEditToggle|dayTitle|dateSet|gname|editInPlan|mapSet)|_prep\w*|_cv2Apply|_itinAI\w*|_actApply|_airApply|_airPick|_airCopy|_tbApply|_rowsToV2|toggleLedgerEditMode|changeNights|startRelatedItinerary|_snapApply|openDateModal|_stDetail|_restoreTravelInfo|_planPickCard)\s*\(/;
+  var WRITE = /\b(save\w*|delete\w*|del[A-Z]\w*|remove\w*|clearAll\w*|add[A-Z]\w*|openAdd\w*|openPhotoLinkModal|openSnapshot\w*|openAI\w*|openItinAI|openCityV2Prompt|openTimeBudgetAI|openActualAI|markAs\w*|diaryQuickAdd|planAddNew|plmSave|tmgr\w*|confirmAddTag|reopenPlan|dmLeftBtn|dmRightBtn|apmLeftBtn|apmRightBtn|dmSelectStatus|apmSelectStatus|_cloud\w*|_backup\w*|_restore\w*|_tripSync\.\w+|_snap\w*|_aiGenToPlan|_lk[A-Z]\w*|_v2(del\w*|add\w*|regen|SaveAll|edit\w*|pin\w*|pick\w*|check|pre[A-Z]\w*|actual|set[A-Z]\w*|bulkFx|retryCoords|shiftDay0|syncTravel|itemPrep|tripEditToggle|dayTitle|dateSet|gname|editInPlan|mapSet)|_prep\w*|_cv2Apply|_itinAI\w*|_actApply|_airApply|_airPick|_airCopy|_tbApply|_rowsToV2|toggleLedgerEditMode|changeNights|startRelatedItinerary|_v2peopleSet|_v2prepEditToggle|_v2budOn|_v2\w*On|_snapApply|openDateModal|_stDetail|_restoreTravelInfo|_planPickCard)\s*\(/;
   var ATTRS = ['onclick', 'onsubmit'], ATTRS2 = ['onchange', 'oninput'];
   function isWrite(el) { for (var i = 0; i < ATTRS.length; i++) { var a = el.getAttribute && el.getAttribute(ATTRS[i]); if (a && WRITE.test(a)) return true; } return false; }
   function isInput(el) { for (var i = 0; i < ATTRS2.length; i++) { var a = el.getAttribute && el.getAttribute(ATTRS2[i]); if (a && WRITE.test(a)) return true; } return false; }
@@ -34,12 +34,13 @@
     d.style.cssText = 'position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#1a1d2e;color:#fff;border:1px solid #6c8ef5;border-radius:12px;padding:10px 16px;font-size:14px;z-index:100001';
     document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2200);
   };
+  window.__lastUI = 0; ['keydown', 'change', 'input'].forEach(function (ev) { document.addEventListener(ev, function () { window.__lastUI = Date.now(); }, true); });
   document.addEventListener('click', function (e) {
     var el = e.target && e.target.closest ? e.target.closest('[onclick]') : null;
     if (el && isWrite(el)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); window._viewToast(); }
   }, true);
   var css = document.createElement('style');
-  css.textContent = '[data-vw]{display:none!important}[data-vro]{pointer-events:none!important}#backup-fab,#cloud-box,.custom-card-del,#sync-gate,#sync-banner{display:none!important}' +
+  css.textContent = '[data-vro]{pointer-events:none!important}#sync-gate,#sync-banner{display:none!important}' +
     '#ci-box input,#ci-box textarea,#ci-box select,#ci-box [contenteditable]{pointer-events:none!important}' +
     '#view-bar{background:#243a6b;color:#fff;font-size:13px;line-height:1.5;padding:8px 14px;text-align:center;position:relative;z-index:50}' +
     '#view-bar a{color:#ffd479;font-weight:800;margin-left:8px;text-decoration:none}' +
@@ -260,17 +261,20 @@
     var raw = store[c] && store[c][id];
     return { id: id, exists: raw !== undefined, data: function () { return clone(raw); }, ref: docRef(c, id) };
   }
+  function viewNoSave() { try { if (window._viewToast && Date.now() - (window.__lastUI || 0) < 1500) window._viewToast('👀 보기 전용이라 저장되지 않아요'); } catch (e) {} return Promise.resolve(); }
   function docRef(c, id) {
     return {
       id: id,
       get: function () { return Promise.resolve(docSnap(c, id)); },
       set: function (data, opts) {
+        if (window.__VIEW) return viewNoSave();
         store[c] = store[c] || {};
         var d = clone(data) || {};
         store[c][id] = (opts && opts.merge && store[c][id]) ? Object.assign({}, store[c][id], d) : d;
         persist(); touched(c, id, false); notify(c); return Promise.resolve();
       },
       update: function (data) {
+        if (window.__VIEW) return viewNoSave();
         store[c] = store[c] || {};
         var cur = store[c][id] || {};
         var d = clone(data) || {};
@@ -280,6 +284,7 @@
         store[c][id] = cur; persist(); touched(c, id, false); notify(c); return Promise.resolve();
       },
       delete: function () {
+        if (window.__VIEW) return viewNoSave();
         if (store[c]) delete store[c][id];
         persist(); touched(c, id, true); notify(c); return Promise.resolve();
       }
