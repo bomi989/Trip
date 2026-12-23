@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v276</title><!-- v307 -->
+<title>나의 여행 지도 · v277</title><!-- v308 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1992,7 +1992,9 @@ body {
 #city-itinerary-modal{height:100vh;height:100dvh;box-sizing:border-box}
 .v2plan{display:block}
 #ci-box.wide>*{flex:none}
-#ci-box.wide #ci-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+#ci-box.wide{--cip:24px}
+@media(max-width:700px){#ci-box.wide{--cip:12px}}
+#ci-box.wide #ci-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-right:calc(6px - var(--cip));padding-right:max(0px,calc(var(--cip) - 6px - var(--sbw,0px)));scrollbar-gutter:stable}
 #ci-ai-bar:empty{display:none}
 #ci-ai-bar{padding:8px 0 0}
 .v2tabsbar{position:sticky;top:0;z-index:6;background:var(--bg)}
@@ -2048,9 +2050,10 @@ body {
 .v2dt.on{background:var(--accent);border-color:var(--accent);color:#fff}
 @media(min-width:960px){
  .v2plan{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:22px;align-items:start}
- #ci-box.wide #ci-body.pf{overflow:hidden;display:flex;flex-direction:column}
+ #ci-box.wide #ci-body.pf{overflow:hidden;display:flex;flex-direction:column;scrollbar-gutter:auto;padding-right:calc(var(--cip) - 6px)}
  #ci-body.pf>.v2plan{flex:1 1 auto;min-height:0;align-items:stretch}
  #ci-body.pf .v2left,#ci-body.pf .v2right{overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;padding-right:6px}
+ #ci-body.pf .v2right{margin-right:calc(-1*(var(--sbwt,0px) + 6px))}
  #ci-body.pf .v2rhead{position:sticky;top:0;z-index:4}
  .v2mapbox{height:clamp(260px,calc(100dvh - 520px),620px)}
  .v2right .v2days{display:grid;grid-template-columns:1fr;gap:0}
@@ -11210,6 +11213,7 @@ function _v2stayLedger(i) { const { card, v } = _v2ctx; const has = _actualItems
 function _v2pick(key, val) { _v2ctx.v.picks[key] = val; if (/^s\d+$/.test(key) && _v2ctx.mode === 'saved' && _v2stayLedger(+key.slice(1))) return; if (/^l\d+$/.test(key) && _v2hasAuto()) { _v2syncTravel(true); return; } _v2save(); _renderV2(true); }
 function _v2itemPrep(id) { const f = _v2findItem(id); if (!f) return; f.it.prep = !f.it.prep; if (!f.it.prep && _v2ctx.v.checks) delete _v2ctx.v.checks[id]; _v2save(); _renderV2(true); }
 function _v2check(key) { const c = _v2ctx.v.checks; c[key] = !c[key]; _v2save(); _renderV2(true); }
+(function () { try { const m = (thin) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:-999px;top:0;width:60px;height:60px;overflow:scroll' + (thin ? ';scrollbar-width:thin' : ''); document.body.appendChild(d); const w = d.offsetWidth - d.clientWidth; d.remove(); return w; }; const go = () => { document.documentElement.style.setProperty('--sbw', m(false) + 'px'); document.documentElement.style.setProperty('--sbwt', m(true) + 'px'); }; if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); } catch (e) {} })();
 function _v2tabSet(t) { _v2tab = t; _renderV2(); }
 function _chip(on, txt, fn) { return '<span onclick="' + fn + '" style="cursor:pointer;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid ' + (on ? 'var(--accent)' : 'var(--border)') + ';background:' + (on ? 'var(--accent)' : 'transparent') + ';color:' + (on ? '#fff' : 'var(--fg2)') + '">' + txt + '</span>'; }
 function _memoShort(m) { m = String(m || ''); const t = m.replace(/\s*[\(（][^)）]*[\)）]/g, '').replace(/\s{2,}/g, ' ').trim(); return t || m; }
