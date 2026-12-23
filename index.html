@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v283</title><!-- v314 -->
+<title>나의 여행 지도 · v284</title><!-- v315 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -20,7 +20,7 @@
     SP.clear = function () { mem = {}; };
     SP.key = function (i) { return Object.keys(mem)[i] || null; };
   } catch (e) {}
-  var WRITE = /\b(save\w*|delete\w*|del[A-Z]\w*|remove\w*|clearAll\w*|add[A-Z]\w*|openAdd\w*|openPhotoLinkModal|openSnapshot\w*|openAI\w*|openItinAI|openCityV2Prompt|openTimeBudgetAI|openActualAI|markAs\w*|diaryQuickAdd|planAddNew|plmSave|tmgr\w*|confirmAddTag|reopenPlan|dmLeftBtn|dmRightBtn|apmLeftBtn|apmRightBtn|dmSelectStatus|apmSelectStatus|_cloud\w*|_backup\w*|_restore\w*|_tripSync\.\w+|_snap\w*|_aiGenToPlan|_lk[A-Z]\w*|_v2(del\w*|add\w*|regen|SaveAll|edit\w*|pin\w*|pick\w*|check|pre[A-Z]\w*|actual|set[A-Z]\w*|bulkFx|retryCoords|shiftDay0|syncTravel|itemPrep|tripEditToggle|dayTitle|dateSet|gname|editInPlan|mapSet)|_prep\w*|_cv2Apply|_itinAI\w*|_actApply|_airApply|_airPick|_airCopy|_tbApply|_rowsToV2|toggleLedgerEditMode|changeNights|startRelatedItinerary|_v2peopleSet|_v2prepEditToggle|_v2budOn|_v2\w*On|_snapApply|openDateModal|_stDetail|_restoreTravelInfo|_planPickCard)\s*\(/;
+  var WRITE = /\b(save\w*|delete\w*|del[A-Z]\w*|remove\w*|clearAll\w*|add[A-Z]\w*|openAdd\w*|openPhotoLinkModal|openSnapshot\w*|openAI\w*|openItinAI|openCityV2Prompt|openTimeBudgetAI|openActualAI|markAs\w*|diaryQuickAdd|planAddNew|plmSave|tmgr\w*|confirmAddTag|reopenPlan|dmLeftBtn|dmRightBtn|apmLeftBtn|apmRightBtn|dmSelectStatus|apmSelectStatus|_cloud\w*|_backup\w*|_restore\w*|_tripSync\.\w+|_snap\w*|_aiGenToPlan|_lkSave\w*|_v2(del\w*|add\w*|regen|SaveAll|edit\w*|pin\w*|pick\w*|check|pre[A-Z]\w*|actual|set[A-Z]\w*|bulkFx|retryCoords|shiftDay0|syncTravel|itemPrep|tripEditToggle|dayTitle|dateSet|gname|editInPlan|mapSet)|_prep\w*|_cv2Apply|_itinAI\w*|_actApply|_airApply|_airPick|_airCopy|_tbApply|_rowsToV2|toggleLedgerEditMode|changeNights|startRelatedItinerary|_v2peopleSet|_v2prepEditToggle|_v2budOn|_v2\w*On|_snapApply|openDateModal|_restoreTravelInfo)\s*\(/;
   var ATTRS = ['onclick', 'onsubmit'], ATTRS2 = ['onchange', 'oninput'];
   function isWrite(el) { for (var i = 0; i < ATTRS.length; i++) { var a = el.getAttribute && el.getAttribute(ATTRS[i]); if (a && WRITE.test(a)) return true; } return false; }
   function isInput(el) { for (var i = 0; i < ATTRS2.length; i++) { var a = el.getAttribute && el.getAttribute(ATTRS2[i]); if (a && WRITE.test(a)) return true; } return false; }
