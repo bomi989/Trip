@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v284</title><!-- v315 -->
+<title>나의 여행 지도 · v285</title><!-- v316 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -11525,6 +11525,14 @@ function _dtParse(txt) {
   return '';
 }
 function _dtFmt(iso, short) { const d = new Date(iso + 'T00:00:00'); const mm = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0'); return (short ? '' : d.getFullYear() + '.') + mm + '.' + dd + '(' + _DOW[d.getDay()] + ')'; }
+// 숙박 일자: 시작일 + 박수 = 체크아웃일 (박수를 고치면 끝 날짜도 따라감)
+function _stayRange(s, pkIdx) {
+  const src = s.date || (((s.options || [])[pkIdx || 0] || {}).date) || '';
+  const iso = _dtParse(String(src).split('~')[0]); if (!iso) return src;
+  const d = new Date(iso + 'T00:00:00'); if (isNaN(d)) return src; d.setDate(d.getDate() + (Number(s.nights) || 1));
+  const out = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return _dtFmt(iso) + ' ~ ' + _dtFmt(out, true);
+}
 function _dateIn(kind, i, txt, ph) {
   return '<span class="dtp" onclick="event.stopPropagation();var e=this.querySelector(\'input\');try{e.showPicker()}catch(x){e.focus()}">' + (txt ? _esc2(txt) : '<span style="opacity:.6">' + ph + '</span>') + '<input type="date" value="' + _dtParse(txt) + '" onchange="_v2dateSet(\'' + kind + '\',' + i + ',this.value)"></span>';
 }
@@ -11696,7 +11704,7 @@ function _v2ce(kind, i, j, key, txt) {
   const o = kind === 'L' ? ((v.legs[i] || {}).options || [])[j] : kind === 'S' ? ((v.stays[i] || {}).options || [])[j] : kind === 'LH' ? v.legs[i] : v.stays[i];
   if (!o) return;
   if (key === 'cost') { const r = _parseWon(txt); o.cost = r ? [r[0], r[1]] : null; _v2save(); _renderV2(true); return; }
-  if (key === 'nights' || key === 'rooms') { o[key] = Math.max(1, parseInt(txt) || 1); _v2save(); _renderV2(true); return; }
+  if (key === 'nights' || key === 'rooms') { o[key] = Math.max(1, parseInt(txt) || 1); if (kind === 'SH' && key === 'nights') { const r = _stayRange(o, (v.picks || {})['s' + i] || 0); if (r && /~/.test(r)) o.date = r; } _v2save(); _renderV2(true); return; }
   o[key] = txt; _v2save();
   if (key === 'depart' || key === 'arrive' || key === 'dur') _renderV2(true);
 }
@@ -11784,7 +11792,7 @@ function _tripViewHTML(card, v, act) {
   // ── 숙소
   h += '<div><div style="font-size:15px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>🏨 숙소</span>' + _budBox(v, 'st', '예산 합계') + '</div>';
   (v.stays || []).forEach((s, i) => {
-    h += '<div style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:800;color:var(--accent)">📍 ' + _ce('SH', i, 0, 'area', s.area, '지역') + '</span><span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(99,102,241,.15);color:var(--accent)">' + _ce('SH', i, 0, 'nights', s.nights, '1', 'min-width:1em') + '박</span><span style="font-size:11.5px;color:var(--fg2)">📅 ' + _dateIn('S', i, s.date || (((s.options || [])[pk['s' + i] || 0] || {}).date) || '', '일자') + '</span>' + (ed ? '<span style="flex:1"></span>' + _eBtn('지역 삭제', '_v2sDel(' + i + ')', true) : '') + '</div>';
+    h += '<div style="display:flex;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:800;color:var(--accent)">📍 ' + _ce('SH', i, 0, 'area', s.area, '지역') + '</span><span style="font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(99,102,241,.15);color:var(--accent)">' + _ce('SH', i, 0, 'nights', s.nights, '1', 'min-width:1em') + '박</span><span style="font-size:11.5px;color:var(--fg2)">📅 ' + _dateIn('S', i, _stayRange(s, pk['s' + i] || 0), '일자') + '</span>' + (ed ? '<span style="flex:1"></span>' + _eBtn('지역 삭제', '_v2sDel(' + i + ')', true) : '') + '</div>';
     (s.options || []).forEach((o, j) => { h += _stayCard(s, i, o, j, (pk['s' + i] || 0) === j, act, ppl); });
     if (ed) h += '<div style="margin-bottom:12px">' + _eBtn('＋ 숙소 후보 추가', '_v2oAdd(' + i + ')') + '</div>';
   });
