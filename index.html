@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v277</title><!-- v308 -->
+<title>나의 여행 지도 · v278</title><!-- v309 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -1994,7 +1994,7 @@ body {
 #ci-box.wide>*{flex:none}
 #ci-box.wide{--cip:24px}
 @media(max-width:700px){#ci-box.wide{--cip:12px}}
-#ci-box.wide #ci-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-right:calc(6px - var(--cip));padding-right:max(0px,calc(var(--cip) - 6px - var(--sbw,0px)));scrollbar-gutter:stable}
+#ci-box.wide #ci-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:var(--cip)}
 #ci-ai-bar:empty{display:none}
 #ci-ai-bar{padding:8px 0 0}
 .v2tabsbar{position:sticky;top:0;z-index:6;background:var(--bg)}
@@ -2050,10 +2050,11 @@ body {
 .v2dt.on{background:var(--accent);border-color:var(--accent);color:#fff}
 @media(min-width:960px){
  .v2plan{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:22px;align-items:start}
- #ci-box.wide #ci-body.pf{overflow:hidden;display:flex;flex-direction:column;scrollbar-gutter:auto;padding-right:calc(var(--cip) - 6px)}
+ #ci-box.wide #ci-body.pf{overflow:hidden;display:flex;flex-direction:column;padding-right:0}
+ #ci-body.pf .v2tabsbar{padding-right:var(--cip)}
  #ci-body.pf>.v2plan{flex:1 1 auto;min-height:0;align-items:stretch}
  #ci-body.pf .v2left,#ci-body.pf .v2right{overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;padding-right:6px}
- #ci-body.pf .v2right{margin-right:calc(-1*(var(--sbwt,0px) + 6px))}
+ #ci-body.pf .v2right{padding-right:var(--cip)}
  #ci-body.pf .v2rhead{position:sticky;top:0;z-index:4}
  .v2mapbox{height:clamp(260px,calc(100dvh - 520px),620px)}
  .v2right .v2days{display:grid;grid-template-columns:1fr;gap:0}
