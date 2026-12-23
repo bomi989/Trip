@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v290</title><!-- v321 -->
+<title>나의 여행 지도 · v291</title><!-- v322 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -10880,7 +10880,7 @@ function _cardLinkBar(card, pos, withEd) {
   if (pos === 'top') {
     const R = _lkRanges(_lkChain(card));
     let h = '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">🧭 이어서 여행한 도시</div><div style="padding:10px 13px;border:1px solid var(--border);border-radius:10px;background:var(--bg3)"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
-      R.map((x, i) => (i ? '<span style="color:var(--fg2)">→</span>' : '') + '<span ' + (x.card === card ? '' : 'data-card="' + e(x.card) + '" onclick="_lkGo(this.dataset.card)" ') + 'style="font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:' + (x.card === card ? 'default' : 'pointer') + ';border:1px solid ' + (x.card === card ? 'var(--accent)' : 'var(--border)') + ';background:' + (x.card === card ? 'var(--accent)' : 'var(--bg2)') + ';color:' + (x.card === card ? '#fff' : 'var(--fg)') + '">' + e(x.card) + (x.s != null && x.e != null ? ' <small style="opacity:.85;font-weight:700">Day' + x.s + '~' + x.e + '</small>' : '') + '</span>' + (R[i + 1] && R[i + 1].s != null && x.ret ? '' : '') + _lkRetChip(R, i, card)).join('') + '</div>' + (withEd ? _cardLinkEditor(card, true) : '') + '</div></div>';
+      R.map((x, i) => (i ? '<span style="color:var(--fg2)">→</span>' : '') + '<span ' + (x.card === card ? '' : 'data-card="' + e(x.card) + '" onclick="_lkGo(this.dataset.card)" ') + 'style="font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:' + (x.card === card ? 'default' : 'pointer') + ';border:1px solid ' + (x.card === card ? 'var(--accent)' : 'var(--border)') + ';background:' + (x.card === card ? 'var(--accent)' : 'var(--bg2)') + ';color:' + (x.card === card ? '#fff' : 'var(--fg)') + '">' + e(x.card) + (x.s != null && x.e != null ? ' <small style="opacity:.85;font-weight:700">Day' + x.s + (x.e !== x.s ? '~' + x.e : '') + '</small>' : '') + '</span>' + (R[i + 1] && R[i + 1].s != null && x.ret ? '' : '') + _lkRetChip(R, i, card)).join('') + '</div>' + (withEd ? _cardLinkEditor(card, true) : '') + '</div></div>';
     return h;
   }
   return '';
