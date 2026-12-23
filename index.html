@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v286</title><!-- v317 -->
+<title>나의 여행 지도 · v287</title><!-- v318 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -10630,6 +10630,7 @@ function _prompt2(x) {
     '- prep:true는 사전 예약·결제·준비가 필요한 항목.\n' +
     '- pre는 출국 전 한국에서 미리 쓰는 비용 중 days에 넣기 애매한 것 (여행자보험, 비자·전자입국신고·관광세 등 입국 수수료, eSIM·유심, 환전 수수료 등)을 1인 기준 원화 cost를 [평균,평균](같은 값 두 개)으로 2~5개. 비자 면제·무료면 그 항목은 빼고, cat은 insurance/visa/etc 중 하나.\n' +
     '- legs는 항공을 편도 구간별로 (가는 편, 오는 편; 다구간이면 구간 추가). 구간마다 date(출발일 YYYY-MM-DD, 정확한 날짜를 모르면 ""), route("ICN→XXX" 공항 IATA 코드), options에 실제 운항 중이고 많이 이용하는 후보 항공편을 A·B·C 3안(A=해당 노선·시기에 실제 조회되는 가장 저렴한 편·B=중간 가격대·C=실제 조회되는 비싼 편(직항, 성수기, 좋은 시간대 등. 일반석 기준). 가격·소요시간·시간대가 서로 다르게. 요금은 이 도시·노선에서 검색해 실제 조회되는 해당 시기 요금 분포를 그대로 반영해야 하고, 거리·나라에 따라 시세가 크게 다르니 고정 기준 없이 그 노선의 최저가~높은 요금이 모두 드러나도록 하며 일부러 낮게 잡지 마): airline(항공사·편명), depart·arrive(각각 출발지·도착지 현지 시각 HH:MM — 시차는 앱이 계산하니 직접 계산하지 마), cost(1인 편도 원화 평균값 하나 [평균,평균]), memo. 경유 항공편은 segs에 구간별로 {airline, from, to(공항 IATA 코드), depart, arrive(각 공항 현지 시각)}를 순서대로 넣고, 직항은 segs를 생략.\n' +
+    (x.nights === 0 ? '- 이번은 당일치기(숙박 없음)야: stays는 반드시 빈 배열 []로 두고, days는 DAY1 하나, 항공은 같은 날 오가는 편(또는 당일 이동편) 위주로, 숙소·박 수 관련 내용(체크인·체크아웃, "1박" 표기)은 절대 넣지 마. before·prep도 당일 준비물 위주로 짧게.\n' : '') +
     '- stays는 숙박 구간별로 area, nights, checkin·checkout(날짜 YYYY-MM-DD, 모르면 ""), 인터넷 후기·평점이 좋고 많이 찾는 인기 숙소를 A·B·C 3안으로, A=가성비·B=중간 가격대·C=고급으로, 이 지역·시기에 실제 조회되는 숙소 요금 분포(저렴한 곳부터 그 지역의 인기 고급 호텔·료칸·리조트까지)를 그대로 반영해 가격 폭이 현실적으로 넓게, 고정 기준 없이 그 지역 시세에 맞춰 일부러 낮게 잡지 마 (options: name, cost=객실 1개 1박 원화 평균값 하나 [평균,평균], checkinTime·checkoutTime(HH:MM), feat=특징 한 줄, memo). nights는 실제 숙박 수.\n' +
     '- before는 출국 전/후 체크리스트를 기본적인 것만 6~10개, 항목당 짧게 (여권 유효기간, 항공·숙소 예약, 여행자보험, 환전·카드, eSIM, 온라인 체크인, 비자·입국서류 등). 세부 단계나 장소별 팁은 쓰지 마. 각 항목 맨 앞에 반드시 [출국 전], [출국 후], [기타] 중 하나를 붙여줘 (예약·서류·결제·온라인 체크인은 [출국 전], 공항·현지 도착 후 할 일은 [출국 후], 그 외 [기타]).\n' +
     '- prep은 앱이 기본 준비물(여권·충전기·상비약·의류 등)과 이 나라·계절에 맞는 준비물을 자동으로 넣어주니, 이 여행에만 필요한 특수 준비물만 카테고리별로 3~8개 (예: 트레킹 장비, 사원·모스크 복장, 사전 예약 바우처). 기본 품목은 쓰지 마.\n' +
@@ -10647,7 +10648,7 @@ function _prompt2(x) {
     '   {"airline":"항공사 KE000","depart":"09:00","arrive":"12:30","cost":[200000,200000],"memo":"직항"},\n' +
     '   {"airline":"항공사 OZ000 + 항공사 OZ001","depart":"21:00","arrive":"10:20","cost":[150000,150000],"memo":"경유 1회","segs":[{"airline":"OZ000","from":"ICN","to":"SIN","depart":"21:00","arrive":"02:30"},{"airline":"OZ001","from":"SIN","to":"XXX","depart":"08:00","arrive":"10:20"}]}]},\n' +
     '  {"title":"오는 편","route":"XXX→ICN","date":"2026-09-06","options":[{"airline":"항공사 KE000","depart":"13:00","arrive":"20:30","cost":[200000,200000],"memo":""}]}],\n' +
-    ' "stays":[{"area":"지역","nights":' + x.nights + ',"checkin":"2026-09-01","checkout":"2026-09-04","options":[{"name":"호텔명","cost":[110000,110000],"checkinTime":"15:00","checkoutTime":"11:00","feat":"역 도보 3분 · 조식 포함","memo":""}]}],\n' +
+    (x.nights === 0 ? ' "stays":[],\n' : ' "stays":[{"area":"지역","nights":' + x.nights + ',"checkin":"2026-09-01","checkout":"2026-09-04","options":[{"name":"호텔명","cost":[110000,110000],"checkinTime":"15:00","checkoutTime":"11:00","feat":"역 도보 3분 · 조식 포함","memo":""}]}],\n') +
     ' "before":["[출국 전] 여권 유효기간 확인","[출국 전] 항공권·숙소 예약","[출국 전] 여행자보험","[출국 전] 환전·카드","[출국 후] 공항 유심 수령"],\n' +
     ' "prep":[{"cat":"의류","items":["방수 자켓"]},{"cat":"기타","items":["고산병약"]}],\n' +
     ' "pre":[{"title":"여행자보험","cat":"insurance","cost":[20000,20000]},{"title":"eSIM 5일","cat":"etc","cost":[10000,10000]}],\n' +
@@ -10771,7 +10772,7 @@ function _cv2Prompt() {
   const g = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
   const city = document.getElementById('cv2-modal').dataset.city, s = _cv2Src(city);
   const x = { city: _baseCityName(city), origin: g('cv2-origin') || '서울(인천공항)', people: g('cv2-people') || '2', when: g('cv2-when') || '미정',
-    style: g('cv2-style') || '대표 명소와 맛집의 균형', nights: parseInt(g('cv2-nights')) || 1, days: parseInt(g('cv2-days')) || 0, level: g('cv2-level') || '보통' };
+    style: g('cv2-style') || '대표 명소와 맛집의 균형', nights: (n => isNaN(n) ? 1 : Math.max(0, n))(parseInt(g('cv2-nights'))), days: parseInt(g('cv2-days')) || 0, level: g('cv2-level') || '보통' };
   // 기존에 짠 일정·추천을 참고로 넣지 않는다: 아무 베이스 없이 인터넷에서 인기 코스를 찾아 개요를 짠다
   let pr = _prompt2(x);
   document.getElementById('cv2-prompt').value = pr;
