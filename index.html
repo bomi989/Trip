@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v289</title><!-- v320 -->
+<title>나의 여행 지도 · v290</title><!-- v321 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -10830,7 +10830,7 @@ async function _cv2Apply() {
 }
 
 // ── 여러 도시를 이어서 간 여행: 카드끼리 연결 (이전/다음 카드) ──
-function _lkOf(card) { const it = cityItineraries[card] || {}; return { prev: it.prevCard || null, next: it.nextCard || null }; }
+function _lkOf(card) { const it = cityItineraries[card] || {}; return { prev: it.prevCard || null, next: it.nextCard || null, start: it.linkStart || null }; }
 function _lkNights(card) {
   const it = cityItineraries[card] || {};
   if (it.linkNights != null && !isNaN(+it.linkNights)) return +it.linkNights;
@@ -10848,8 +10848,26 @@ function _lkChain(card) {
   return chain;
 }
 function _lkRanges(chain) {
-  let s = 1;
-  return chain.map(c => { const n = _lkNights(c); const o = { card: c, n, s, e: (s != null && n != null) ? s + n : null }; s = o.e; return o; });
+  // 기본: 앞 도시가 끝나는 날(s+n)에 다음 도시가 시작. 카드에 linkStart(시작 일차)가 있으면 그 날에 끼워 넣는다
+  // 예) 홍콩 1~6 사이에 마카오 5일차 당일치기 → 홍콩 Day1~4 → 마카오 Day5 → 홍콩 Day6
+  let s = 1; const out = [];
+  chain.forEach(c => {
+    const n = _lkNights(c), it = cityItineraries[c] || {}, L = parseInt(it.linkStart), p = out[out.length - 1];
+    if (p && p.s != null && p.e != null && n != null && L >= p.s + 1 && L <= p.e) {
+      const origE = p.e, back = n === 0 ? L + 1 : L + n;
+      p.e = L - 1; if (back <= origE) p.ret = [back, origE];
+      const o = { card: c, n, s: L, e: L + n }; out.push(o); s = origE; return;
+    }
+    const o = { card: c, n, s, e: (s != null && n != null) ? s + n : null }; out.push(o); s = o.e;
+  });
+  return out;
+}
+function _lkRetChip(R, i, card) {
+  // 끼워 넣은 카드(R[i]) 바로 뒤에, 앞 도시로 돌아오는 구간을 한 번 더 보여준다
+  const x = R[i], p = R[i - 1]; if (!x || !p || !p.ret) return '';
+  if (!(x.s > p.e)) return '';
+  const e = _esc2, cur = p.card === card;
+  return '<span style="color:var(--fg2)">→</span><span ' + (cur ? '' : 'data-card="' + e(p.card) + '" onclick="_lkGo(this.dataset.card)" ') + 'style="font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:' + (cur ? 'default' : 'pointer') + ';border:1px solid ' + (cur ? 'var(--accent)' : 'var(--border)') + ';background:' + (cur ? 'var(--accent)' : 'var(--bg2)') + ';color:' + (cur ? '#fff' : 'var(--fg)') + '">' + e(p.card) + ' <small style="opacity:.85;font-weight:700">Day' + p.ret[0] + (p.ret[1] !== p.ret[0] ? '~' + p.ret[1] : '') + '</small></span>';
 }
 function _lkGo(card) {
   openCityItinerary(card);
@@ -10862,7 +10880,7 @@ function _cardLinkBar(card, pos, withEd) {
   if (pos === 'top') {
     const R = _lkRanges(_lkChain(card));
     let h = '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">🧭 이어서 여행한 도시</div><div style="padding:10px 13px;border:1px solid var(--border);border-radius:10px;background:var(--bg3)"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
-      R.map((x, i) => (i ? '<span style="color:var(--fg2)">→</span>' : '') + '<span ' + (x.card === card ? '' : 'data-card="' + e(x.card) + '" onclick="_lkGo(this.dataset.card)" ') + 'style="font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:' + (x.card === card ? 'default' : 'pointer') + ';border:1px solid ' + (x.card === card ? 'var(--accent)' : 'var(--border)') + ';background:' + (x.card === card ? 'var(--accent)' : 'var(--bg2)') + ';color:' + (x.card === card ? '#fff' : 'var(--fg)') + '">' + e(x.card) + (x.s != null && x.e != null ? ' <small style="opacity:.85;font-weight:700">Day' + x.s + '~' + x.e + '</small>' : '') + '</span>').join('') + '</div>' + (withEd ? _cardLinkEditor(card, true) : '') + '</div></div>';
+      R.map((x, i) => (i ? '<span style="color:var(--fg2)">→</span>' : '') + '<span ' + (x.card === card ? '' : 'data-card="' + e(x.card) + '" onclick="_lkGo(this.dataset.card)" ') + 'style="font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:' + (x.card === card ? 'default' : 'pointer') + ';border:1px solid ' + (x.card === card ? 'var(--accent)' : 'var(--border)') + ';background:' + (x.card === card ? 'var(--accent)' : 'var(--bg2)') + ';color:' + (x.card === card ? '#fff' : 'var(--fg)') + '">' + e(x.card) + (x.s != null && x.e != null ? ' <small style="opacity:.85;font-weight:700">Day' + x.s + '~' + x.e + '</small>' : '') + '</span>' + (R[i + 1] && R[i + 1].s != null && x.ret ? '' : '') + _lkRetChip(R, i, card)).join('') + '</div>' + (withEd ? _cardLinkEditor(card, true) : '') + '</div></div>';
     return h;
   }
   return '';
@@ -10961,6 +10979,7 @@ function _cardLinkEditor(card, inner) {
   return '<details data-card="' + e(card) + '" id="lk-editor" style="' + (inner ? 'margin:10px 0 0;border-top:1px solid var(--border);padding:0' : 'margin:0 0 18px;border:1px solid var(--border);border-radius:10px;background:var(--bg3);padding:0 13px') + '"><summary style="cursor:pointer;padding:' + (inner ? '10px 0 0' : '10px 0') + ';font-size:14px;font-weight:800">🔗 이어지는 여행 카드</summary>' +
     '<div style="padding:2px 0 13px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><div style="font-size:12px;color:var(--fg2);margin-bottom:4px">이전 카드</div><select id="lk-prev" style="' + s + '">' + opts(L.prev) + '</select></div>' +
     '<div><div style="font-size:12px;color:var(--fg2);margin-bottom:4px">다음 카드</div><select id="lk-next" style="' + s + '">' + opts(L.next) + '</select></div></div>' +
+    '<div style="margin-top:8px"><div style="font-size:12px;color:var(--fg2);margin-bottom:4px">이 카드가 시작되는 일차 (앞 도시 일정 중간에 끼워 넣을 때, 예: 마카오 당일치기 = 5 · 비우면 자동)</div><input id="lk-start" type="number" min="2" inputmode="numeric" value="' + e(L.start || '') + '" placeholder="자동" style="' + s + '"></div>' +
     '<button onclick="_lkSaveEditor()" style="margin-top:10px;width:100%;padding:10px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:14px;font-weight:800;cursor:pointer">연결 저장</button></div></details>';
 }
 function _lkPersist(cards) {
@@ -10983,6 +11002,7 @@ function _lkSaveEditor() {
   const box = document.getElementById('lk-editor'); if (!box) return;
   const card = box.dataset.card;
   _lkSet(card, document.getElementById('lk-prev').value, document.getElementById('lk-next').value);
+  { const ls = parseInt((document.getElementById('lk-start') || {}).value), me = cityItineraries[card] = cityItineraries[card] || {}; if (ls >= 2) me.linkStart = ls; else delete me.linkStart; _lkPersist([card]); }
   _showToast('🔗 카드 연결을 저장했어요', '#22c55e');
   try { renderGallery(currentFilter || 'all'); } catch (e) {}
   openCityItinerary(card);
