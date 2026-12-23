@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v279</title><!-- v310 -->
+<title>나의 여행 지도 · v280</title><!-- v311 -->
 <script>/* GitHub Pages용 로컬 DB 어댑터: Claude 아티팩트 런타임(claude.use)이 없을 때만 동작 */
 (function () {
   if (typeof window.claude !== 'undefined') return;
@@ -3140,6 +3140,7 @@ function saveUserLedger(city, data) {
   // 메모리 캐시 즉시 업데이트 (저장 후 빈 화면 방지)
   if (!window._ledgerCache) window._ledgerCache = {};
   window._ledgerCache[city] = data;
+  try { const pg = document.getElementById('stats-page'); if (pg && pg.classList.contains('active')) setTimeout(renderStats, 50); } catch (e) {}
   // DB-first: userLedger를 DB에 저장
   if (_dbRef) {
     _dbRef.collection('userLedger').doc(_safeDocId(city)).set({ city, entries: data, updatedAt: Date.now() })
@@ -13032,7 +13033,7 @@ function _countryOf(p) { const r = (p && (p.region || p.country)) || ''; const i
 function _tripCost(name, p) {
   const u = getUserLedger(name); const cats = {}; let tot = 0;
   if (u && u.items) u.items.forEach(i => { const k = parseInt(i.krw) || 0; if (!k) return; const c = _normCat(i.cat); cats[c] = (cats[c] || 0) + k; tot += k; });
-  if (!tot) { const s = String((travelDates[name] || {}).cost || (p && p.cost) || ''); const m = s.match(/(\d+(?:\.\d+)?)\s*만원/); if (m) tot = Math.round(parseFloat(m[1]) * 10000); }
+  // 가계부에 직접 입력한 경비만 집계 (카드에 적힌 대략적 경비 문구는 쓰지 않음)
   return { tot, cats, hasLedger: Object.keys(cats).length > 0 };
 }
 function _effDays(name, days) {
@@ -13057,6 +13058,21 @@ function _statTrips() {
   });
   return out;
 }
+// 데이터가 바뀌면(가계부·일정·완료 표시·동기화 저장 등) 통계 화면이 열려 있을 때 자동으로 다시 그림
+(function () {
+  try {
+    let t = null; const sp = Storage.prototype, orig = sp.setItem;
+    sp.setItem = function (k, v) {
+      const r = orig.apply(this, arguments);
+      try {
+        if (this === window.localStorage && /^(tripdb_v1|userLedger|cityItineraries|travelDates|userComplete|tripSyncMeta)/.test(String(k))) {
+          clearTimeout(t); t = setTimeout(() => { try { const pg = document.getElementById('stats-page'); if (pg && pg.classList.contains('active')) renderStats(); } catch (e) {} }, 400);
+        }
+      } catch (e) {}
+      return r;
+    };
+  } catch (e) {}
+})();
 function renderStats() {
   const el = document.getElementById('stats-body'); if (!el) return;
   const T = _statTrips();
