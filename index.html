@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v288</title><!-- v319 -->
+<title>나의 여행 지도 · v289</title><!-- v320 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -11277,21 +11277,64 @@ function _v2stayFix(v) {
   return ch;
 }
 // 숙소 버튼: 누를 때마다 그날 일정에 숙소 정보가 하나씩 추가된다 (체크인 · 놀고 돌아올 때 등)
+function _v2stayCands(v, dn) {
+  // 이 날(DAY dn)에 해당하는 숙소 후보: 체크인 날 ~ 체크아웃 날 (체크아웃 날은 다음 숙소의 체크인 날과 겹칠 수 있음)
+  const st = v.stays || [], out = []; let start = 1;
+  for (let i = 0; i < st.length; i++) {
+    const n = Math.max(0, st[i].nights || 1);
+    if (dn >= start && dn <= start + n) out.push({ idx: i, kind: dn === start + n ? 'out' : dn === start ? 'in' : 'mid' });
+    start += n;
+  }
+  return { cands: out, end: start };
+}
+function _v2stayTime(o, kind) {
+  const txt = String([o.date, o.feat, o.memo].join(' '));
+  if (kind === 'out') { const m = txt.match(/체크\s*아웃\s*[:：]?\s*(\d{1,2})(?::(\d{2}))?/); return o.checkoutTime || (m ? String(m[1]).padStart(2, '0') + ':' + (m[2] || '00') : '11:00'); }
+  const m = txt.match(/체크\s*인\s*[:：]?\s*(\d{1,2})(?::(\d{2}))?/); return o.checkinTime || (m ? String(m[1]).padStart(2, '0') + ':' + (m[2] || '00') : '15:00');
+}
+// 숙소 버튼: 누를 때마다 그날 일정에 숙소 정보가 하나씩 추가된다 (체크인 · 놀고 돌아올 때 등)
+// 체크아웃 날과 다음 숙소 체크인 날이 겹치면 어떤 숙소를 넣을지 물어본다
 function _v2addStay(di) {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return;
   const v = _v2ctx.v, d = v.days[di], st = v.stays || [];
   if (!st.length) { _showToast('항공·숙소 탭에서 숙소를 먼저 등록해 주세요', '#f59e0b'); return; }
-  let idx = -1; const dn = d.day; let start = 1;
-  for (let i = 0; i < st.length; i++) { const n = Math.max(0, st[i].nights || 1); if (dn >= start && dn < start + n) { idx = i; break; } start += n; }
-  if (idx < 0) idx = dn >= start ? st.length - 1 : 0;
-  const pk = (v.picks || {})['s' + idx] || 0, o = (st[idx].options || [])[pk]; if (!o || !o.name || o.name === '새 숙소') { _showToast('선택된 숙소 이름이 없어요', '#f59e0b'); return; }
+  const dn = d.day, r = _v2stayCands(v, dn);
+  if (r.cands.length >= 2) { _v2stayAsk(di, r.cands); return; }
+  let idx = r.cands.length ? r.cands[0].idx : (dn >= r.end ? st.length - 1 : 0);
+  _v2stayDo(di, idx, r.cands.length && r.cands[0].kind === 'out' ? 'out' : '');
+}
+function _v2stayDo(di, idx, kind) {
+  if (!_v2ctx || _v2ctx.mode !== 'saved') return;
+  const v = _v2ctx.v, d = v.days[di], st = v.stays || [];
+  const pk = (v.picks || {})['s' + idx] || 0, o = ((st[idx] || {}).options || [])[pk]; if (!o || !o.name || o.name === '새 숙소') { _showToast('선택된 숙소 이름이 없어요', '#f59e0b'); return; }
   const had = d.items.filter(it => (it.place === o.name && it.cat === 'hotel')).length;
   const ci = String([o.date, o.feat, o.memo].join(' ')).match(/체크\s*인\s*[:：]?\s*(\d{1,2})(?::(\d{2}))?/);
   const t1 = ci ? String(ci[1]).padStart(2, '0') + ':' + (ci[2] || '00') : '15:00';
-  const time = had ? '21:00' : t1;
-  const ni = { id: _newId(), time, title: '🏨 ' + o.name, place: o.name, cat: 'hotel', cost: null, memo: '' };
+  const time = kind ? _v2stayTime(o, kind) : (had ? '21:00' : t1);
+  const ni = { id: _newId(), time, title: '🏨 ' + o.name + (kind === 'out' ? ' 체크아웃' : kind === 'in' ? ' 체크인' : ''), place: o.name, cat: 'hotel', cost: null, memo: '' };
   d.items.push(ni);
   _v2save(); _renderV2(true); _showToast('🏨 ' + o.name + ' 일정에 추가 (DAY' + d.day + ' · ' + (had + 1) + '번째)', '#34d399');
+}
+function _v2stayAsk(di, cands) {
+  const v = _v2ctx.v, st = v.stays || [];
+  const old = document.getElementById('v2-stay-ask'); if (old) old.remove();
+  const nm = c => { const o = ((st[c.idx] || {}).options || [])[(v.picks || {})['s' + c.idx] || 0] || {}; return o.name && o.name !== '새 숙소' ? o.name : '(숙소 이름 없음)'; };
+  const lab = c => c.kind === 'out' ? '체크아웃' : '체크인';
+  const btn = (js, txt, sub) => '<button onclick="' + js + '" style="width:100%;text-align:left;padding:12px 14px;margin-top:8px;border-radius:12px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;font-weight:800;cursor:pointer">' + txt + (sub ? '<div style="font-size:12px;font-weight:600;color:var(--fg2);margin-top:2px">' + sub + '</div>' : '') + '</button>';
+  let h = '<div style="width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:18px 16px;color:var(--fg)">' +
+    '<div style="font-size:16px;font-weight:800;margin-bottom:4px">🏨 DAY' + v.days[di].day + ' 숙소 추가</div>' +
+    '<div style="font-size:12.5px;color:var(--fg2);line-height:1.6">이 날은 체크아웃과 체크인이 겹쳐요. 어떤 숙소를 일정에 추가할까요?</div>';
+  cands.forEach(c => { h += btn("_v2stayPick(" + di + "," + c.idx + ",'" + c.kind + "')", '🏨 ' + _esc2(nm(c)), lab(c) + ' · ' + _esc2((st[c.idx] || {}).area || '') + ' (' + (st[c.idx].nights || 1) + '박)'); });
+  h += btn("_v2stayPick(" + di + ",-1,'')", '➕ 둘 다 추가', '체크아웃과 체크인 두 개를 모두 넣어요');
+  h += '<button onclick="document.getElementById(\'v2-stay-ask\').remove()" style="width:100%;margin-top:10px;padding:10px;border-radius:12px;border:none;background:transparent;color:var(--fg2);font-size:13px;font-weight:700;cursor:pointer">취소</button></div>';
+  const m = document.createElement('div'); m.id = 'v2-stay-ask'; m.style.cssText = 'position:fixed;inset:0;z-index:100002;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  m.onclick = e => { if (e.target === m) m.remove(); }; m.innerHTML = h; document.body.appendChild(m);
+  window._v2stayCandsNow = cands;
+}
+function _v2stayPick(di, idx, kind) {
+  const m = document.getElementById('v2-stay-ask'); if (m) m.remove();
+  if (idx < 0) { (window._v2stayCandsNow || []).forEach(c => _v2stayDo(di, c.idx, c.kind)); return; }
+  _v2stayDo(di, idx, kind);
 }
 function _v2syncTravel(silent) {
   if (!_v2ctx || _v2ctx.mode !== 'saved') return 0;
