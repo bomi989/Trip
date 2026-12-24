@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v295</title><!-- v326 -->
+<title>나의 여행 지도 · v296</title><!-- v327 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -13643,7 +13643,7 @@ function _toolsHTML(card, v) {
   let note = '';
   if (D) {
     const now = new Date(), o = _tzOff(D[0], now), diff = o == null ? null : (o - 540) / 60; const _y = now.getFullYear(), _o1 = _tzOff(D[0], new Date(_y, 0, 15)), _o2 = _tzOff(D[0], new Date(_y, 6, 15)), dst = _o1 != null && _o2 != null && _o1 !== _o2;
-    add('fx', 3, '💱 환율', fxBody, true);
+    add('fx', 3, '✳️ 환율', fxBody, true);
     add('tz', 2, '🕐 시차', (diff == null ? '-' : '<div style="font-size:22px;font-weight:800">' + (diff === 0 ? '한국과 같음' : '한국보다 ' + Math.floor(Math.abs(o - 540) / 60) + '시간' + (Math.abs(o - 540) % 60 ? ' ' + (Math.abs(o - 540) % 60) + '분' : '') + (diff < 0 ? ' 느림' : ' 빠름')) + '</div><div style="font-size:12.5px;color:var(--fg2);margin-top:4px">현지 ' + now.toLocaleDateString('ko-KR', { timeZone: D[0], month: 'long', day: 'numeric', weekday: 'short' }) + ' ' + now.toLocaleTimeString('ko-KR', { timeZone: D[0], hour: '2-digit', minute: '2-digit', hour12: false }) + (dst ? ' · 서머타임 있음' : '') + '</div>') + (D[6] && /시간대/.test(D[6]) ? '<div style="font-size:11.5px;color:#f59e0b;margin-top:6px">' + _esc2(D[6]) + '</div>' : ''));
     const same = /C|F/.test(D[2]) && D[1] >= 220, low = D[1] < 150;
     add('pw', 2, '🔌 전압', '<div style="font-size:22px;font-weight:800">' + D[1] + 'V · ' + D[2].replace(/·/g, ' / ') + '타입</div><div style="font-size:12.5px;margin-top:6px;line-height:1.55;color:var(--fg2)">' + (same ? '한국과 같은 둥근 2핀(C/F) 형태가 맞아 대부분 그대로 씀' : '한국 플러그와 모양이 달라 <b style="color:var(--fg)">멀티 어댑터</b>가 필요함') + (low ? '<br>전압이 낮음. 충전기·노트북 어댑터에 <b style="color:var(--fg)">100-240V</b> 표기가 있으면 그대로 사용 가능, 드라이기·고데기는 주의' : '') + (D[6] && !/시간대/.test(D[6]) ? '<br>' + _esc2(D[6]) : '') + '</div>');
@@ -13658,7 +13658,7 @@ function _toolsHTML(card, v) {
     }
     const L = _LANG[D[4]];
     add('ph', 6, '💬 기본 회화 · ' + L[0], '<div class="tlph">' + L[1].map(r => '<div class="tlp"><div style="font-size:11.5px;color:var(--fg2)">' + r[0] + '</div><div style="font-size:15px;font-weight:800;margin:2px 0">' + _esc2(r[1]) + '</div><div style="font-size:12px;color:var(--accent)">' + _esc2(r[2]) + '</div></div>').join('') + '</div>', true);
-  } else add('fx', 3, '💱 환율', fxBody, true);
+  } else add('fx', 3, '✳️ 환율', fxBody, true);
   const cfg = _tlCfg(v), sv = _v2ctx && _v2ctx.mode === 'saved', ed = !!(typeof _ED === 'function' && _ED());
   cfg.u.forEach(u => cards.push({ key: u.id, w: u.w || 3, h: u.h || 1, title: u.t, body: u.b, dyn: false, custom: true }));
   window._tlDef = {}; cards.forEach(q => { window._tlDef[q.key] = q.w; });
