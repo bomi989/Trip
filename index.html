@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v301</title><!-- v332 -->
+<title>나의 여행 지도 · v302</title><!-- v333 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -11226,7 +11226,7 @@ function _budgetHTML(card, v) {
   };
   const mxOf = O => Math.max.apply(null, Object.keys(O).map(k => Math.max(O[k].max || 0, O[k].act || 0)).concat([1]));
   const HC = 'padding:4px 14px 4px 4px;font-size:11px;color:var(--fg2);';
-  const GW = 'display:grid;grid-template-columns:minmax(70px,1fr) max-content max-content max-content;';
+  const GW = 'display:grid;grid-template-columns:2fr 1fr 1fr 1fr;';
   const head = t => '<div style="font-size:13px;font-weight:800;margin:16px 0 4px">' + t + '</div><div style="' + GW + '"><div style="' + HC + '">구분</div><div style="' + HC + '">예산(범위)</div><div style="' + HC + '">실제</div><div style="' + HC + 'padding-right:4px">비교</div>';
   const T = B.T, st = _status(T);
   const pct = T.max ? Math.min(100, Math.round(T.act / T.max * 100)) : 0;
