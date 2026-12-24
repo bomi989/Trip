@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v300</title><!-- v331 -->
+<title>나의 여행 지도 · v301</title><!-- v332 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -13645,6 +13645,8 @@ function _tlReset(k) { const c = _tlCfg(_v2ctx.v); if (c.c[k]) { delete c.c[k].t
 function _tlAdd() { const c = _tlCfg(_v2ctx.v); c.u.push({ id: 'u' + Date.now().toString(36), t: '', b: '', w: 3, h: 1 }); _tlSave(); _renderV2(true); }
 function _tlText(k, part, el) { const c = _tlCfg(_v2ctx.v); const txt = String(el.innerText || '').replace(/ /g, ' ').replace(/\n+$/, ''); const u = c.u.find(q => q.id === k); const t = u || (c.c[k] = c.c[k] || {}); if (part === 't') t.t = txt.replace(/\s*\n\s*/g, ' ').trim(); else t.b = txt.split('\n').map(x => x.replace(/^\s*[•·▪-]\s+/, '').trimEnd()).filter(x => x.trim()).join('\n'); _tlSave(); }
 function _tlUL(txt, ed) { const ls = String(txt || '').split('\n').map(x => x.replace(/^\s*[•·▪-]\s+/, '')).filter(x => x.trim()); if (!ls.length && ed) ls.push(''); return '<ul style="margin:0;padding-left:34px;font-size:12.5px;line-height:1.65;color:var(--fg2)">' + ls.map(x => '<li>' + (x ? _esc2(x) : '<br>') + '</li>').join('') + '</ul>'; }
+// 시차·전압·긴급연락처: 첫 줄은 제목 모양(굵게 14px), 나머지는 글머리 목록
+function _tlHeadUL(txt) { const ls = String(txt || '').split('\n').map(x => x.replace(/^\s*[•·▪-]\s+/, '')).filter(x => x.trim()); const f = ls.shift(); return '<div style="padding-left:18px"><div style="font-size:14px;font-weight:800;color:var(--fg);line-height:1.6">' + _esc2(f) + '</div>' + (ls.length ? '<ul style="margin:4px 0 0;padding-left:16px;font-size:12.5px;line-height:1.65;color:var(--fg2)">' + ls.map(x => '<li>' + _esc2(x) + '</li>').join('') + '</ul>' : '') + '</div>'; }
 function _tlEnsure(el) { if (!el.querySelector('li')) el.innerHTML = _tlUL('', true); }
 function _toolsHTML(card, v) {
   const c = _toolCountry(card), D = _CTRY[c.name], cur = _curLocal(card);
@@ -13685,7 +13687,7 @@ function _toolsHTML(card, v) {
     const bodyOv = q.custom ? q.body : x.b;
     const edT = (ed && q.custom) ? ' contenteditable="true" data-ph="제목" onblur="_tlText(\'' + q.key + '\',\'t\',this)"' : '';
     let body;
-    if (q.custom || bodyOv != null) body = '<div' + (ed ? ' contenteditable="true" onfocus="_tlEnsure(this)" onblur="_tlText(\'' + q.key + '\',\'b\',this)"' : '') + ' style="min-height:1.6em' + (ed ? ';outline:1px dashed var(--accent);border-radius:6px;padding:2px 4px' : '') + '">' + _tlUL(bodyOv || '', ed) + '</div>';
+    if (q.custom || bodyOv != null) body = '<div' + (ed ? ' contenteditable="true" onfocus="_tlEnsure(this)" onblur="_tlText(\'' + q.key + '\',\'b\',this)"' : '') + ' style="min-height:1.6em' + (ed ? ';outline:1px dashed var(--accent);border-radius:6px;padding:2px 4px' : '') + '">' + ((!q.custom && ['tz', 'pw', 'em'].includes(q.key) && String(bodyOv || '').trim()) ? _tlHeadUL(bodyOv) : _tlUL(bodyOv || '', ed)) + '</div>';
     else body = (ed && !q.dyn) ? '<div contenteditable="true" onblur="_tlText(\'' + q.key + '\',\'b\',this)" style="outline:1px dashed var(--accent);border-radius:6px;padding:2px 4px">' + q.body + '</div>' : q.body;
     const ov = !q.custom && (x.t != null || x.b != null);
     h += '<div class="stcard tlc w' + w + ' hh' + hh + '" style="' + (hid ? 'opacity:.4;' : '') + '"><div class="stt"><span' + edT + '>' + _esc2(title || (ed ? '' : '새 카드')) + '</span></div>' + body +
