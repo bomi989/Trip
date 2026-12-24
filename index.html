@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v304</title><!-- v335 -->
+<title>나의 여행 지도 · v305</title><!-- v336 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -11807,12 +11807,12 @@ function _v2ce(kind, i, j, key, txt) {
   if (key === 'depart' || key === 'arrive' || key === 'dur') _renderV2(true);
 }
 function _v2peopleSet(d) { const v = _v2ctx.v; v.people = Math.max(1, Math.min(20, (v.people || 1) + d)); _v2save(); _renderV2(true); }
-function _v2lOptAdd(i) { _v2ctx.v.legs[i].options.push({ airline: '새 항공편', depart: '', arrive: '', dur: '', cost: null, date: '', memo: '' }); _v2save(); _renderV2(true); }
+function _v2lOptAdd(i) { _v2ctx.v.legs[i].options.push({ airline: '', depart: '', arrive: '', dur: '', cost: null, date: '', memo: '' }); _v2save(); _renderV2(true); }
 function _v2lOptDel(i, j) { const v = _v2ctx.v, l = v.legs[i]; if (l.options.length <= 1) { _v2legDel(i); return; } l.options.splice(j, 1); v.picks = v.picks || {}; if ((v.picks['l' + i] || 0) >= l.options.length) v.picks['l' + i] = 0; _v2save(); _renderV2(true); }
 function _v2legDel(i) { const v = _v2ctx.v; v.legs.splice(i, 1); const pk = v.picks || {}; Object.keys(pk).filter(k => /^l\d+$/.test(k)).forEach(k => delete pk[k]); _v2save(); _renderV2(true); }
-function _v2sAdd() { const v = _v2ctx.v; v.stays = v.stays || []; v.stays.push({ area: '새 지역', nights: 1, options: [{ name: '새 숙소', cost: null, date: '', feat: '', memo: '' }] }); _v2save(); _renderV2(true); }
+function _v2sAdd() { const v = _v2ctx.v; v.stays = v.stays || []; v.stays.push({ area: '새 지역', nights: 1, options: [{ name: '', cost: null, date: '', feat: '', memo: '' }] }); _v2save(); _renderV2(true); }
 function _v2sDel(i) { const v = _v2ctx.v; v.stays.splice(i, 1); const pk = v.picks || {}; Object.keys(pk).filter(k => /^s\d+$/.test(k)).forEach(k => delete pk[k]); _v2save(); _renderV2(true); }
-function _v2oAdd(i) { _v2ctx.v.stays[i].options.push({ name: '새 숙소', cost: null, date: '', feat: '', memo: '' }); _v2save(); _renderV2(true); }
+function _v2oAdd(i) { _v2ctx.v.stays[i].options.push({ name: '', cost: null, date: '', feat: '', memo: '' }); _v2save(); _renderV2(true); }
 function _v2oDel(i, j) { const v = _v2ctx.v, s = v.stays[i]; if (s.options.length <= 1) { _v2sDel(i); return; } s.options.splice(j, 1); v.picks = v.picks || {}; if ((v.picks['s' + i] || 0) >= s.options.length) v.picks['s' + i] = 0; _v2save(); _renderV2(true); }
 function _v2infoAdd() { const v = _v2ctx.v; v.info = v.info || []; v.info.push('새 카드: 내용을 입력하세요'); _v2save(); _renderV2(true); }
 
@@ -11861,7 +11861,7 @@ function _v2legAdd() {
 function _v2legAddType(k) {
   const m = document.getElementById('v2-leg-ask'); if (m) m.remove();
   const v = _v2ctx.v; v.legs = v.legs || [];
-  v.legs.push({ title: k === 'go' ? '가는 편' : k === 'back' ? '오는 편' : '중간 이동 편', route: '', rf: k === 'go' ? 'ICN' : '', rt: k === 'back' ? 'ICN' : '', options: [{ airline: '새 항공편', depart: '', arrive: '', dur: '', cost: null, date: '', memo: '' }] });
+  v.legs.push({ title: k === 'go' ? '가는 편' : k === 'back' ? '오는 편' : '중간 이동 편', route: '', rf: k === 'go' ? 'ICN' : '', rt: k === 'back' ? 'ICN' : '', options: [{ airline: '', depart: '', arrive: '', dur: '', cost: null, date: '', memo: '' }] });
   _v2save(); _renderV2(true);
 }
 // 항공권 카드와 숙소 카드는 같은 줄끼리 높이를 큰 쪽에 맞춘다
