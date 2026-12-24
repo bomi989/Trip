@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v294</title><!-- v325 -->
+<title>나의 여행 지도 · v295</title><!-- v326 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -11510,7 +11510,7 @@ function _v2bulkFx() {
 }
 function _fxBoxHTML(v, saved) {
   const used = [...new Set(v.days.flatMap(d => d.items.map(i => i.cur).filter(Boolean)))];
-  const sec = body => '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">💱 환율</div><div style="padding:9px 13px;border:1px solid var(--border);border-radius:10px;background:var(--bg3)">' + body + '</div></div>';
+  const sec = body => '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">✳️ 환율</div><div style="padding:9px 13px;border:1px solid var(--border);border-radius:10px;background:var(--bg3)">' + body + '</div></div>';
   const bulk = saved ? _fxBulkHTML(v, _v2ctx.card) : '';
   if (!used.length) return '';
   let h = '';
