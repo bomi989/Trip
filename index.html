@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v299</title><!-- v330 -->
+<title>나의 여행 지도 · v300</title><!-- v331 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -11883,7 +11883,7 @@ function _legCard(l, i, o, j, on, act) {
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:13.5px;font-weight:800"><span style="display:inline-block;width:1.6em">🛫</span>' + (o.segs && o.segs.length > 1 ? _esc2(o.airline || '') : _ce('L', i, j, 'airline', o.airline, '항공사·편명')) + ' ' + (_ED() ? (o.segs && o.segs.length > 1 ? _eBtn('직항으로', '_v2viaOff(' + i + ',' + j + ')') : _eBtn('경유로 바꾸기', '_v2viaOn(' + i + ',' + j + ')')) : '<span style="font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:' + (o.segs && o.segs.length > 1 ? 'rgba(245,158,11,.18);color:#f59e0b' : 'rgba(34,197,94,.15);color:#22c55e') + '">' + (o.segs && o.segs.length > 1 ? '경유 ' + (o.segs.length - 1) + '회' : '직항') + '</span>') + '</span>' + (_ED() ? _eBtn('🗑', '_v2lOptDel(' + i + ',' + j + ')', true) : _pill(on, on ? '✔ 선택됨' : '선택')) + '</div>' +
     (o.segs && o.segs.length > 1 ? _segHTML(i, j, o) : '<div style="display:flex;align-items:center;gap:10px;margin:12px 0 8px">' + t(o.depart, from, 'depart') + '<div style="flex:1;position:relative;height:2px;background:var(--border)"><span style="position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--bg2);padding:0 6px;font-size:13px">✈️</span>' + (dur ? '<span style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:10.5px;color:var(--fg2);white-space:nowrap">' + _esc2(dur) + '</span>' : '') + '</div>' + t(o.arrive, to + (_pl > 0 ? ' <span style="color:#f59e0b">+' + _pl + '일</span>' : ''), 'arrive') + '</div>') +
     '<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px"><span style="font-size:11px;color:var(--fg2);font-weight:700">1인 편도</span><div style="display:flex;flex-direction:column;align-items:flex-end"><span style="font-size:15px;font-weight:800;color:var(--accent)">' + (_ED() ? _costIn('L', i, j, o) : (_v2ctx.mode === 'saved' ? _priceIn(on && (act || {})['flight' + i] ? (parseInt((act || {})['flight' + i].krw) || 0) : _optMid(o), '_v2priceSet(\'F\',' + i + ',' + j + ',this.value)') : (o.cost ? _wonR(o.cost[0], o.cost[1]) : '금액 미입력'))) + '</span></div></div>' +
-    _rowTxt('✨', 'L', i, j, 'memo', o.memo, '메모', null, '1.8em') + '</div>';
+    _rowTxt('✨', 'L', i, j, 'memo', o.memo, '메모') + '</div>';
 }
 function _stayCard(s, i, o, j, on, act, ppl) {
   const n = s.nights || 1, rooms = o.rooms || 1;
@@ -11891,12 +11891,12 @@ function _stayCard(s, i, o, j, on, act, ppl) {
   const tm = _stayTimes(o, '');
   const mid = cost ? (cost[0] + cost[1]) / 2 * n / ppl : 0;
   const priceH = _ED() ? _priceIn(mid, '_v2costSet(\'S\',' + i + ',' + j + ',this.value)') : (_v2ctx.mode !== 'saved' ? (cost ? _wonF(cost[0] * n / ppl, cost[1] * n / ppl) : '-') : _priceIn(on && act['stay' + i] ? (parseInt(act['stay' + i].krw) || 0) : mid, '_v2priceSet(\'S\',' + i + ',' + j + ',this.value)'));
-  const tline = (lab, key, val) => '<div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="font-size:11px;color:var(--fg2);font-weight:700">' + lab + '</span><span style="font-size:15px;font-weight:800">' + (_ED() ? _timeSel('_v2ce(\'S\',' + i + ',' + j + ',\'' + key + '\',_tsv(this))', val) : _esc2(val || '--:--')) + '</span></div>';
+  const tline = (lab, key, val) => '<div style="text-align:center;min-width:62px"><div style="font-size:17px;font-weight:800">' + (_ED() ? _timeSel('_v2ce(\'S\',' + i + ',' + j + ',\'' + key + '\',_tsv(this))', val) : _esc2(val || '--:--')) + '</div><div style="font-size:11.5px;color:var(--fg2);font-weight:700">' + lab + '</div></div>';
   return '<div class="v2opt" ' + (_ED() ? '' : 'onclick="_v2pick(\'s' + i + '\',' + j + ')"') + ' style="' + _cardBox(on) + '">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-size:14px;font-weight:800"><span style="display:inline-block;width:1.6em">🏨</span>' + _ce('S', i, j, 'name', o.name, '숙소 이름') + '</span>' + (_ED() ? _eBtn('🗑', '_v2oDel(' + i + ',' + j + ')', true) : _pill(on, on ? '✔ 선택됨' : '선택')) + '</div>' +
+    '<div style="display:flex;align-items:center;gap:10px;margin:12px 0 8px">' + tline('체크인', 'checkinTime', tm.ci) + '<div style="flex:1;position:relative;height:2px;background:var(--border)"><span style="position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--bg2);padding:0 6px;font-size:13px">🌙</span><span style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:10.5px;color:var(--fg2);white-space:nowrap">' + n + '박</span></div>' + tline('체크아웃', 'checkoutTime', tm.co) + '</div>' +
     '<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px"><span style="font-size:11px;color:var(--fg2);font-weight:700">' + n + '박 · 1인</span><span style="font-size:15px;font-weight:800;color:var(--accent)">' + priceH + '</span></div>' +
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin-top:10px">' + tline('체크인', 'checkinTime', tm.ci) + tline('체크아웃', 'checkoutTime', tm.co) + '</div>' +
-    _rowTxt('✨', 'S', i, j, 'feat', o.feat, '특징 (예: 역 도보 1분 · 조식 포함)', 'var(--fg)', '1.87em') +
+    _rowTxt('✨', 'S', i, j, 'feat', o.feat, '특징 (예: 역 도보 1분 · 조식 포함)', 'var(--fg)') +
     '</div>';
 }
 function _pplBtn(t, d) { return '<button onclick="_v2peopleSet(' + d + ')" style="width:26px;height:24px;padding:0;border-radius:7px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;font-weight:700;line-height:1;cursor:pointer;font-family:inherit">' + t + '</button>'; }
