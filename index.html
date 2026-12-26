@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v305</title><!-- v336 -->
+<title>나의 여행 지도 · v306</title><!-- v337 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -1761,6 +1761,7 @@ body {
   <div class="nav-tab" data-page="plan" onclick="showPage('plan')">Plan</div>
   <div class="nav-tab" data-page="stats" onclick="showPage('stats')">Stats</div>
   <div class="nav-tab" data-page="recommend" onclick="showPage('recommend')">Discover</div>
+  <div class="nav-tab" data-page="country" onclick="showPage('country')">Country</div>
   <div class="nav-tab" data-page="tags" onclick="showPage('tags')">Tags</div>
 </div>
 
@@ -1856,6 +1857,7 @@ body {
 
 <!-- 태그 관리 페이지 -->
 <div class="gallery-page" id="stats-page"><div style="padding:0 0 80px"><div id="stats-body"></div></div></div>
+<div id="cg-page"></div>
 <div class="gallery-page" id="tags-page">
   <div style="padding:0 0 80px;">
     <div class="rec-section-title" style="display:flex;align-items:center;justify-content:space-between;">
@@ -7405,6 +7407,7 @@ function showPage(page) {
   const recPage = document.getElementById('recommend-page');
   const tagsPage = document.getElementById('tags-page');
   const statsPage = document.getElementById('stats-page');
+  const cgPage = document.getElementById('cg-page'); if (cgPage) cgPage.classList.remove('active');
   statsPage.classList.remove('active');
   mapPage.style.display = 'none';
   galleryPage.classList.remove('active');
@@ -7425,6 +7428,9 @@ function showPage(page) {
   } else if (page === 'tags') {
     tagsPage.classList.add('active');
     renderTagManager();
+  } else if (page === 'country') {
+    cgPage.classList.add('active');
+    renderCountryPage();
   } else {
     recPage.classList.add('active');
     renderRecPage();
@@ -13110,7 +13116,7 @@ function _planTabHTML(card, v, mode, act) {
     h += '<div style="margin:0 0 18px"><div class="v2lab" style="margin-bottom:6px">✴️ 여행기간</div><input type="text" id="ci-dates" placeholder="예: 2027-03-15 ~ 2027-03-18" value="' + _esc2(auto || it.dates || '') + '"' + (auto ? ' readonly title="카드의 출발일·귀국일을 따라가요"' : '') + ' style="' + _ui + '"></div>';
   }
   h += _fxBoxHTML(v, saved);
-  if (saved) { const _lb = _cardLinkBar(card, 'top', true); h += _lb || _cardLinkEditor(card); }
+  if (saved) { h += _cgLinkHTML(card); const _lb = _cardLinkBar(card, 'top', true); h += _lb || _cardLinkEditor(card); }
   h += '<div class="v2lab" style="margin:0 0 6px">🧭 이동 경로</div><div class="v2-mapchips">' + v.days.map((d, i) => '<span class="v2-mapchip" onclick="_v2mapSet(' + i + ')" style="' + _mapChipCss(!_v2dayAll && i === _v2mapDay) + '">DAY ' + d.day + '</span>').join('') + '<span class="v2-mapchip" onclick="_v2dayTab(-1)" style="' + _mapChipCss(_v2dayAll) + '">전체</span></div>' +
     '<div id="v2-map" class="v2mapbox">' + _v2MapInner() + '</div>' + (saved ? '<div style="margin:18px 0 0"><div class="v2lab" style="margin-bottom:6px">🗺️ 구글 지도 링크</div><input type="url" id="ci-map-link" placeholder="https://maps.google.com/..." value="' + _esc2(it.mapLink || '') + '" style="width:100%;padding:10px 13px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:15px;box-sizing:border-box;font-family:inherit"></div>' : '');
   const all = v.days.flatMap(d => d.items); const need = all.filter(i => !i.time || !i.cost).length;
@@ -13876,4 +13882,214 @@ function _fxCalc(side) {
 </body>
 </html>
 
+<style>
+#cg-page{display:none;max-width:1400px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 60px;box-sizing:border-box}#cg-page.active{display:block}
+.cgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.cgc{border-radius:16px;overflow:hidden;border:1px solid var(--border);background:var(--bg2);cursor:pointer;text-align:left;padding:0;font-family:inherit;color:var(--fg)}
+.cgc svg{display:block;width:100%;height:130px}.cgc>div{padding:13px 15px 15px}.cgc b{font-size:20px}.cgc p{margin:5px 0 0;font-size:13.5px;line-height:1.5;color:var(--fg2)}
+.cgb{padding:10px 15px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-block;box-sizing:border-box}
+.cgb.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.cgin{width:100%;box-sizing:border-box;padding:10px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:16px;font-family:inherit;line-height:1.5}
+.cgt{font-size:14px;font-weight:800;margin:16px 0 6px}
+#cg-view{color-scheme:light dark;--b:light-dark(#fff,#15182b);--i:light-dark(#241f3a,#f1eefb);--s:light-dark(#5a5570,#b9b4d0);--sky:light-dark(#a9dcd8,#1f2a52);--me:light-dark(#ffe27a,#5b4a12);--r:light-dark(#c8272f,#ff8a84);--l:light-dark(#ddd9e6,#363a58);--pk:light-dark(#ffd3cb,#4b2a3c);
+position:fixed;inset:0;z-index:99990;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--b);color:var(--i);font:16px/1.65 "IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+#cg-view *{box-sizing:border-box;min-width:0}#cg-view .w{max-width:1080px;margin:auto;padding:0 18px}
+#cg-view section{padding:44px 0}#cg-view h1,#cg-view h2,#cg-view .big{font-family:"Black Han Sans","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.12;margin:0;color:var(--i)}
+#cg-view h1{font-size:clamp(42px,12vw,84px)}#cg-view h2{font-size:32px;margin-bottom:8px}#cg-view h3{font-size:18px;line-height:1.4;margin:0 0 4px;color:var(--i)}#cg-view p{margin:0}#cg-view a{color:var(--r);text-underline-offset:3px}
+#cg-view .lead{color:var(--s);max-width:38em;margin-bottom:22px}#cg-view .src{font-size:13px;display:block;margin-top:6px;color:var(--s)}#cg-view .src a{display:inline-block;padding:3px 0}
+#cg-view .bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:var(--sky)}
+#cg-view button{font-family:inherit;font-size:14px;font-weight:700;color:var(--i);background:var(--b);border:1px solid var(--l);border-radius:10px;padding:9px 13px;cursor:pointer;min-height:42px}
+#cg-view .stg{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:4;display:grid;grid-template-columns:repeat(3,1fr);background:var(--b);border-bottom:2px solid var(--i)}
+#cg-view .stg button{border:0;border-radius:0;background:none;font-size:16px;min-height:50px;color:var(--s)}#cg-view .stg button[aria-selected=true]{background:var(--i);color:var(--b)}
+#cg-view .ck{display:grid;grid-template-columns:32px 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--l);cursor:pointer}#cg-view .ck input{width:24px;height:24px;margin:2px 0 0;padding:0;accent-color:var(--r)}#cg-view .ck b{display:block}#cg-view .ck span{color:var(--s);font-size:15px}
+#cg-view .go{background:var(--i);color:var(--b);border-color:var(--i)}#cg-view .none{color:var(--s)}
+#cg-view .hd{background:var(--sky);padding-top:18px;overflow:hidden}#cg-view .hd .w{display:grid;gap:22px}#cg-view .hd svg{display:block;width:100%;height:230px}
+#cg-view .q{font-size:20px;font-weight:700;line-height:1.45;margin-top:10px;max-width:24em}#cg-view .mine{background:var(--me);padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#cg-view .fx{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--i)}#cg-view .fx>div{padding:16px 10px 16px 0;border-bottom:1px solid var(--l)}#cg-view .fx .big{font-size:28px;display:block}#cg-view .fx b{font-size:14px}#cg-view .fx p{font-size:14px;color:var(--s);line-height:1.5}
+#cg-view .tr{display:grid;gap:26px;margin-top:28px}#cg-view .imp{background:var(--pk)}#cg-view .imp .src,#cg-view .imp .lead,#cg-view .pl .src,#cg-view .pl .lead{color:var(--i)}
+#cg-view .grp{margin-top:28px}#cg-view .grp>h3{font-size:20px;border-bottom:2px solid var(--i);padding-bottom:6px}
+#cg-view .r{display:grid;gap:8px;padding:18px 0;border-bottom:1px solid light-dark(#24203a30,#ffffff28)}#cg-view .r .m{font-weight:700;font-size:17px;line-height:1.7}
+#cg-view textarea,#cg-view input,#cg-view select{width:100%;font-size:16px;line-height:1.5;font-family:inherit;color:var(--i);background:var(--b);border:1px solid var(--l);border-radius:10px;padding:10px}
+#cg-view ol.tl{list-style:none;margin:0;padding:0;border-left:4px solid var(--r)}#cg-view .tl li{padding:0 0 20px 20px;position:relative}#cg-view .tl li:last-child{padding-bottom:0}#cg-view .tl li::before{content:"";position:absolute;left:-10px;top:7px;width:16px;height:16px;border-radius:50%;background:var(--b);border:4px solid var(--r)}#cg-view .tl .big{font-size:24px;display:block}
+#cg-view .pl{background:var(--sky)}#cg-view .pg{display:grid;gap:26px;margin-top:20px}#cg-view .pg>div{border-top:2px solid var(--i);padding-top:12px}
+#cg-view .ask{margin:0;padding:0;list-style:none}#cg-view .ask li{padding:14px 0;border-bottom:1px solid var(--l)}#cg-view .ask b{display:block}#cg-view .ask span{color:var(--s);font-size:15px}
+@media(min-width:820px){#cg-view .hd .w{grid-template-columns:1fr 1.1fr;align-items:end}#cg-view .hd .t{padding-bottom:44px}#cg-view .hd svg{height:330px}#cg-view .fx{grid-template-columns:repeat(4,1fr)}#cg-view .tr{grid-template-columns:1fr 1fr;gap:30px 44px}#cg-view .r{grid-template-columns:300px 1fr;gap:34px}#cg-view .tl li{display:grid;grid-template-columns:110px 1fr;gap:14px}#cg-view .pg{grid-template-columns:1fr 1fr 1fr;gap:34px}}
+</style>
+<script>/* 나라별 깊이 읽기 (countryGuides 컬렉션, 내가 생성한 나라만 표시) */
+const _CG_G = ['사람과 도시', '좋았던 것', '아쉬웠던 것', '다음에 갈 때 참고'];
+const _CG_SC = ['apartments', 'oldtown', 'temple', 'sea', 'mountain', 'desert'];
+let _cgDocs = {}, _cgCur = null, _cgEd = false, _cgSub = false, _cgStage = 0;
+const _CG_ST = ['가기 전', '여행 중', '다녀와서'];
+// 여행 날짜로 처음 열 단계를 고른다: 여행 중이면 1, 다녀온 곳이 있으면 2, 아니면 0
+function _cgAuto(c) {
+  const iso = t => { const m = String(t || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : ''; };
+  const n = new Date(), T = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); let done = false, now = false;
+  _cgCards(c).forEach(k => { const td = travelDates[k] || {}, a = iso(td.start), b = iso(td.end) || a, p = _findPlace(x => x.name === k) || {}; if (a && a <= T && T <= b) now = true; else if ((b && b < T) || td.done === 'done' || td.done === true || (td.done === undefined && p.done)) done = true; });
+  return now ? 1 : done ? 2 : 0;
+}
+const _cgE = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const _cgA = x => Array.isArray(x) ? x : [];
+const _cgBare = r => String(r || '').replace(/^[^\p{L}]+/u, '').trim();
+function _cgSrc(a) {
+  const L = _cgA(a).map(x => Array.isArray(x) ? { name: x[0], url: x[1] } : x).filter(x => x && /^https?:\/\//i.test(x.url || ''));
+  return L.length ? '<span class="src">출처: ' + L.map(x => '<a href="' + _cgE(x.url) + '" target="_blank" rel="noopener noreferrer">' + _cgE(x.name || '링크') + '</a>').join(', ') + '</span>' : '';
+}
+function _cgPic(g) {
+  const D = ['#f6a9a0', '#f8d67e', '#9fd3b4', '#b9aee0', '#f4b6cf'], c = D.map((d, i) => /^#[0-9a-f]{6}$/i.test(_cgA(g.colors)[i] || '') ? g.colors[i] : d);
+  const R = (x, y, w, h, f, o) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + f + '"' + (o || '') + '/>', P = (d, f) => '<path d="' + d + '" fill="' + f + '"/>', C = (x, y, r, f) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"/>';
+  const win = (x, y, w, h, nx, ny, s) => { let o = ''; const gw = w / nx, gh = h / ny; for (let a = 0; a < ny; a++) for (let b = 0; b < nx; b++) o += R((x + b * gw + gw * .18).toFixed(1), (y + a * gh + gh * .2).toFixed(1), (gw * .64).toFixed(1), (gh * .6).toFixed(1), (a * 3 + b * 5 + s) % 7 < 2 ? '#5d7f9c' : '#ffffff'); return o; };
+  const sc = _CG_SC.includes(g.scene) ? g.scene : 'oldtown'; let h = '';
+  if (sc === 'apartments') [78, 100, 62, 90, 70].forEach((p, i) => { const H = p * 3.1, x = 8 + i * 118; h += R(x, 330 - H, 110, H, c[i]) + win(x + 6, 336 - H, 98, H, 3, Math.round(p / 9), i * 2); });
+  if (sc === 'oldtown') [150, 190, 165, 205, 145].forEach((H, i) => { const x = 8 + i * 118; h += P('M' + x + ' ' + (330 - H) + 'l55 -62l55 62z', '#8a4a3c') + R(x, 330 - H, 110, H, c[i]) + win(x + 10, 340 - H, 90, H - 70, 2, 2, i) + '<path d="M' + (x + 38) + ' 330v-36a17 17 0 0 1 34 0v36z" fill="#5a3b46"/>'; });
+  if (sc === 'temple') { h += C(490, 80, 42, c[1]) + P('M0 330V240Q150 170 300 235T600 215V330z', c[2]); [[130, 200], [160, 150], [190, 100]].forEach((a, i) => { h += R(a[0] + 40, a[1] + 28, 340 - a[0] * 2 + 180, 52, i % 2 ? c[4] : c[0]) + P('M' + a[0] + ' ' + (a[1] + 30) + 'Q' + (a[0] + 50) + ' ' + (a[1] + 20) + ' ' + (a[0] + 70) + ' ' + a[1] + 'H' + (530 - a[0]) + 'Q' + (550 - a[0]) + ' ' + (a[1] + 20) + ' ' + (600 - a[0]) + ' ' + (a[1] + 30) + 'z', '#5a3b46'); }); h += R(150, 280, 300, 50, c[3]) + '<path d="M275 330v-34a25 25 0 0 1 50 0v34z" fill="#5a3b46"/>' + R(296, 74, 8, 30, '#5a3b46'); }
+  if (sc === 'sea') h += C(450, 90, 46, c[1]) + P('M0 330V190H600V330z', c[2]) + P('M0 330V232Q50 212 100 232T200 232T300 232T400 232T500 232T600 232V330z', c[3]) + P('M0 330V285Q180 240 360 290T600 300V330z', c[1]) + '<path d="M150 296Q160 210 138 130" stroke="#7a5540" stroke-width="12" fill="none"/>' + [[-70, 20], [-55, -35], [10, -55], [70, -25], [72, 25]].map(a => P('M138 130Q' + (138 + a[0] * .5) + ' ' + (105 + a[1] * .5) + ' ' + (138 + a[0]) + ' ' + (130 + a[1]) + 'Q' + (138 + a[0] * .4) + ' ' + (130 + a[1] * .3) + ' 138 130z', '#3f8f6b')).join('') + P('M390 214h90l-16 24h-58z', c[0]) + P('M432 208V140l44 68z', '#ffffff');
+  if (sc === 'mountain') h += C(120, 80, 40, c[1]) + P('M60 330L250 90L430 330z', c[3]) + P('M250 90l-42 54l24 -8l18 18l20 -18l20 8z', '#ffffff') + P('M280 330L450 130L620 330z', c[4]) + P('M450 130l-32 38l20 -4l12 12l16 -12l18 4z', '#ffffff') + P('M0 330V280Q160 230 320 280T600 270V330z', c[2]) + [60, 110, 500, 550].map(x => P('M' + x + ' 230l26 70h-52z', '#3f8f6b')).join('') + R(270, 262, 60, 44, c[0]) + P('M260 264l40 -32l40 32z', '#8a4a3c');
+  if (sc === 'desert') h += C(460, 90, 50, c[0]) + P('M150 330L290 120L430 330z', c[1]) + P('M290 120L430 330H320z', '#c99b55') + P('M20 330L120 190L220 330z', c[4]) + P('M0 330V290Q150 230 320 285T600 265V330z', c[2]) + P('M0 330V312Q220 275 600 310V330z', c[1]);
+  return '<svg viewBox="0 0 600 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + h + '</svg>';
+}
+function _cgCards(country) {
+  const seen = {}, out = []; [...(_customPlaces || []), ...(travelData || [])].forEach(d => { if (d && d.name && !seen[d.name] && _cgBare(d.region) === country) { seen[d.name] = 1; out.push(d.name); } }); return out;
+}
+function _cgCountries() {
+  const m = {}; [...(_customPlaces || []), ...(travelData || [])].forEach(d => { const n = _cgBare(d && d.region); if (!n) return; const td = travelDates[d.name] || {}, dn = td.done !== undefined ? (td.done === 'done' || td.done === true) : !!d.done; const o = m[n] = m[n] || { n, flag: String(d.region).slice(0, String(d.region).indexOf(n)).trim(), done: false }; if (dn) o.done = true; });
+  return Object.values(m).sort((a, b) => a.n.localeCompare(b.n, 'ko'));
+}
+function _cgLines(t) { return String(t || '').split('\n').map(x => x.replace(/^\s*[-•·*▪]+\s*/, '').trim()).filter(Boolean); }
+function _cgAutoG(t) {
+  if (/아쉬|별로|실망|불편|힘들|비싸|생각보다|더운|더움|습하|시끄|불친절|더럽/.test(t)) return _CG_G[2];
+  if (/맛있|존맛|좋|예쁘|이쁘|멋|최고|웅장|추천|친절|재밌|재미있/.test(t)) return _CG_G[1];
+  if (/입국|심사|검사|공항|물가|환전|교통|예약|유심|팁|준비|화장실|콘센트|현금/.test(t)) return _CG_G[3];
+  return _CG_G[0];
+}
+const _cgNote = t => ({ at: Date.now(), id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), text: t, group: _cgAutoG(t) });
+function _cgSave(d) { d.updatedAt = Date.now(); _cgDocs[d.country] = d; if (!_dbRef) return Promise.reject(new Error('저장소가 아직 준비되지 않았어요')); return _dbRef.collection('countryGuides').doc(_safeDocId(d.country)).set(d); }
+function _cgInit() {
+  if (window.__VIEW) { const t = document.querySelector('.nav-tab[data-page="country"]'); if (t) t.style.display = 'none'; return; }
+  if (!_dbRef) { setTimeout(_cgInit, 500); return; } if (_cgSub) return; _cgSub = true;
+  _dbRef.collection('countryGuides').onSnapshot(s => { _cgDocs = {}; (s.docs || []).forEach(x => { const d = x.data(); if (d && d.country && d.g) _cgDocs[d.country] = d; }); if (_currentPage === 'country') renderCountryPage(); });
+}
+function renderCountryPage() {
+  const el = document.getElementById('cg-page'); if (!el) return;
+  const L = Object.values(_cgDocs).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  el.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px"><b style="font-size:20px">나라 깊이 읽기</b><button class="cgb p" onclick="_cgOpenMake()">＋ 생성하기</button></div>' +
+    (L.length ? '<div class="cgl">' + L.map(d => '<button class="cgc" data-c="' + _cgE(d.country) + '" onclick="_cgOpen(this.dataset.c)"><div style="background:#a9dcd8;padding:0">' + _cgPic(d.g) + '</div><div><b>' + _cgE((d.flag ? d.flag + ' ' : '') + d.country) + '</b><p>' + _cgE(d.oneLine || d.g.question || '') + '</p><p>' + _CG_ST[_cgAuto(d.country)] + ', 기록 ' + _cgA(d.notes).length + '개</p></div></button>').join('') + '</div>'
+      : '<div style="padding:44px 20px;text-align:center;border:1px dashed var(--border);border-radius:16px;color:var(--fg2);line-height:1.7">아직 만든 나라가 없어요.<br>가기 전에 만들어 두면 배경지식과 볼 것, 먹을 것을 미리 볼 수 있어요.</div>');
+}
+function _cgOpen(c) { _cgCur = c; _cgEd = false; _cgStage = _cgAuto(c); const v = document.getElementById('cg-view') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cg-view' })); if (!document.getElementById('cg-font')) document.head.appendChild(Object.assign(document.createElement('link'), { id: 'cg-font', rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap' })); document.body.style.overflow = 'hidden'; _cgDraw(); v.scrollTop = 0; }
+function _cgClose() { const v = document.getElementById('cg-view'); if (v) v.remove(); document.body.style.overflow = ''; _cgCur = null; if (_currentPage === 'country') renderCountryPage(); }
+function _cgDraw() {
+  const v = document.getElementById('cg-view'), d = _cgDocs[_cgCur]; if (!v || !d) return; const e = _cgE, g = d.g, N = _cgA(d.notes), miss = N.filter(n => !n.why).length, top = v.scrollTop;
+  const sec = (cls, t, lead, body) => '<section class="' + cls + '"><div class="w"><h2>' + t + '</h2>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + body + '</div></section>';
+  const note = n => _cgEd ? '<div class="r"><div><textarea rows="2" data-id="' + e(n.id) + '" onchange="_cgNoteSet(this,\'text\')">' + e(n.text) + '</textarea><div style="display:flex;gap:8px;margin-top:6px"><select data-id="' + e(n.id) + '" onchange="_cgNoteSet(this,\'group\')">' + _CG_G.map(x => '<option' + (x === n.group ? ' selected' : '') + '>' + x + '</option>').join('') + '</select><button data-id="' + e(n.id) + '" onclick="_cgNoteDel(this.dataset.id)" style="flex:none">삭제</button></div></div><div><p>' + e(n.why || '') + '</p></div></div>'
+    : '<div class="r"><p class="m"><span class="mine">' + e(n.text) + '</span></p><div><p>' + (n.why ? e(n.why) : '<span style="opacity:.75">아직 조사하지 않은 메모예요.</span>') + '</p>' + _cgSrc(n.src) + '</div></div>';
+  const items = (L, k) => _cgA(L).map(x => '<div><h3>' + e(x[k]) + '</h3><p>' + e(x.text) + '</p>' + _cgSrc(x.src) + '</div>').join('');
+  const notesBy = () => _CG_G.map(G => { const L = N.filter(n => (_CG_G.includes(n.group) ? n.group : _CG_G[0]) === G); return L.length ? '<div class="grp"><h3>' + G + '</h3>' + L.map(note).join('') + '</div>' : ''; }).join('');
+  const adder = '<textarea id="cg-add" rows="3" placeholder="보고 느낀 것 (한 줄에 하나씩)" aria-label="느낀 점 추가"></textarea><button class="go" style="margin-top:8px;width:100%" onclick="_cgAdd()">기록 추가</button>';
+  const chk = d.chk || {}, ans = d.ans || {};
+  const check = (pre, L, k) => _cgA(L).map(x => { const id = pre + x[k]; return '<label class="ck"><input type="checkbox" data-k="' + e(id) + '"' + (chk[id] ? ' checked' : '') + ' onchange="_cgChk(this)"><div><b>' + e(x[k]) + '</b><span>' + e(x.text) + '</span></div></label>'; }).join('');
+  const before = () => sec('', '어떤 나라인가', e(g.lead), '<div class="fx">' + _cgA(g.facts).map(f => '<div><b>' + e(f.label) + '</b><span class="big">' + e(f.value) + '</span><p>' + e(f.note) + '</p>' + _cgSrc(f.src) + '</div>').join('') + '</div><div class="tr">' + items(g.traits, 'title') + '</div>') +
+    (_cgA(g.watch).length ? sec('imp', '주의 깊게 볼 것', '알고 가면 다르게 보이는 것들이에요.', '<div class="pg">' + items(g.watch, 'title') + '</div>') : '') +
+    (_cgA(g.eat).length ? sec('', '먹어볼 것', '', '<div class="tr" style="margin-top:14px">' + items(g.eat, 'name') + '</div>') : '') +
+    (_cgA(g.tips).length ? sec('pl', '조심할 것', '', '<div class="pg">' + items(g.tips, 'title') + '</div>') : '') +
+    (_cgA(g.timeline).length ? sec('', e(g.timelineTitle || '이 나라가 걸어온 길'), e(g.timelineLead), '<ol class="tl">' + g.timeline.map(t => '<li><span class="big">' + e(t.year) + '</span><div>' + e(t.text) + _cgSrc(t.src) + '</div></li>').join('') + '</ol>') : '') +
+    (!_cgA(g.watch).length && !_cgA(g.eat).length ? '<div class="w none" style="padding-bottom:30px">주의 깊게 볼 것과 먹어볼 것은 아직 없어요. 아래 전체 다시 생성하기를 하면 채워져요. 내 메모는 그대로 남아요.</div>' : '');
+  const during = () => sec('imp', '지금 기록하기', '떠오르는 대로 적어 두면, 다녀와서 왜 그랬는지 알아봐요.', adder + (N.length ? '<div class="grp"><h3>기록한 것 ' + N.length + '개</h3>' + (_cgEd ? N.map(note).join('') : [...N].reverse().map(n => '<div style="padding:12px 0;border-bottom:1px solid light-dark(#24203a30,#ffffff28)"><span class="mine">' + e(n.text) + '</span>' + (n.at ? '<span class="src">' + (new Date(n.at).getMonth() + 1) + '월 ' + new Date(n.at).getDate() + '일</span>' : '') + '</div>').join('')) + '</div>' : '')) +
+    (_cgA(g.questions).length ? sec('', '현지에서 확인할 질문', '직접 보고 들은 답을 적어요.', g.questions.map(q => '<div style="padding:14px 0"><b>' + e(q.q) + '</b><p class="none" style="font-size:15px;margin-bottom:8px">' + e(q.hint) + '</p><textarea rows="2" data-q="' + e(q.q) + '" onchange="_cgAns(this)" placeholder="내가 본 답" aria-label="' + e(q.q) + '">' + e((ans[q.q] || {}).t || '') + '</textarea></div>').join('')) : '') +
+    (_cgA(g.watch).length ? sec('pl', '봤으면 체크', '', check('w:', g.watch, 'title')) : '') + (_cgA(g.eat).length ? sec('', '먹었으면 체크', '', check('e:', g.eat, 'name')) : '');
+  const after = () => { const Q = _cgA(g.questions), done = Q.filter(q => (ans[q.q] || {}).t), left = Q.filter(q => !(ans[q.q] || {}).t), rest = [..._cgA(g.watch).filter(x => !chk['w:' + x.title]).map(x => x.title), ..._cgA(g.eat).filter(x => !chk['e:' + x.name]).map(x => x.name)], todo = miss + done.filter(q => !ans[q.q].why).length;
+    return sec('imp', '내가 느낀 점, 왜 그럴까', '<span class="mine">노란 칸</span>은 내가 쓴 메모, 나머지는 찾아본 내용이에요.', (todo ? '<button class="go" style="width:100%" onclick="_cgOpenMake(_cgCur,true)">조사 안 한 기록 ' + todo + '개, 왜 그런지 알아보기</button>' : '') + notesBy() + '<div style="margin-top:24px">' + adder + '</div>') +
+    (done.length ? sec('', '질문에 대한 내 답', '', done.map(q => { const a = ans[q.q]; return '<div style="padding:14px 0;border-bottom:1px solid var(--l)"><h3>' + e(q.q) + '</h3><p><span class="mine">' + e(a.t) + '</span></p>' + (a.why ? '<p style="margin-top:8px">' + e(a.why) + '</p>' + _cgSrc(a.src) : '') + '</div>'; }).join('')) : '') +
+    (_cgA(g.places).length ? sec('pl', '내가 간 곳의 뒷이야기', e(g.placesLead), '<div class="pg">' + items(g.places, 'name') + '</div>') : '') +
+    (left.length || rest.length ? sec('', '다음에 가면', '아직 답을 못 찾았거나 못 해본 것들이에요.', '<ul class="ask">' + left.map(q => '<li><b>' + e(q.q) + '</b><span>' + e(q.hint) + '</span></li>').join('') + (rest.length ? '<li><b>못 보고 못 먹은 것</b><span>' + rest.map(e).join(', ') + '</span></li>' : '') + '</ul>') : ''); };
+  v.innerHTML = '<div class="bar"><button onclick="_cgClose()\" aria-label="닫기">← 목록</button><span style="flex:1"></span>' + (_cgEd ? '<button onclick="_cgDel()" style="color:var(--r)">페이지 삭제</button>' : '') + '<button onclick="_cgEd=!_cgEd;_cgDraw()">' + (_cgEd ? '편집 완료' : '편집') + '</button></div>' +
+    '<div class="hd"><div class="w"><div class="t"><h1>' + e(d.country) + '</h1><p class="q">' + e(g.question) + '</p>' + (_cgEd ? '<p style="margin-top:14px"><input value="' + e(d.oneLine || '') + '" placeholder="한 줄 총평" onchange="_cgOne(this.value)"></p>' : (d.oneLine ? '<p style="margin-top:14px;font-size:15px"><span class="mine">한 줄 총평: ' + e(d.oneLine) + '</span></p>' : '')) + '</div>' + _cgPic(g) + '</div></div>' +
+    '<div class="stg" role="tablist">' + _CG_ST.map((x, i) => '<button role="tab" aria-selected="' + (i === _cgStage) + '" onclick="_cgGo(' + i + ')">' + x + '</button>').join('') + '</div>' + [before, during, after][_cgStage]() +
+    '<div class="w" style="padding-bottom:calc(50px + env(safe-area-inset-bottom,0px));font-size:14px;color:var(--s)"><p style="margin-bottom:12px">' + e(d.at || '') + '에 AI가 찾아 정리한 내용이라 틀릴 수 있어요. 중요한 내용은 출처를 확인하세요.</p><button onclick="_cgOpenMake(_cgCur)">전체 다시 생성하기</button></div>';
+  v.scrollTop = top;
+}
+function _cgGo(i) { _cgStage = i; _cgDraw(); const v = document.getElementById('cg-view'), t = v.querySelector('.stg'), h = v.querySelector('.hd'); if (t && h) v.scrollTop = Math.min(v.scrollTop, h.offsetTop + h.offsetHeight - v.querySelector('.bar').offsetHeight); }
+function _cgChk(el) { const d = _cgDocs[_cgCur]; d.chk = d.chk || {}; if (el.checked) d.chk[el.dataset.k] = 1; else delete d.chk[el.dataset.k]; _cgPut(d); }
+function _cgAns(el) { const d = _cgDocs[_cgCur], t = el.value.trim(); d.ans = d.ans || {}; if (t) d.ans[el.dataset.q] = { t }; else delete d.ans[el.dataset.q]; _cgPut(d); }
+function _cgPut(d) { return _cgSave(d).catch(er => _showToast('⚠️ 저장 실패: ' + (er.message || er), '#ef4444')); }
+function _cgNoteSet(el, k) { const d = _cgDocs[_cgCur], n = _cgA(d.notes).find(x => x.id === el.dataset.id), t = el.value.trim(); if (!n || !t || n[k] === t) return; n[k] = t; if (k === 'text') { delete n.why; delete n.src; } _cgPut(d); if (k === 'group') _cgDraw(); }
+function _cgNoteDel(id) { const d = _cgDocs[_cgCur], n = d.notes.find(x => x.id === id); if (!n || !confirm('이 메모를 삭제할까요?\n\n' + n.text)) return; d.notes = d.notes.filter(x => x.id !== id); _cgPut(d); _cgDraw(); }
+function _cgOne(t) { const d = _cgDocs[_cgCur]; d.oneLine = t.trim(); _cgPut(d); }
+function _cgAdd() { const L = _cgLines(document.getElementById('cg-add').value), d = _cgDocs[_cgCur]; if (!L.length) return; d.notes = _cgA(d.notes).concat(L.map(_cgNote)); _cgPut(d); _cgDraw(); _showToast('메모 ' + L.length + '개를 추가했어요', '#22c55e'); }
+function _cgDel() { const c = _cgCur; if (!confirm(c + ' 페이지를 삭제할까요? 적어 둔 느낀 점도 함께 지워지고 되돌릴 수 없어요.')) return; delete _cgDocs[c]; _dbRef.collection('countryGuides').doc(_safeDocId(c)).delete(); _cgClose(); }
+
+// ── 생성하기 ──
+function _cgAnsL(c) { const a = (_cgDocs[c] || {}).ans || {}; return Object.keys(a).filter(q => a[q].t && !a[q].why); }
+function _cgPrompt(c, notes, only) {
+  const cards = _cgCards(c), pl = []; cards.forEach(k => { const v = (cityItineraries[k] || {}).v2; _cgA(v && v.days).forEach(d => _cgA(d.items).forEach(x => { if (/activity|food|cafe|shopping/.test(x.cat || '') && x.title && !pl.includes(x.title)) pl.push(x.title); })); });
+  const S = '"src":[{"name":"출처 이름","url":"https://…"}]';
+  const rule = '규칙\n- 반드시 웹 검색으로 확인하고, 통계는 가장 최근 값과 연도를 써줘. 정부 통계·공공기관·언론·백과 순으로 우선해.\n- src에는 실제로 열어 본 페이지 주소만 넣어. 주소를 지어내지 말고, 없으면 []로 둬.\n- 내 메모가 통계나 사실과 다르면 "통계는 반대예요"처럼 솔직하게 말하고, 그래도 그렇게 느낄 만한 이유를 설명해줘.\n- 이유를 못 찾았거나 개인 취향이면 지어내지 말고 그렇게 적어줘.\n- 백과사전 말투 대신 "~해요" 말투로, 한 항목은 2~4문장. "왜 그런지"를 역사·경제·생활과 연결해줘.\n- 결과는 설명 없이 ```json 코드블록 하나만. 본문 글자 안에는 큰따옴표를 쓰지 마.\n';
+  const memo = '내 메모\n' + (notes.length ? notes.map((n, i) => '[' + (i + 1) + '] ' + n.text).join('\n') : '(없음)') + '\n';
+  const nJ = '"notes":[{"n":1,"group":"' + _CG_G.join('|') + ' 중 하나","why":"왜 그런지",' + S + '}]';
+  const aL = only ? _cgAnsL(c) : [], plJ = ',"places":[{"name":"","text":"",' + S + '}]', plR = '- places는 내가 간 곳 중 이야깃거리가 있는 3~6곳. 목록이 없으면 []로 둬. 내가 가지 않은 곳을 간 것처럼 쓰지 마.\n';
+  if (only) return '너는 나라를 깊이 파고드는 여행 다큐 작가야. ' + c + '에 다녀왔어. 내가 느낀 점이 왜 그런지 알려줘.\n\n' + (cards.length ? '내 여행지: ' + cards.join(', ') + '\n' : '') + (pl.length ? '일정에 있던 곳: ' + pl.slice(0, 60).join(', ') + '\n' : '') + '\n' + memo + (aL.length ? '\n현지에서 확인한 질문과 내 답\n' + aL.map((q, i) => '[' + (i + 1) + '] ' + q + ' → ' + _cgDocs[c].ans[q].t).join('\n') + '\n' : '') + '\n' + rule + '- notes는 메모 번호마다 하나씩 빠짐없이 써줘.\n' + (aL.length ? '- answers는 질문 번호마다 내 답이 맞는지 확인하고 배경을 설명해줘.\n' : '') + plR + '\n형식\n{"country":"' + c + '",' + nJ + (aL.length ? ',"answers":[{"n":1,"why":"",' + S + '}]' : '') + plJ + '}';
+  return '너는 나라를 깊이 파고드는 여행 다큐 작가야. ' + c + '의 역사·경제·생활을 내 여행 경험과 이어서 정리해줘.\n\n' + (cards.length ? '내 여행지: ' + cards.join(', ') + '\n' : '') + (pl.length ? '일정에 있던 곳: ' + pl.slice(0, 60).join(', ') + '\n' : '') + '\n' + memo + '\n' + rule +
+    '- question은 이 나라를 꿰뚫는 질문 하나(예: 자원도 물도 모자란 섬이 어떻게 이렇게 부유해졌을까?).\n- facts는 정확히 4개(면적, 인구, 역사적 기점, 언어 등. value는 8자 안팎), traits는 6개, timeline은 6~8개, questions는 4~5개.\n- 이 글은 여행 가기 전에 읽고, 여행 중에 확인하고, 다녀와서 다시 볼 거야.\n- watch는 현지에서 주의 깊게 보면 이 나라가 보이는 것 6개(거리, 집, 사람들 행동 등 눈으로 볼 수 있는 것. 왜 눈여겨봐야 하는지 설명), eat는 먹어볼 것 6개(음식에 담긴 역사·유래), tips는 여행자가 조심할 것 3~6개(법, 예절, 사기, 안전).\n- questions는 현지에서 직접 보거나 물어봐야 답할 수 있는 질문으로 써줘.\n- traits는 전반적인 나라 특징: 경제, 정치·제도, 집과 생활, 사람 구성, 요즘 고민거리를 고루 넣어줘.\n- places는 위 여행지와 일정에 있던 곳 중 이야깃거리가 있는 3~6곳. 목록이 없으면 []로 둬. 내가 가지 않은 곳을 간 것처럼 쓰지 마.\n- notes는 메모 번호마다 하나씩 빠짐없이 써줘. 메모가 없으면 [].\n- scene은 이 나라 풍경과 가장 가까운 것 하나: apartments(고층 아파트), oldtown(유럽풍 옛 건물), temple(기와·탑), sea(해변), mountain(산), desert(사막). colors는 그 나라 거리에서 떠오르는 밝은 색 5개.\n\n형식\n{"country":"' + c + '","question":"","lead":"한 문장 소개","scene":"oldtown","colors":["#f6a9a0","#f8d67e","#9fd3b4","#b9aee0","#f4b6cf"],"facts":[{"label":"면적","value":"744㎢","note":"서울의 약 1.2배",' + S + '}],"traits":[{"title":"","text":"",' + S + '}],' + nJ + ',"timelineTitle":"","timelineLead":"","timeline":[{"year":"1965","text":"",' + S + '}],"watch":[{"title":"","text":"",' + S + '}],"eat":[{"name":"","text":"",' + S + '}],"tips":[{"title":"","text":"",' + S + '}],"places":[{"name":"","text":"",' + S + '}],"questions":[{"q":"","hint":""}]}';
+}
+function _cgOpenMake(c, only) {
+  const old = document.getElementById('cg-modal'); if (old) old.remove();
+  let dr = {}; try { dr = JSON.parse(localStorage.getItem('cgDraft') || '{}') || {}; } catch (e) {}
+  const m = document.createElement('div'); m.id = 'cg-modal'; m.dataset.c = c || ''; m.dataset.only = only ? '1' : '';
+  m.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px';
+  const all = _cgCountries(), op = f => all.filter(x => x.done === f && !_cgDocs[x.n]).map(x => '<option value="' + _cgE(x.n) + '">' + _cgE((x.flag ? x.flag + ' ' : '') + x.n) + '</option>').join('');
+  m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">' + (c ? _cgE(c) + (only ? ' 기록, 왜 그런지 알아보기' : ' 다시 생성하기') : '나라 페이지 생성하기') + '</b><button onclick="document.getElementById(\'cg-modal\').remove()" aria-label="닫기" style="background:none;border:none;color:var(--fg2);font-size:26px;cursor:pointer;padding:4px 10px">×</button></div>' +
+    (c ? '' : '<div class="cgt">나라</div><select id="cg-sel" class="cgin"><option value="">선택하세요</option><optgroup label="가본 나라">' + op(true) + '</optgroup><optgroup label="갈 나라">' + op(false) + '</optgroup><option value="__">직접 입력</option></select><input id="cg-own" class="cgin" placeholder="나라 이름" style="display:none;margin-top:8px">' +
+      '<div class="cgt">느낀 점 (여행 전이면 비워 두세요. 한 줄에 하나씩)</div><textarea id="cg-memo" class="cgin" rows="6" placeholder="- 골목이 깨끗하다&#10;- 저녁을 늦게 먹는다">' + _cgE(dr.memo || '') + '</textarea><div class="cgt">한 줄 총평 (다녀온 뒤에 적어도 돼요)</div><input id="cg-one" class="cgin" value="' + _cgE(dr.one || '') + '" placeholder="다시 가고 싶은 나라">') +
+    '<div class="cgt">1. 요청문 복사해서 AI에 붙여넣기</div><textarea id="cg-prompt" class="cgin" rows="4" readonly style="font-size:13px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="cgb p" onclick="_cgCopy()">요청문 복사</button><a class="cgb" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini 열기</a><a class="cgb" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기</a></div>' +
+    '<div class="cgt">2. AI 답변 붙여넣기</div><textarea id="cg-res" class="cgin" rows="5" placeholder="AI가 준 답변 전체를 붙여넣으세요" style="font-size:16px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><button class="cgb p" onclick="_cgApply()">' + (only ? '기록에 넣기' : '페이지 만들기') + '</button>' + (c ? '' : '<label class="cgb">파일 불러오기<input type="file" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="_cgFile(this)"></label>') + '</div><div id="cg-st" role="status" style="font-size:14px;line-height:1.5;margin-top:10px;color:#f59e0b"></div></div>';
+  document.body.appendChild(m);
+  if (!c) {
+    const s = document.getElementById('cg-sel'), o = document.getElementById('cg-own');
+    if (dr.c) { if ([...s.options].some(x => x.value === dr.c)) s.value = dr.c; else if (!_cgDocs[dr.c]) { s.value = '__'; o.value = dr.c; } }
+    ['cg-sel', 'cg-own', 'cg-memo', 'cg-one'].forEach(i => document.getElementById(i).oninput = _cgMk);
+  }
+  _cgMk();
+}
+function _cgForm() {
+  const m = document.getElementById('cg-modal'), c0 = m.dataset.c; if (c0) { const d = _cgDocs[c0]; return { c: c0, notes: _cgA(d.notes).filter(n => !m.dataset.only || !n.why), one: d.oneLine || '', only: !!m.dataset.only }; }
+  const s = document.getElementById('cg-sel').value, o = document.getElementById('cg-own'); o.style.display = s === '__' ? '' : 'none';
+  return { c: s === '__' ? o.value.trim() : s, memo: document.getElementById('cg-memo').value, notes: _cgLines(document.getElementById('cg-memo').value).map(_cgNote), one: document.getElementById('cg-one').value.trim() };
+}
+function _cgMk() { const f = _cgForm(), p = document.getElementById('cg-prompt'); p.value = f.c ? _cgPrompt(f.c, f.notes, f.only) : ''; p.placeholder = '나라를 고르면 요청문이 만들어져요'; if (!document.getElementById('cg-modal').dataset.c) try { localStorage.setItem('cgDraft', JSON.stringify({ c: f.c, memo: f.memo, one: f.one })); } catch (e) {} }
+function _cgCopy() { if (!document.getElementById('cg-prompt').value) { document.getElementById('cg-st').textContent = '먼저 나라를 골라 주세요.'; return; } document.getElementById('cg-st').textContent = ''; _airCopy('cg-prompt'); }
+function _cgJson(t) {
+  let s = String(t || ''); const f = s.match(/```(?:json)?\s*([\s\S]*?)```/i); if (f) s = f[1]; const i = s.indexOf('{'), j = s.lastIndexOf('}'); if (i < 0 || j <= i) return null;
+  s = s.slice(i, j + 1).replace(/\s*\[cite[^\]]*\]/g, '').replace(/,\s*([}\]])/g, '$1');
+  for (const x of [s, s.replace(/[“”]/g, '"')]) try { const o = JSON.parse(x); if (o && typeof o === 'object') return o; } catch (e) {}
+  return null;
+}
+async function _cgFile(el) { const f = el.files && el.files[0]; if (!f) return; document.getElementById('cg-res').value = await f.text(); el.value = ''; _cgApply(); }
+async function _cgApply() {
+  const st = document.getElementById('cg-st'), f = _cgForm(), o = _cgJson(document.getElementById('cg-res').value);
+  if (!o) { st.textContent = 'AI 답변을 읽지 못했어요. ```json 부터 끝까지 전부 복사했는지 확인해 주세요.'; return; }
+  let d;
+  if (o.cgFile && o.doc && o.doc.country && o.doc.g) { // 완성된 페이지 파일
+    d = o.doc; if (_cgDocs[d.country]) { st.textContent = d.country + ' 페이지가 이미 있어요. 먼저 그 페이지를 삭제한 뒤 불러와 주세요.'; return; }
+  } else {
+    if (!f.c) { st.textContent = '먼저 나라를 골라 주세요.'; return; }
+    if (o.country && _cgBare(o.country) !== f.c && !confirm('답변은 ' + o.country + ' 내용이에요. ' + f.c + ' 페이지에 넣을까요?')) return;
+    const cur = _cgDocs[f.c]; if (cur && !document.getElementById('cg-modal').dataset.c) { st.textContent = f.c + ' 페이지가 이미 있어요. 그 페이지에서 다시 생성해 주세요.'; return; }
+    if (!f.only && (!o.question || !_cgA(o.traits).length)) { st.textContent = '나라 설명이 빠진 답변이에요. 요청문을 다시 복사해서 받아 주세요.'; return; }
+    d = cur ? JSON.parse(JSON.stringify(cur)) : { country: f.c, flag: (_cgCountries().find(x => x.n === f.c) || {}).flag || '', createdAt: Date.now(), notes: f.notes };
+    if (!cur) d.oneLine = f.one;
+    let hit = 0; _cgA(o.notes).forEach(w => { const src = f.notes[Number(w && w.n) - 1], n = src && d.notes.find(x => x.id === src.id); if (!n || !w.why) return; n.why = String(w.why); n.src = _cgA(w.src); if (!cur && _CG_G.includes(w.group)) n.group = w.group; hit++; });
+    if (f.only) { const aL = _cgAnsL(f.c); _cgA(o.answers).forEach(w => { const q = aL[Number(w && w.n) - 1]; if (q && w.why) { d.ans[q].why = String(w.why); d.ans[q].src = _cgA(w.src); hit++; } }); if (hit && _cgA(o.places).length) { d.g.places = o.places; delete d.g.placesLead; } }
+    if (f.only && !hit) { st.textContent = '메모 설명을 찾지 못했어요. 요청문을 다시 복사해서 받아 주세요.'; return; }
+    if (!f.only) { const g = {}; ['question', 'lead', 'scene', 'colors', 'facts', 'traits', 'timelineTitle', 'timelineLead', 'timeline', 'watch', 'eat', 'tips', 'places', 'placesLead', 'questions'].forEach(k => { if (o[k] != null) g[k] = o[k]; }); if (cur) { // 다시 생성해도 내가 적은 답과 다녀온 곳 이야기는 남긴다
+      const has = new Set(_cgA(g.questions).map(q => q.q)); g.questions = _cgA(g.questions).concat(Object.keys(cur.ans || {}).filter(q => !has.has(q)).map(q => (_cgA(cur.g.questions).find(x => x.q === q) || { q, hint: '' })));
+      if (!_cgA(g.places).length && _cgA(cur.g.places).length) g.places = cur.g.places; }
+      d.g = g; d.at = new Date().toLocaleDateString('ko-KR'); }
+  }
+  try { await _cgSave(d); } catch (e) { st.textContent = '저장하지 못했어요: ' + (e.message || e); return; }
+  if (!document.getElementById('cg-modal').dataset.c) try { localStorage.removeItem('cgDraft'); } catch (e) {}
+  document.getElementById('cg-modal').remove(); if (_cgCur === d.country && document.getElementById('cg-view')) _cgDraw(); else _cgOpen(d.country);
+}
+// 여행 카드 안: 만든 나라가 있을 때만 바로가기
+function _cgLinkHTML(card) { if (window.__VIEW) return ''; const p = _findPlace(x => x.name === card), c = p && _cgBare(p.region); return c && _cgDocs[c] ? '<button class="cgb" data-c="' + _cgE(c) + '" onclick="_cgOpen(this.dataset.c)" style="width:100%;margin:0 0 18px;text-align:left">📖 ' + _cgE(c) + ' 깊이 읽기</button>' : ''; }
+_cgInit();
+</script>
 </body></html>
