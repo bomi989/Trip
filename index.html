@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v306</title><!-- v337 -->
+<title>나의 여행 지도 · v307</title><!-- v338 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -691,7 +691,13 @@
   window._tripSync = {
     configured: configured, state: function () { return { state: state, msg: lastMsg, email: session && session.user && session.user.email, lastOk: lastOk, dirty: dirtyCount(), signedIn: !!session, photoMsg: photoMsg }; },
     onChange: function (f) { listeners.push(f); }, signIn: signIn, signUp: signUp, signOut: signOut, syncNow: syncNow, saveCfg: saveCfg, cfg: function () { return cfg; }, init: init,
-    ready: function () { return readyP; }, photosLoad: photosLoad, photoSave: photoSave, stats: stats, migratePhotos: migratePhotos
+    ready: function () { return readyP; }, ai: async function (body) {
+      if (!client) throw new Error('로그인이 필요해요');
+      var g = await client.auth.getSession(), t = g && g.data && g.data.session && g.data.session.access_token; if (!t) throw new Error('로그인이 필요해요');
+      var r = await fetch(cfg.url + '/functions/v1/gemini', { method: 'POST', headers: { apikey: cfg.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      var o = null; try { o = await r.json(); } catch (e) {}
+      if (o && o.error) return o; if (!r.ok || !o) return { error: r.status === 401 ? 'not_owner' : r.status === 404 ? 'no_function' : 'server', detail: 'HTTP ' + r.status }; return o;
+    }, photosLoad: photosLoad, photoSave: photoSave, stats: stats, migratePhotos: migratePhotos
   };
   window.addEventListener('beforeunload', function () { if (session && dirtyCount()) { try { push(); } catch (e) {} } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
@@ -10799,7 +10805,7 @@ function openCityV2Prompt(city) {
   const style0 = ''; // 베이스 없이 시작 (취향은 직접 입력)
   m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:94vh;overflow:auto;padding:16px">' +
     '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">🗂️ ' + _esc2(city) + ' AI 추천 일정 만들기</b><button onclick="document.getElementById(\'cv2-modal\').remove()" style="background:none;border:none;color:var(--fg2);font-size:22px;cursor:pointer">×</button></div>' +
-    '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin:6px 0 10px">추천받은 일정을 바탕으로 다른 카드와 같은 형식(시간대별 항목·예산·A/B안·항공·숙소)으로 만들어요. ① 프롬프트 복사 → ② Gemini/ChatGPT에 붙여넣기 → ③ 답변 JSON 붙여넣고 저장</div>' +
+    '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin:6px 0 10px">추천받은 일정을 바탕으로 다른 카드와 같은 형식(시간대별 항목·예산·A/B안·항공·숙소)으로 만들어요. 조건을 고르고 만들기를 누르면 끝까지 자동으로 해요.</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
     '<div><span style="' + lab + '">출발지</span><input id="cv2-origin" value="서울(인천공항)" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">인원</span><input id="cv2-people" type="number" min="1" value="2" style="' + inp + '"></div>' +
@@ -10808,12 +10814,13 @@ function openCityV2Prompt(city) {
     '<div><span style="' + lab + '">총 일 수</span><input id="cv2-days" type="number" min="1" max="30" placeholder="박 수 + 1" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">현지 물가</span><select id="cv2-level" style="' + inp + '">' + _priceOpts() + '</select></div></div>' +
     '<span style="' + lab + ';margin-top:8px">취향·꼭 넣을 것</span><input id="cv2-style" value="' + _esc2(style0) + '" placeholder="미식, 온천, 쇼핑…" style="' + inp + '">' +
+    '<button onclick="_aiAuto(this, \'cv2:\' + document.getElementById(\'cv2-modal\').dataset.city, \'cv2-prompt\', \'cv2-result\', \'cv2-status\', _cv2Apply)" style="' + btn + 'background:var(--accent);color:#fff;width:100%;margin-top:12px;padding:13px;font-size:15px">✨ AI로 바로 만들기</button><div id="cv2-status" role="status" style="font-size:13px;color:var(--fg2);line-height:1.5;margin-top:8px"></div><details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--fg2)">직접 복사해서 하기</summary>' +
     '<textarea id="cv2-prompt" readonly rows="5" style="' + inp + ';margin-top:8px"></textarea>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'cv2-prompt\')" style="' + btn + 'background:var(--accent);color:#fff">📋 프롬프트 복사</button>' +
     '<a href="https://gemini.google.com/app" target="_blank" rel="noopener" style="' + btn + 'background:#4285f4;color:#fff">Gemini 열기</a> <a href="https://chatgpt.com/" target="_blank" rel="noopener" style="' + btn + 'background:#10a37f;color:#fff">ChatGPT 열기</a></div>' +
     '<div style="font-size:14px;font-weight:800;margin:14px 0 6px">AI 답변(JSON)</div>' +
     '<textarea id="cv2-result" rows="6" placeholder="AI가 준 ```json … ``` 전체를 붙여넣으세요" style="' + inp + '"></textarea>' +
-    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button onclick="_cv2Apply()" style="' + btn + 'background:#22c55e;color:#fff">✅ 카드에 저장</button><span id="cv2-status" style="font-size:12px;color:var(--fg2)"></span></div></div>';
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button onclick="_cv2Apply()" style="' + btn + 'background:#22c55e;color:#fff">✅ 카드에 저장</button></div></details></div>';
   document.body.appendChild(m);
   try { document.getElementById('cv2-level').value = _priceOf(city); } catch (e) {}
   ['cv2-origin', 'cv2-people', 'cv2-when', 'cv2-style', 'cv2-nights', 'cv2-days', 'cv2-level'].forEach(id => { const e = document.getElementById(id); e.oninput = _cv2Prompt; e.onchange = _cv2Prompt; });
@@ -13915,7 +13922,43 @@ position:fixed;inset:0;z-index:99990;overflow-y:auto;overflow-x:hidden;-webkit-o
 #cg-view .ask{margin:0;padding:0;list-style:none}#cg-view .ask li{padding:14px 0;border-bottom:1px solid var(--l)}#cg-view .ask b{display:block}#cg-view .ask span{color:var(--s);font-size:15px}
 @media(min-width:820px){#cg-view .hd .w{grid-template-columns:1fr 1.1fr;align-items:end}#cg-view .hd .t{padding-bottom:44px}#cg-view .hd svg{height:330px}#cg-view .fx{grid-template-columns:repeat(4,1fr)}#cg-view .tr{grid-template-columns:1fr 1fr;gap:30px 44px}#cg-view .r{grid-template-columns:300px 1fr;gap:34px}#cg-view .tl li{display:grid;grid-template-columns:110px 1fr;gap:14px}#cg-view .pg{grid-template-columns:1fr 1fr 1fr;gap:34px}}
 </style>
-<script>/* 나라별 깊이 읽기 (countryGuides 컬렉션, 내가 생성한 나라만 표시) */
+<script>// ── AI 자동 생성: Supabase 함수(gemini)에 요청하고 끝날 때까지 기다린다 ──
+const _AI_ERR = { not_owner: '로그인을 확인해 주세요. 로그인했는데도 이러면 Supabase 함수 설정을 봐야 해요.', no_key: 'Supabase Secrets에 GEMINI_API_KEY가 없어요. 이름을 확인해 주세요.', bad_key: 'Gemini API 키가 맞지 않아요. Supabase에 저장한 값을 확인해 주세요.', no_function: 'Supabase에 gemini 함수가 아직 없어요. 함수 이름과 배포를 확인해 주세요.', all_failed: 'Gemini가 요청을 받지 않았어요. 무료 사용량을 다 썼을 수 있어요. 나중에 다시 하거나 직접 복사해서 해 주세요.', gone: '예전 결과가 만료됐어요. 다시 눌러 주세요.', timeout: '시간이 너무 오래 걸려요. 잠시 뒤 같은 버튼을 누르면 이어서 받아요.' };
+let _aiBusy = {}, _aiPollMs = 4000;
+function _aiFail(o) { const e = new Error((_AI_ERR[o.error] || '잠시 문제가 생겼어요. 다시 눌러 주세요.') + ((o.tried && o.tried.length) ? ' (' + o.tried[o.tried.length - 1] + ')' : o.detail ? ' (' + o.detail + ')' : '')); e.code = o.error; return e; }
+async function _aiRun(key, prompt, onMsg) {
+  const K = 'aiJob:' + key; let job = null; try { job = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
+  const keep = j => { try { if (j) localStorage.setItem(K, JSON.stringify(j)); else localStorage.removeItem(K); } catch (e) {} };
+  const call = async b => { try { return await window._tripSync.ai(b); } catch (e) { if (e instanceof TypeError) return { error: 'net' }; throw e; } };
+  const start = async from => { const o = await call({ action: 'start', prompt, from }); if (o.error === 'net') throw new Error('Supabase 함수에 연결하지 못했어요. 인터넷과 함수 배포를 확인해 주세요.'); if (o.error) throw _aiFail(o); job = { id: o.id, i: o.i, search: o.search, prompt, t: Date.now() }; keep(job); };
+  if (!job || job.prompt !== prompt || Date.now() - job.t > 20 * 3600e3) await start(0);
+  const t0 = Date.now(); let bad = 0;
+  for (;;) {
+    const sec = Math.round((Date.now() - t0) / 1000);
+    onMsg((job.search ? '웹에서 찾아보며 쓰는 중이에요' : '쓰는 중이에요 (이번에는 웹 검색 없이)') + ' · ' + (sec >= 60 ? Math.floor(sec / 60) + '분 ' : '') + sec % 60 + '초');
+    const o = await call({ action: 'get', id: job.id });
+    if (o.error) { if (o.error === 'gone' || o.error === 'not_owner') { if (o.error === 'gone') keep(null); throw _aiFail(o); } if (++bad > 8) throw _aiFail(o); }
+    else { bad = 0;
+      if (o.status === 'completed' && o.text) return { text: o.text, search: job.search, done: () => keep(null) };
+      if (o.status !== 'in_progress') { const n = job.i + 1; keep(null); await start(n); } }
+    if (Date.now() - t0 > 15 * 60e3) throw _aiFail({ error: 'timeout' });
+    await new Promise(r => setTimeout(r, _aiPollMs));
+  }
+}
+// 버튼 공통 동작: 결과를 붙여넣기 칸에 넣고 저장 함수를 부른다
+async function _aiAuto(btn, key, promptId, resId, statId, apply) {
+  const el = i => document.getElementById(i), p = el(promptId), prompt = p && p.value; const say = m => { const x = el(statId); if (x && el(promptId) === p) x.textContent = m; };
+  if (!prompt) { say('먼저 나라를 골라 주세요.'); return; } if (_aiBusy[key]) { say('이미 만들고 있어요. 잠시만 기다려 주세요.'); return; }
+  const lab = btn.textContent; _aiBusy[key] = 1; btn.disabled = true; btn.style.opacity = '.6'; btn.textContent = '만드는 중…';
+  try {
+    say('요청을 보내는 중이에요'); const r = await _aiRun(key, prompt, say);
+    if (!document.contains(p) || p.value !== prompt) { _showToast('AI 결과가 준비됐어요. 같은 창을 다시 열고 버튼을 누르면 들어가요', '#22c55e'); return; }
+    el(resId).value = r.text; el(resId).dataset.ns = r.search ? '' : '1'; await apply();
+    if (!document.contains(p)) r.done(); else { r.done(); const d = p.closest('details'); if (d) d.open = true; }
+  } catch (e) { say('⚠️ ' + (e.message || e)); }
+  finally { delete _aiBusy[key]; btn.disabled = false; btn.style.opacity = ''; btn.textContent = lab; }
+}
+/* 나라별 깊이 읽기 (countryGuides 컬렉션, 내가 생성한 나라만 표시) */
 const _CG_G = ['사람과 도시', '좋았던 것', '아쉬웠던 것', '다음에 갈 때 참고'];
 const _CG_SC = ['apartments', 'oldtown', 'temple', 'sea', 'mountain', 'desert'];
 let _cgDocs = {}, _cgCur = null, _cgEd = false, _cgSub = false, _cgStage = 0;
@@ -14004,7 +14047,7 @@ function _cgDraw() {
   v.innerHTML = '<div class="bar"><button onclick="_cgClose()\" aria-label="닫기">← 목록</button><span style="flex:1"></span>' + (_cgEd ? '<button onclick="_cgDel()" style="color:var(--r)">페이지 삭제</button>' : '') + '<button onclick="_cgEd=!_cgEd;_cgDraw()">' + (_cgEd ? '편집 완료' : '편집') + '</button></div>' +
     '<div class="hd"><div class="w"><div class="t"><h1>' + e(d.country) + '</h1><p class="q">' + e(g.question) + '</p>' + (_cgEd ? '<p style="margin-top:14px"><input value="' + e(d.oneLine || '') + '" placeholder="한 줄 총평" onchange="_cgOne(this.value)"></p>' : (d.oneLine ? '<p style="margin-top:14px;font-size:15px"><span class="mine">한 줄 총평: ' + e(d.oneLine) + '</span></p>' : '')) + '</div>' + _cgPic(g) + '</div></div>' +
     '<div class="stg" role="tablist">' + _CG_ST.map((x, i) => '<button role="tab" aria-selected="' + (i === _cgStage) + '" onclick="_cgGo(' + i + ')">' + x + '</button>').join('') + '</div>' + [before, during, after][_cgStage]() +
-    '<div class="w" style="padding-bottom:calc(50px + env(safe-area-inset-bottom,0px));font-size:14px;color:var(--s)"><p style="margin-bottom:12px">' + e(d.at || '') + '에 AI가 찾아 정리한 내용이라 틀릴 수 있어요. 중요한 내용은 출처를 확인하세요.</p><button onclick="_cgOpenMake(_cgCur)">전체 다시 생성하기</button></div>';
+    '<div class="w" style="padding-bottom:calc(50px + env(safe-area-inset-bottom,0px));font-size:14px;color:var(--s)"><p style="margin-bottom:12px">' + e(d.at || '') + (d.ns ? '에 AI가 웹 검색 없이 쓴 내용이라 최신 통계와 다를 수 있어요.' : '에 AI가 찾아 정리한 내용이라 틀릴 수 있어요. 중요한 내용은 출처를 확인하세요.') + '</p><button onclick="_cgOpenMake(_cgCur)">전체 다시 생성하기</button></div>';
   v.scrollTop = top;
 }
 function _cgGo(i) { _cgStage = i; _cgDraw(); const v = document.getElementById('cg-view'), t = v.querySelector('.stg'), h = v.querySelector('.hd'); if (t && h) v.scrollTop = Math.min(v.scrollTop, h.offsetTop + h.offsetHeight - v.querySelector('.bar').offsetHeight); }
@@ -14039,8 +14082,9 @@ function _cgOpenMake(c, only) {
   m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">' + (c ? _cgE(c) + (only ? ' 기록, 왜 그런지 알아보기' : ' 다시 생성하기') : '나라 페이지 생성하기') + '</b><button onclick="document.getElementById(\'cg-modal\').remove()" aria-label="닫기" style="background:none;border:none;color:var(--fg2);font-size:26px;cursor:pointer;padding:4px 10px">×</button></div>' +
     (c ? '' : '<div class="cgt">나라</div><select id="cg-sel" class="cgin"><option value="">선택하세요</option><optgroup label="가본 나라">' + op(true) + '</optgroup><optgroup label="갈 나라">' + op(false) + '</optgroup><option value="__">직접 입력</option></select><input id="cg-own" class="cgin" placeholder="나라 이름" style="display:none;margin-top:8px">' +
       '<div class="cgt">느낀 점 (여행 전이면 비워 두세요. 한 줄에 하나씩)</div><textarea id="cg-memo" class="cgin" rows="6" placeholder="- 골목이 깨끗하다&#10;- 저녁을 늦게 먹는다">' + _cgE(dr.memo || '') + '</textarea><div class="cgt">한 줄 총평 (다녀온 뒤에 적어도 돼요)</div><input id="cg-one" class="cgin" value="' + _cgE(dr.one || '') + '" placeholder="다시 가고 싶은 나라">') +
+    '<button class="cgb p" style="width:100%;margin-top:16px;padding:14px;font-size:16px" onclick="_cgAiMake(this)">✨ AI로 바로 만들기</button><div id="cg-st" role="status" style="font-size:14px;line-height:1.5;margin-top:10px;color:#f59e0b"></div>' + (c ? '' : '<label class="cgb" style="margin-top:6px">파일 불러오기<input type="file" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="_cgFile(this)"></label>') + '<details style="margin-top:14px"><summary style="cursor:pointer;font-size:14px;color:var(--fg2)">직접 복사해서 하기</summary>' +
     '<div class="cgt">1. 요청문 복사해서 AI에 붙여넣기</div><textarea id="cg-prompt" class="cgin" rows="4" readonly style="font-size:13px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="cgb p" onclick="_cgCopy()">요청문 복사</button><a class="cgb" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini 열기</a><a class="cgb" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기</a></div>' +
-    '<div class="cgt">2. AI 답변 붙여넣기</div><textarea id="cg-res" class="cgin" rows="5" placeholder="AI가 준 답변 전체를 붙여넣으세요" style="font-size:16px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><button class="cgb p" onclick="_cgApply()">' + (only ? '기록에 넣기' : '페이지 만들기') + '</button>' + (c ? '' : '<label class="cgb">파일 불러오기<input type="file" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="_cgFile(this)"></label>') + '</div><div id="cg-st" role="status" style="font-size:14px;line-height:1.5;margin-top:10px;color:#f59e0b"></div></div>';
+    '<div class="cgt">2. AI 답변 붙여넣기</div><textarea id="cg-res" class="cgin" rows="5" placeholder="AI가 준 답변 전체를 붙여넣으세요" style="font-size:16px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><button class="cgb p" onclick="_cgApply()">' + (only ? '기록에 넣기' : '페이지 만들기') + '</button></div></details></div>';
   document.body.appendChild(m);
   if (!c) {
     const s = document.getElementById('cg-sel'), o = document.getElementById('cg-own');
@@ -14055,6 +14099,7 @@ function _cgForm() {
   return { c: s === '__' ? o.value.trim() : s, memo: document.getElementById('cg-memo').value, notes: _cgLines(document.getElementById('cg-memo').value).map(_cgNote), one: document.getElementById('cg-one').value.trim() };
 }
 function _cgMk() { const f = _cgForm(), p = document.getElementById('cg-prompt'); p.value = f.c ? _cgPrompt(f.c, f.notes, f.only) : ''; p.placeholder = '나라를 고르면 요청문이 만들어져요'; if (!document.getElementById('cg-modal').dataset.c) try { localStorage.setItem('cgDraft', JSON.stringify({ c: f.c, memo: f.memo, one: f.one })); } catch (e) {} }
+function _cgAiMake(b) { const m = document.getElementById('cg-modal'), f = _cgForm(); return _aiAuto(b, 'cg:' + f.c + (m.dataset.only ? ':why' : ''), 'cg-prompt', 'cg-res', 'cg-st', _cgApply); }
 function _cgCopy() { if (!document.getElementById('cg-prompt').value) { document.getElementById('cg-st').textContent = '먼저 나라를 골라 주세요.'; return; } document.getElementById('cg-st').textContent = ''; _airCopy('cg-prompt'); }
 function _cgJson(t) {
   let s = String(t || ''); const f = s.match(/```(?:json)?\s*([\s\S]*?)```/i); if (f) s = f[1]; const i = s.indexOf('{'), j = s.lastIndexOf('}'); if (i < 0 || j <= i) return null;
@@ -14066,6 +14111,8 @@ async function _cgFile(el) { const f = el.files && el.files[0]; if (!f) return; 
 async function _cgApply() {
   const st = document.getElementById('cg-st'), f = _cgForm(), o = _cgJson(document.getElementById('cg-res').value);
   if (!o) { st.textContent = 'AI 답변을 읽지 못했어요. ```json 부터 끝까지 전부 복사했는지 확인해 주세요.'; return; }
+  const ns = document.getElementById('cg-res').dataset.ns === '1'; // 검색 없이 쓴 답변의 주소는 믿을 수 없어 뺀다
+  if (ns) (function strip(x) { if (x && typeof x === 'object') { if ('src' in x) x.src = []; Object.values(x).forEach(strip); } })(o);
   let d;
   if (o.cgFile && o.doc && o.doc.country && o.doc.g) { // 완성된 페이지 파일
     d = o.doc; if (_cgDocs[d.country]) { st.textContent = d.country + ' 페이지가 이미 있어요. 먼저 그 페이지를 삭제한 뒤 불러와 주세요.'; return; }
@@ -14082,7 +14129,7 @@ async function _cgApply() {
     if (!f.only) { const g = {}; ['question', 'lead', 'scene', 'colors', 'facts', 'traits', 'timelineTitle', 'timelineLead', 'timeline', 'watch', 'eat', 'tips', 'places', 'placesLead', 'questions'].forEach(k => { if (o[k] != null) g[k] = o[k]; }); if (cur) { // 다시 생성해도 내가 적은 답과 다녀온 곳 이야기는 남긴다
       const has = new Set(_cgA(g.questions).map(q => q.q)); g.questions = _cgA(g.questions).concat(Object.keys(cur.ans || {}).filter(q => !has.has(q)).map(q => (_cgA(cur.g.questions).find(x => x.q === q) || { q, hint: '' })));
       if (!_cgA(g.places).length && _cgA(cur.g.places).length) g.places = cur.g.places; }
-      d.g = g; d.at = new Date().toLocaleDateString('ko-KR'); }
+      d.g = g; d.ns = ns; d.at = new Date().toLocaleDateString('ko-KR'); }
   }
   try { await _cgSave(d); } catch (e) { st.textContent = '저장하지 못했어요: ' + (e.message || e); return; }
   if (!document.getElementById('cg-modal').dataset.c) try { localStorage.removeItem('cgDraft'); } catch (e) {}
