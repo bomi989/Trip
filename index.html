@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v308</title><!-- v339 -->
+<title>나의 여행 지도 · v309</title><!-- v340 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -14014,7 +14014,7 @@ function _cgAutoG(t) {
   return _CG_G[0];
 }
 const _cgNote = t => ({ at: Date.now(), id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), text: t, group: _cgAutoG(t) });
-function _cgSave(d) { d.updatedAt = Date.now(); _cgDocs[d.country] = d; if (!_dbRef) return Promise.reject(new Error('저장소가 아직 준비되지 않았어요')); return _dbRef.collection('countryGuides').doc(_safeDocId(d.country)).set(d); }
+function _cgSave(d) { d.updatedAt = Date.now(); _cgDocs[d.country] = d; if (!_dbRef) return Promise.reject(new Error('저장소가 아직 준비되지 않았어요')); return _dbRef.collection('countryGuides').doc(_safeDocId(d.country)).set(d).then(() => window._tripDB && window._tripDB.persistNow()); }
 function _cgInit() {
   if (window.__VIEW) { const t = document.querySelector('.nav-tab[data-page="country"]'); if (t) t.style.display = 'none'; return; }
   if (!_dbRef) { setTimeout(_cgInit, 500); return; } if (_cgSub) return; _cgSub = true;
