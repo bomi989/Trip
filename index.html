@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v318</title><!-- v349 -->
+<title>나의 여행 지도 · v319</title><!-- v350 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -14147,7 +14147,6 @@ async function _cgPhDel(el) { if (!confirm('이 사진을 삭제할까요? 되�
 const _cgNph = n => _cgA(n.ph).length ? '<div class="nph" data-n="' + _cgE(n.id) + '" data-ids="' + _cgE(n.ph.join(',')) + '"></div>' : '';
 // 기록에 볼 것·먹을 것 이름이 나오면 체크로 처리
 function _cgMatch(d, text) { const z = t => String(t || '').toLowerCase().replace(/\s+/g, ''), T = z(text); [['w:', d.g.watch, 'title'], ['e:', d.g.eat, 'name']].forEach(([p, L, k]) => _cgA(L).forEach(x => { const n = String(x[k] || ''), c = [n.replace(/\([^)]*\)/g, ''), (n.match(/\(([^)]*)\)/) || [])[1]].map(z); if (c.some(y => y.length > 1 && T.includes(y))) { d.chk = d.chk || {}; d.chk[p + n] = 1; } })); }
-async function _cgPubChk() { if (window.__cgPub !== undefined || !window._tripSync || !window._tripSync.notePhoto) return; window.__cgPub = false; try { window.__cgPub = await window._tripSync.notePhoto.open('kv_public?select=doc_id&coll=eq.countryGuides&limit=1'); } catch (e) { window.__cgPub = undefined; return; } if (window.__cgPub && _currentPage === 'country') renderCountryPage(); }
 function _cgCards(country) {
   const seen = {}, out = []; [...(_customPlaces || []), ...(travelData || [])].forEach(d => { if (d && d.name && !seen[d.name] && _cgBare(d.region) === country) { seen[d.name] = 1; out.push(d.name); } }); return out;
 }
@@ -14193,10 +14192,10 @@ let _cgSel = { city: '', topic: '' }, _cgCityCur = null;
 function renderCountryPage() {
   const el = document.getElementById('cg-page'); if (!el) return; _cgFont();
   const L = Object.values(_cgDocs).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  el.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px"><b style="font-size:20px">나라별 여행책</b><button class="cgb p" onclick="_cgOpenMake()">＋ 생성하기</button></div>' + (window.__cgPub ? '<div role="alert" style="border:1px solid #f59e0b;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:14px;line-height:1.6">이 탭에 적은 느낀 점이 로그인 없이도 읽힐 수 있는 상태예요. Claude에게 이 문구를 보내 주세요.</div>' : '') +
+  el.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px"><b style="font-size:20px">나라별 여행책</b><button class="cgb p" onclick="_cgOpenMake()">＋ 생성하기</button></div>' +
     (L.length ? '<div class="cgl">' + L.map(d => { const V = _cgVisits(d.country), n = new Set(V.map(v => v.key)).size; return '<div class="cgw"><button class="cgc" data-c="' + _cgE(d.country) + '" onclick="_cgOpen(this.dataset.c)"><div class="cv" data-c="' + _cgE(d.country) + '">' + _cgPic(d.g) + '</div><div class="tx"><b>' + (_cgIso(d) ? '<img class="ff" src="https://flagcdn.com/w80/' + _cgIso(d) + '.png" alt="" onerror="this.remove()">' : '') + _cgE(d.country) + '</b><p>' + (V.length ? '방문 ' + V.length + '번, ' + n + '곳' : '아직 가기 전') + '<br>기록 ' + _cgA(d.notes).length + '개</p></div></button><button class="cgx" data-c="' + _cgE(d.country) + '" onclick="_cgDel(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 책 삭제" title="삭제"><span>✕</span></button></div>'; }).join('') + '</div>'
       : '<div style="padding:44px 20px;text-align:center;border:1px dashed var(--border);border-radius:16px;color:var(--fg2);line-height:1.7">아직 만든 나라가 없어요.<br>가기 전에 만들어 두면 배경지식과 볼 것, 먹을 것을 미리 볼 수 있어요.</div>');
-  _cgPubChk(); _cgCovers([...el.querySelectorAll('.cv')]);
+  _cgCovers([...el.querySelectorAll('.cv')]);
 }
 function _cgCovers(els, big) {
   const O = els.map(x => { const d = _cgDocs[x.dataset.c] || { g: {} }, w = (d.g.cover && d.g.cover.wiki) || d.g.cover; return { x, k: [w, _CG_CV[x.dataset.c]].filter(t => typeof t === 'string' && t).map(t => 'en:' + t) }; }); if (!O.length) return;
