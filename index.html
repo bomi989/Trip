@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v307</title><!-- v338 -->
+<title>나의 여행 지도 · v308</title><!-- v339 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -695,6 +695,7 @@
       if (!client) throw new Error('로그인이 필요해요');
       var g = await client.auth.getSession(), t = g && g.data && g.data.session && g.data.session.access_token; if (!t) throw new Error('로그인이 필요해요');
       var r = await fetch(cfg.url + '/functions/v1/gemini', { method: 'POST', headers: { apikey: cfg.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (r.ok && /ndjson/.test(r.headers.get('content-type') || '')) return { stream: r.body };
       var o = null; try { o = await r.json(); } catch (e) {}
       if (o && o.error) return o; if (!r.ok || !o) return { error: r.status === 401 ? 'not_owner' : r.status === 404 ? 'no_function' : 'server', detail: 'HTTP ' + r.status }; return o;
     }, photosLoad: photosLoad, photoSave: photoSave, stats: stats, migratePhotos: migratePhotos
@@ -13923,27 +13924,35 @@ position:fixed;inset:0;z-index:99990;overflow-y:auto;overflow-x:hidden;-webkit-o
 @media(min-width:820px){#cg-view .hd .w{grid-template-columns:1fr 1.1fr;align-items:end}#cg-view .hd .t{padding-bottom:44px}#cg-view .hd svg{height:330px}#cg-view .fx{grid-template-columns:repeat(4,1fr)}#cg-view .tr{grid-template-columns:1fr 1fr;gap:30px 44px}#cg-view .r{grid-template-columns:300px 1fr;gap:34px}#cg-view .tl li{display:grid;grid-template-columns:110px 1fr;gap:14px}#cg-view .pg{grid-template-columns:1fr 1fr 1fr;gap:34px}}
 </style>
 <script>// ── AI 자동 생성: Supabase 함수(gemini)에 요청하고 끝날 때까지 기다린다 ──
-const _AI_ERR = { not_owner: '로그인을 확인해 주세요. 로그인했는데도 이러면 Supabase 함수 설정을 봐야 해요.', no_key: 'Supabase Secrets에 GEMINI_API_KEY가 없어요. 이름을 확인해 주세요.', bad_key: 'Gemini API 키가 맞지 않아요. Supabase에 저장한 값을 확인해 주세요.', no_function: 'Supabase에 gemini 함수가 아직 없어요. 함수 이름과 배포를 확인해 주세요.', all_failed: 'Gemini가 요청을 받지 않았어요. 무료 사용량을 다 썼을 수 있어요. 나중에 다시 하거나 직접 복사해서 해 주세요.', gone: '예전 결과가 만료됐어요. 다시 눌러 주세요.', timeout: '시간이 너무 오래 걸려요. 잠시 뒤 같은 버튼을 누르면 이어서 받아요.' };
-let _aiBusy = {}, _aiPollMs = 4000;
+const _AI_ERR = { not_owner: '로그인을 확인해 주세요. 로그인했는데도 이러면 Supabase 함수 설정을 봐야 해요.', no_key: 'Supabase Secrets에 GEMINI_API_KEY가 없어요. 이름을 확인해 주세요.', bad_key: 'Gemini API 키가 맞지 않아요. Supabase에 저장한 값을 확인해 주세요.', no_function: 'Supabase에 gemini 함수가 아직 없어요. 함수 이름과 배포를 확인해 주세요.', all_failed: 'Gemini가 요청을 받지 않았어요. 무료 사용량을 다 썼을 수 있어요. 나중에 다시 하거나 직접 복사해서 해 주세요.', bad_action: 'Supabase의 gemini 함수가 예전 코드예요. 새 코드로 바꿔 주세요.' };
+let _aiBusy = {};
 function _aiFail(o) { const e = new Error((_AI_ERR[o.error] || '잠시 문제가 생겼어요. 다시 눌러 주세요.') + ((o.tried && o.tried.length) ? ' (' + o.tried[o.tried.length - 1] + ')' : o.detail ? ' (' + o.detail + ')' : '')); e.code = o.error; return e; }
 async function _aiRun(key, prompt, onMsg) {
-  const K = 'aiJob:' + key; let job = null; try { job = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
-  const keep = j => { try { if (j) localStorage.setItem(K, JSON.stringify(j)); else localStorage.removeItem(K); } catch (e) {} };
-  const call = async b => { try { return await window._tripSync.ai(b); } catch (e) { if (e instanceof TypeError) return { error: 'net' }; throw e; } };
-  const start = async from => { const o = await call({ action: 'start', prompt, from }); if (o.error === 'net') throw new Error('Supabase 함수에 연결하지 못했어요. 인터넷과 함수 배포를 확인해 주세요.'); if (o.error) throw _aiFail(o); job = { id: o.id, i: o.i, search: o.search, prompt, t: Date.now() }; keep(job); };
-  if (!job || job.prompt !== prompt || Date.now() - job.t > 20 * 3600e3) await start(0);
-  const t0 = Date.now(); let bad = 0;
-  for (;;) {
-    const sec = Math.round((Date.now() - t0) / 1000);
-    onMsg((job.search ? '웹에서 찾아보며 쓰는 중이에요' : '쓰는 중이에요 (이번에는 웹 검색 없이)') + ' · ' + (sec >= 60 ? Math.floor(sec / 60) + '분 ' : '') + sec % 60 + '초');
-    const o = await call({ action: 'get', id: job.id });
-    if (o.error) { if (o.error === 'gone' || o.error === 'not_owner') { if (o.error === 'gone') keep(null); throw _aiFail(o); } if (++bad > 8) throw _aiFail(o); }
-    else { bad = 0;
-      if (o.status === 'completed' && o.text) return { text: o.text, search: job.search, done: () => keep(null) };
-      if (o.status !== 'in_progress') { const n = job.i + 1; keep(null); await start(n); } }
-    if (Date.now() - t0 > 15 * 60e3) throw _aiFail({ error: 'timeout' });
-    await new Promise(r => setTimeout(r, _aiPollMs));
-  }
+  const K = 'aiJob:' + key; let old = null; try { old = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
+  const drop = () => { try { localStorage.removeItem(K); } catch (e) {} };
+  if (old && old.text && old.prompt === prompt && Date.now() - old.t < 7 * 864e5) return { text: old.text, search: old.search, done: drop }; // 창을 닫은 뒤 완성된 결과
+  const t0 = Date.now(); let from = 0, info = null, text = '', last = '';
+  const show = () => { const sec = Math.round((Date.now() - t0) / 1000); onMsg((!info ? '요청을 보내는 중이에요' : text ? '쓰는 중이에요 · ' + text.length.toLocaleString() + '자' : info.search ? '웹에서 찾아보는 중이에요' : '생각하는 중이에요') + (info && !info.search ? ' · 웹 검색 없이' : '') + ' · ' + (sec >= 60 ? Math.floor(sec / 60) + '분 ' : '') + sec % 60 + '초'); };
+  const tick = setInterval(show, 1000); show();
+  try {
+    for (let n = 0; n < 3; n++) { // 도중에 끊기면 다음 모델로 (최대 3번)
+      info = null; text = ''; let o, ok = false, rd = null;
+      try { o = await window._tripSync.ai({ action: 'run', prompt, from }); } catch (e) { if (e instanceof TypeError) throw new Error('Supabase 함수에 연결하지 못했어요. 인터넷과 함수 배포를 확인해 주세요.'); throw e; }
+      if (!o.stream) throw _aiFail(o.error ? o : { error: 'server' });
+      try {
+        rd = o.stream.getReader(); const dec = new TextDecoder(); let buf = '';
+        for (;;) {
+          let to; const x = await Promise.race([rd.read(), new Promise((_, j) => { to = setTimeout(() => j(new Error('응답이 끊겼어요')), 40000); })]).finally(() => clearTimeout(to));
+          if (x.value) buf += dec.decode(x.value, { stream: true }); const L = buf.split('\n'); buf = L.pop();
+          L.filter(Boolean).forEach(l => { const m = JSON.parse(l); if (m.model) info = m; if (m.t) text += m.t; if (m.done) ok = true; if (m.fail) last = m.fail; });
+          if (x.done || ok) break;
+        }
+      } catch (e) { last = e.message || String(e); try { rd && rd.cancel(); } catch (x) {} }
+      if (ok && text) { try { localStorage.setItem(K, JSON.stringify({ text, search: info.search, prompt, t: Date.now() })); } catch (e) {} return { text, search: info.search, done: drop }; }
+      if (document.hidden) break; from = info ? info.i + 1 : from + 1;
+    }
+    throw new Error('끝까지 받지 못했어요. 화면을 켜 둔 채로 다시 눌러 주세요.' + (last ? ' (' + last + ')' : ''));
+  } finally { clearInterval(tick); }
 }
 // 버튼 공통 동작: 결과를 붙여넣기 칸에 넣고 저장 함수를 부른다
 async function _aiAuto(btn, key, promptId, resId, statId, apply) {
@@ -13951,7 +13960,7 @@ async function _aiAuto(btn, key, promptId, resId, statId, apply) {
   if (!prompt) { say('먼저 나라를 골라 주세요.'); return; } if (_aiBusy[key]) { say('이미 만들고 있어요. 잠시만 기다려 주세요.'); return; }
   const lab = btn.textContent; _aiBusy[key] = 1; btn.disabled = true; btn.style.opacity = '.6'; btn.textContent = '만드는 중…';
   try {
-    say('요청을 보내는 중이에요'); const r = await _aiRun(key, prompt, say);
+    const r = await _aiRun(key, prompt, say);
     if (!document.contains(p) || p.value !== prompt) { _showToast('AI 결과가 준비됐어요. 같은 창을 다시 열고 버튼을 누르면 들어가요', '#22c55e'); return; }
     el(resId).value = r.text; el(resId).dataset.ns = r.search ? '' : '1'; await apply();
     if (!document.contains(p)) r.done(); else { r.done(); const d = p.closest('details'); if (d) d.open = true; }
