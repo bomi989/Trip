@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v335</title><!-- v366 -->
+<title>나의 여행 지도 · v336</title><!-- v367 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -487,7 +487,7 @@
     if (document.getElementById('sync-banner')) return;
     var b = document.createElement('div'); b.id = 'sync-banner';
     b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:64px;z-index:99998;background:#0ea5e9;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)';
-    b.textContent = '☁️ 다른 기기의 변경이 있어요 — 눌러서 새로고침'; b.onclick = function () { if (typeof _aiOn !== 'undefined' && _aiOn) { b.textContent = 'AI가 만드는 중이에요. 끝난 뒤에 눌러 주세요'; return; } location.reload(); };
+    b.textContent = '☁️ 다른 기기의 변경이 있어요 — 눌러서 새로고침'; b.onclick = function () { if (typeof _aiOn !== 'undefined' && _aiOn > _aiQ) { b.textContent = 'AI가 만드는 중이에요. 끝난 뒤에 눌러 주세요'; return; } location.reload(); };
     document.body.appendChild(b);
   }
 
@@ -13976,19 +13976,19 @@ position:fixed;inset:0;z-index:99990;overflow-y:auto;overflow-x:hidden;-webkit-o
 const _AI_ERR = { not_owner: '로그인을 확인해 주세요. 로그인했는데도 이러면 Supabase 함수 설정을 봐야 해요.', no_key: 'Supabase Secrets에 GEMINI_API_KEY가 없어요. 이름을 확인해 주세요.', bad_key: 'Gemini API 키가 맞지 않아요. Supabase에 저장한 값을 확인해 주세요.', no_function: 'Supabase에 gemini 함수가 아직 없어요. 함수 이름과 배포를 확인해 주세요.', all_failed: 'Gemini가 요청을 받지 않았어요. 무료 사용량을 다 썼을 수 있어요. 나중에 다시 하거나 직접 복사해서 해 주세요.', bad_action: 'Supabase의 gemini 함수가 예전 코드예요. 새 코드로 바꿔 주세요.' };
 let _aiBusy = {};
 function _aiFail(o) { const e = new Error((_AI_ERR[o.error] || '잠시 문제가 생겼어요. 다시 눌러 주세요.') + ((o.tried && o.tried.length) ? ' (' + o.tried[o.tried.length - 1] + ')' : o.detail ? ' (' + o.detail + ')' : '')); e.code = o.error; return e; }
-let _aiOn = 0; // 진행 중인 AI 작업 수
+let _aiOn = 0, _aiQ = 0; // 진행 중인 AI 작업 수, 그중 뒤에서 조용히 도는 것
 const _aiSee = () => document.hidden ? new Promise(r => { const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); }) : Promise.resolve();
-window.addEventListener('beforeunload', e => { if (_aiOn) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (_aiOn > _aiQ) { e.preventDefault(); e.returnValue = ''; } });
 async function _aiRun(key, prompt, onMsg, ctl) {
   const K = 'aiJob:' + key; let old = null; ctl = ctl || {}; try { old = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
   const drop = () => { try { localStorage.removeItem(K); } catch (e) {} };
   if (old && old.text && old.prompt === prompt && Date.now() - old.t < 7 * 864e5) return { text: old.text, search: old.search, done: drop }; // 창을 닫은 뒤 완성된 결과
   const t0 = Date.now(); let from = 0, info = null, text = '', last = '', wait = '';
   const show = () => { const sec = Math.round((Date.now() - t0) / 1000); onMsg(wait || (!info ? '요청을 보내는 중이에요' : text ? '쓰는 중이에요 · ' + text.length.toLocaleString() + '자' : info.search ? '웹에서 찾아보는 중이에요' : '생각하는 중이에요') + (info && !info.search ? ' · 웹 검색 없이' : '') + ' · ' + (sec >= 60 ? Math.floor(sec / 60) + '분 ' : '') + sec % 60 + '초'); };
-  const tick = setInterval(show, 1000); show(); _aiOn++;
+  const tick = setInterval(show, 1000); show(); _aiOn++; if (ctl.quiet) _aiQ++;
   // 다른 탭을 보는 동안 브라우저가 이 탭을 재우지 않게, 보고 있을 때는 화면이 꺼지지 않게
   let free = () => {}, scr = null; try { if (navigator.locks) navigator.locks.request('trip-ai-' + Math.random(), () => new Promise(r => { free = r; })).catch(() => {}); } catch (e) {}
-  const awake = () => { try { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(w => { if (_aiOn) scr = w; else w.release(); }).catch(() => {}); } catch (e) {} }; awake(); document.addEventListener('visibilitychange', awake);
+  const awake = () => { try { if (!ctl.quiet && navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(w => { if (_aiOn) scr = w; else w.release(); }).catch(() => {}); } catch (e) {} }; awake(); document.addEventListener('visibilitychange', awake);
   try {
     for (let n = 0, net = 0; n < 4;) { // 도중에 끊기면 다시 (최대 4번)
       if (ctl.stop) throw new Error('중지했어요');
@@ -14014,7 +14014,7 @@ async function _aiRun(key, prompt, onMsg, ctl) {
       if (!fail && document.hidden && n > 1) { wait = '화면으로 돌아오면 이어서 해요'; await _aiSee(); wait = ''; }
     }
     throw new Error('끝까지 받지 못했어요. 잠시 뒤 다시 눌러 주세요.' + (last ? ' (' + last + ')' : ''));
-  } finally { clearInterval(tick); _aiOn--; free(); document.removeEventListener('visibilitychange', awake); try { if (scr) scr.release(); } catch (e) {} }
+  } finally { clearInterval(tick); _aiOn--; if (ctl.quiet) _aiQ--; free(); document.removeEventListener('visibilitychange', awake); try { if (scr) scr.release(); } catch (e) {} }
 }
 // 버튼 공통 동작: 결과를 붙여넣기 칸에 넣고 저장 함수를 부른다
 async function _aiAuto(btn, key, promptId, resId, statId, apply) {
@@ -14326,6 +14326,7 @@ function _cgCovers(els, big) {
 function _cgFont() { if (!document.getElementById('cg-font')) document.head.appendChild(Object.assign(document.createElement('link'), { id: 'cg-font', rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap' })); }
 const _cgSc = v => window.matchMedia('(min-width:900px)').matches ? v.querySelector('.pr') : v;
 function _cgOpen(c) {
+  setTimeout(() => { if (_cgCur === c) _cgAutoFc(c); }, 3000);
   _cgCur = c; _cgEd = false; _cgStage = _cgAuto(c); _cgPend = []; _cgCityCur = null; _cgSel = { city: _cgNow(c), topic: '' }; clearInterval(window._cgBackT);
   const v = document.getElementById('cg-view') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cg-view' })); v.style.zIndex = ''; v.innerHTML = ''; _cgFont(); document.body.style.overflow = 'hidden'; _cgDraw(); _cgSc(v).scrollTop = 0; v.scrollTop = 0;
   try { const had = _photosLoaded; ensurePhotosLoaded(); if (!had) { let n = 0; clearInterval(window._cgPhT); window._cgPhT = setInterval(() => { if (_photosLoaded || ++n > 60) { clearInterval(window._cgPhT); if (_photosLoaded && _cgCur === c && _cgStage === _CG_J && document.getElementById('cg-view') && !/TEXTAREA|INPUT|SELECT/.test((document.activeElement || {}).tagName || '')) _cgDraw(); } }, 700); } } catch (e) {}
@@ -14363,7 +14364,6 @@ function _cgDraw() {
   let zc = null;
   const before = () => { const kc = K.filter(x => !x.city || !PL[x.city]), L0 = _cgLack(g, PL, d.country);
     return (!g.question ? sec('imp', '아직 비어 있는 책이에요', '역사, 문화, 볼 것과 먹을 것을 AI가 채워 줘요.', '<button class="go" onclick="_cgOpenMake(_cgCur)">내용 생성하기</button>') : L0.length ? sec('imp', '더 채울 수 있어요', L0.map(k => ({ common: '나라 전체에 공통되는 볼 것·먹을 것·질문', zones: '구역별 설명과 볼 것·먹을 것', rich: '사계절·인물·책과 영화·한마디·탐방 미션', zmap: '구역 지도', basics: '생활 상식·언어·물가·교통', inside: '지역 차이와 민족', regions: '도시 ' + _cgMissR(g, PL).length + '곳(' + _cgMissR(g, PL).slice(0, 4).map(k => e(PL[k])).join(', ') + (_cgMissR(g, PL).length > 4 ? ' 등' : '') + ')의 특징과 비교표' })[k]).join(', ') + ' 내용이 아직 없어요. 내가 적은 기록은 그대로 두고 이것만 새로 넣어요.', '<button class="go" onclick="_cgOpenMake(_cgCur,\'more\')">빠진 내용만 채우기</button>') : '') +
-    (g.question && _cgFacts(d).length ? '<section style="padding:14px 0 0"><div class="w"><div class="fcx"><p>' + (_cgFcOn[d.country] ? '<b>마지막 단계: 사실을 확인하고 있어요.</b> 끝나면 화면이 저절로 바뀌어요.' : '아직 사실 확인을 안 한 내용이 ' + _cgFacts(d).length + '개 있어요. 틀린 것은 고치고, 확인할 수 없는 것은 지워요.') + '</p><button class="go fcb" onclick="_cgCheck(_cgCur)"' + (_cgFcOn[d.country] ? ' disabled hidden' : '') + '>사실 확인하기</button><span id="cg-fc" role="status"></span></div></div></section>' : '') +
     (_cgA(g.facts).length || _cgA(g.traits).length ? sec('', '어떤 나라인가', _cgIm(g.lead), (_cgA(g.facts).length ? '<div class="fx">' + g.facts.map(f => '<div><b>' + e(f.label) + '</b><span class="big">' + e(f.value) + '</span><p>' + e(_cgShort(f.note)) + '</p>' + _cgSrc(f.src) + '</div>').join('') + '</div>' : '') + '<div class="tr">' + items(g.traits, 'title') + '</div>') : '') +
     (_cgA(g.inside).length ? sec('sky', '같은 나라, 다른 모습', '', '<div class="zz">' + g.inside.map(x => '<div><div class="zt">' + _cgIc([_cgInE(x.title, x.text), ..._cgEmC(x.title), ..._cgEmC(_cgTx(x.text))]) + '<h3>' + e(x.title) + '</h3></div><div class="zx"><p>' + _cgIm(x.text) + '</p>' + _cgSrc(x.src) + '</div></div>').join('') + '</div>') : '') +
     (_cgA(g.basics).length ? sec('', '알고 가면 편한 것', '', '<div class="bs"><div role="tablist">' + g.basics.map((x, i) => '<button role="tab" aria-selected="' + (i === 0) + '" onclick="_cgBas(this,' + i + ')">' + _cgIc([_cgBasE(x.title)], 1) + e(x.title) + '</button>').join('') + '</div>' + g.basics.map((x, i) => '<div role="tabpanel"' + (i ? ' hidden' : '') + '><ul class="bl">' + _cgLi(x.text) + '</ul>' + _cgSrc(x.src) + '</div>').join('') + '</div>') : '') +
@@ -14398,7 +14398,7 @@ function _cgDraw() {
     '<section class="jt"><div class="w"><h2>여행 타임라인</h2><div id="cg-hz">' + [[V.map(x => ({ x, k: x.key, c: x.card, t: _cgYmd(x.a) })), 'Visited', ''], [Wi.map(x => ({ x, k: x.key, c: x.vs[0].card, t: x.vs[0].a ? _cgYmd(x.vs[0].a) : '' })), 'Wishlist', ' wl']].filter(r => r[0].length).map(([L, t, c]) => '<div class="hr' + c + '"><b class="hl">' + t + '</b><div class="hz">' + L.map(({ x, k, c, t }) => '<button data-k="' + e(k) + '" data-c="' + e(c) + '" aria-pressed="false" onclick="_cgCity(this.dataset.k,this.dataset.c)"><u' + _cgBg(x.pic) + '>' + (x.pic ? '' : e(x.lab.slice(0, 1))) + '</u><b' + (x.lab.length > 7 ? ' style="font-size:' + Math.max(11, Math.floor(108 / x.lab.length)) + 'px"' : '') + '>' + e(x.lab) + '</b>' + (t ? '<span>' + t + '</span>' : '') + '</button>').join('') + '</div></div>').join('') + '</div></div></section><section style="padding:0"><div class="w" id="cg-city"></div></section>' + tiles();
   const intro = g.question || g.lead || '';
   v.innerHTML = '<div class="bar"><button onclick="_cgClose()" aria-label="책장으로">← 책장</button><span style="flex:1"></span>' + (_cgEd ? '<button onclick="_cgDel()" style="color:var(--r)">책 삭제</button>' : '') + '<button onclick="_cgEd=!_cgEd;_cgDraw()">' + (_cgEd ? '편집 완료' : '편집') + '</button></div><div class="book"><aside class="cov"><div class="t"><h1 style="font-size:32px;font-size:min(50px,calc(97cqw / ' + (1.75 + d.country.length * .97 + (en === d.country ? 0 : en.length * .235)).toFixed(2) + '))">' + (iso ? '<img src="https://flagcdn.com/w160/' + iso + '.png" alt="" onerror="this.remove()">' : '') + '<span>' + e(d.country) + '</span>' + (en === d.country ? '' : '<em>' + e(en) + '</em>') + '</h1>' + (intro ? '<p class="in">' + e(intro) + '</p>' : '') + (_cgEd ? '<button style="margin-top:10px" onclick="_cgCoverPick()">표지 사진 바꾸기</button>' : '') + '</div><div class="cph" data-c="' + e(d.country) + '">' + _cgPic(g) + '</div><div class="st"><div><span class="big">' + V.length + '</span><span>방문 횟수</span></div><div><span class="big">' + C.length + '</span><span>방문 지역</span></div><div><span class="big sm">' + (ds.length ? ds[0].a.slice(0, 7).replace('-', '.') + ' ~ ' + last.slice(0, 7).replace('-', '.') : '-') + '</span><span>첫 방문 ~ 최근 방문</span></div></div></aside><main class="pr"><div class="stg" role="tablist">' + _CG_ST.map((x, i) => '<button role="tab" aria-selected="' + (i === _cgStage) + '" onclick="_cgGo(' + i + ')">' + x + '</button>').join('') + '</div>' + [before, feel, journey][_cgStage]() +
-    (g.question && _cgStage < _CG_J ? '<div class="foot"><p style="margin-bottom:12px">' + e(d.at || '') + (d.ns ? '에 AI가 웹 검색 없이 쓴 내용이라 최신 통계와 다를 수 있어요.' : '에 AI가 찾아 정리한 내용이라 틀릴 수 있어요. 중요한 내용은 출처를 확인하세요.') + (d.fca ? ' ' + e(d.fca) + '에 AI가 한 번 더 사실을 확인했어요' + (d.fcs ? '.' : '(웹 검색 없이).') : '') + '</p>' + (_cgA(d.fcl).length ? '<details style="margin-bottom:12px"><summary style="cursor:pointer">사실 확인에서 고친 내용 ' + d.fcl.length + '개</summary><ul class="bl">' + [...d.fcl].reverse().map(x => '<li><b>' + e(x.t) + '</b> ' + (x.d ? '지움' : '고침') + (x.w ? ': ' + e(x.w) : '') + '</li>').join('') + '</ul></details>' : '') + '<button onclick="_cgOpenMake(_cgCur)">전체 다시 생성하기</button></div>' : '<div class="foot"></div>') + '</main></div>';
+    (g.question && _cgStage < _CG_J ? '<div class="foot"><p style="margin-bottom:12px">' + e(d.at || '') + (d.ns ? '에 AI가 웹 검색 없이 쓴 내용이라 최신 통계와 다를 수 있어요.' : '에 AI가 찾아 정리한 내용이라 틀릴 수 있어요. 중요한 내용은 출처를 확인하세요.') + (d.fca ? ' ' + e(d.fca) + '에 AI가 한 번 더 사실을 확인했어요' + (d.fcs ? '.' : '(웹 검색 없이).') : '') + (g.question && _cgFacts(d).length ? ' <span id="cg-fc" role="status">확인 전 내용 ' + _cgFacts(d).length + '개는 자동으로 확인해요.</span>' : '') + '</p>' + (_cgA(d.fcl).length ? '<details style="margin-bottom:12px"><summary style="cursor:pointer">사실 확인에서 고친 내용 ' + d.fcl.length + '개</summary><ul class="bl">' + [...d.fcl].reverse().map(x => '<li><b>' + e(x.t) + '</b> ' + (x.d ? '지움' : '고침') + (x.w ? ': ' + e(x.w) : '') + '</li>').join('') + '</ul></details>' : '') + '<button onclick="_cgOpenMake(_cgCur)">전체 다시 생성하기</button></div>' : '<div class="foot"></div>') + '</main></div>';
   _cgSc(v).scrollTop = top; _cgPendDraw(); _cgFill(); _cgCovers([v.querySelector('.cph')], true); _cgFit(); _cgUniq(); _cgJust(); if (document.fonts) document.fonts.ready.then(() => { _cgFit(); _cgJustS(); });
   if (_cgStage === 0 && zc) _cgZMap(document.getElementById('cg-zmap'), iso, g.zones, zc, [...C, ...Wi]);
   if (_cgStage === _CG_J && (V.length || Wi.length)) { _cgMap(document.getElementById('cg-map'), iso, [...C, ...Wi]); if (_cgCityCur) _cgCity(_cgCityCur, null, true); }
@@ -14431,7 +14431,7 @@ async function _cgMoreC(b) {
   try {
     const have = [..._cgA(R0.see), ..._cgA(R0.eat)].map(nm).filter(Boolean), r = await _aiRun('cgmc:' + c + k, c + ' ' + R0.name + '의 볼거리와 특산 음식을 더 알려줘.\n\n규칙\n- 실제로 있고 ' + R0.name + '에 있는 것이 확실한 것만 써. 지어내지 말고, 더 없으면 []로 둬.\n- 이미 있는 것은 빼: ' + (have.join(', ') || '없음') + '\n- see는 볼거리 최대 5개, eat는 그 도시의 특산물과 명물 음식 최대 6개. name은 이름, text는 20자 이내 설명(~임, ~있음), wiki는 사진이 있는 영어 위키백과 문서의 정확한 제목.\n- 결과는 설명 없이 ```json 코드블록 하나만.\n\n형식\n{"see":[{"name":"","wiki":"","text":""}],"eat":[{"name":"","wiki":"","text":""}]}', say), o = _cgJson(r.text); r.done(); if (!o) throw new Error('답변을 읽지 못했어요');
     const d = _cgDocs[c], R = _cgA(d.g.regions).find(x => _cgKey(x.name) === k); if (!R) return; const has = new Set([..._cgA(R.see), ..._cgA(R.eat)].map(v => _cgNm(nm(v)))); let n = 0; ['see', 'eat'].forEach(t => _cgA(o[t]).forEach(v => { const y = _cgNm(nm(v)); if (!y || has.has(y) || _cgA(d.gone).some(g => _cgSameN(g, nm(v)))) return; has.add(y); R[t] = _cgA(R[t]).concat(v); n++; }));
-    if (!n) { say('더 찾지 못했어요.'); b.disabled = false; return; } await _cgSave(d); if (_cgCur === c && _cgCityCur === k) _cgCity(k, null, true); _showToast(R.name + '에 ' + n + '개를 더 넣었어요. 사실 확인도 이어서 해요', '#22c55e'); _cgCheck(c);
+    if (!n) { say('더 찾지 못했어요.'); b.disabled = false; return; } await _cgSave(d); if (_cgCur === c && _cgCityCur === k) _cgCity(k, null, true); _showToast(R.name + '에 ' + n + '개를 더 넣었어요. 사실 확인도 이어서 해요', '#22c55e'); _cgCheck(c, true);
   } catch (e) { say('⚠️ ' + (e.message || e)); b.disabled = false; }
 }
 function _cgCitySet(el) { const d = _cgDocs[_cgCur], k = el.dataset.k; d.city = d.city || {}; const o = d.city[k] = d.city[k] || {}, t = _cgBul(el.value); if (t) o[el.dataset.f] = t; else delete o[el.dataset.f]; if (!Object.keys(o).length) delete d.city[k]; _cgPut(d); }
@@ -14622,15 +14622,21 @@ const _cgHash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (Mat
 const _cgFJ = x => JSON.stringify(x, (k, v) => ['src', 'wiki', 'provs', 'cities', 'pn', 'ut'].includes(k) ? undefined : v);
 function _cgFacts(d) { const V = d.fcv || {}, o = []; _CG_FK.forEach(k => _cgA(d.g[k]).forEach((x, i) => { if (!x || typeof x !== 'object') return; const j = _cgFJ(x), h = _cgHash(k + j); if (!V[h]) o.push({ k, i, j, h }); })); return o; }
 let _cgFcOn = {};
-async function _cgCheck(c) {
-  const J = _cgJob && _cgJob.c === c && !_cgJob.dead ? _cgJob : null, say = t => { const x = document.getElementById('cg-fc'); if (x && _cgCur === c) x.textContent = t; if (J && J.say) J.say(t); }; if (_cgFcOn[c] || !_cgDocs[c]) return; const all = _cgFacts(_cgDocs[c]); if (!all.length) return; _cgFcOn[c] = 1; document.querySelectorAll('.fcb').forEach(b => { b.disabled = true; }); if (_cgCur === c && _cgStage === 0 && document.getElementById('cg-view') && !/TEXTAREA|INPUT|SELECT/.test((document.activeElement || {}).tagName || '')) _cgDraw();
+// 책을 열면 확인 안 된 내용을 뒤에서 알아서 확인한다. 실패하면(사용량 등) 3시간 뒤에 다시
+function _cgAutoFc(c) {
+  if ((_cgJob && !_cgJob.dead) || _aiOn || Object.keys(_cgFcOn).length || !_cgDocs[c] || !(_cgDocs[c].g || {}).question || /[?&]view=1/.test(location.search) || !window._tripSync || !window._tripSync.state().signedIn || !_cgFacts(_cgDocs[c]).length) return;
+  let T = {}; try { T = JSON.parse(localStorage.getItem('cgFcT') || '{}') || {}; } catch (e) {} if (Date.now() - (T[c] || 0) < 3 * 36e5) return;
+  _cgCheck(c, true).then(er => { if (er) T[c] = Date.now(); else delete T[c]; try { localStorage.setItem('cgFcT', JSON.stringify(T)); } catch (e) {} }).catch(() => {});
+}
+async function _cgCheck(c, quiet) {
+  const J = _cgJob && _cgJob.c === c && !_cgJob.dead ? _cgJob : null, say = t => { const x = document.getElementById('cg-fc'); if (x && _cgCur === c) x.textContent = t; if (J && J.say) J.say(t); }; if (_cgFcOn[c] || !_cgDocs[c]) return; const all = _cgFacts(_cgDocs[c]); if (!all.length) return; _cgFcOn[c] = 1; document.querySelectorAll('.fcb').forEach(b => { b.disabled = true; });
   let fixed = 0, gone = 0, done = 0, err = '';
   try {
     const parts = [[]]; let n = 0; all.forEach(x => { if (n + x.j.length > 14000 && parts[parts.length - 1].length) { parts.push([]); n = 0; } parts[parts.length - 1].push(x); n += x.j.length; });
     for (const P of parts) {
       const head = '사실을 확인하는 중이에요 · ' + done + '/' + all.length; say(head);
       const prompt = '너는 깐깐한 팩트체커야. 아래는 다른 AI가 쓴 ' + c + ' 여행책 내용이야. 한 줄씩 사실인지 확인해줘.\n\n규칙\n- 시대와 왕조(다른 나라의 시대 이름이 섞이지 않았는지), 연도, 인물, 지명과 위치, 통계, 음식의 유래와 이름, 책·영화의 제목과 만든 사람이 실제로 있는지, 외국어 표기와 발음을 확인해.\n- 맞는 줄은 답에 넣지 마. 맞는 내용을 억지로 바꾸지 마.\n- 틀린 줄은 fix에 고칠 칸만 원래와 같은 이름과 형태로, 말투(~있음, ~임)도 그대로 두고 고친 글 전체를 넣어.\n- 지어낸 것 같거나 실제로 있는지 확인할 수 없으면 drop을 true로. 일부 숫자만 확실하지 않으면 그 숫자만 빼고 고쳐.\n- why에는 무엇이 틀렸는지 30자 이내로.\n- 결과는 설명 없이 ```json 코드블록 하나만.\n\n내용\n' + P.map((x, i) => '[' + (i + 1) + '] ' + x.j).join('\n') + '\n\n형식\n{"checked":' + P.length + ',"result":[{"id":1,"why":"","fix":{"text":""},"drop":false}]}';
-      const r = await _aiRun('cgfc:' + c, prompt, m => say(head + ' · ' + m), J), o = _cgJson(r.text); r.done(); if (!o || !Array.isArray(o.result)) throw new Error('확인 결과를 읽지 못했어요');
+      const r = await _aiRun('cgfc:' + c, prompt, m => say(head + ' · ' + m), J || (quiet ? { quiet: 1 } : null)), o = _cgJson(r.text); r.done(); if (!o || !Array.isArray(o.result)) throw new Error('확인 결과를 읽지 못했어요');
       const d = _cgDocs[c]; if (!d) return; d.fcv = d.fcv || {}; d.fcl = _cgA(d.fcl); const bad = {}, drop = []; o.result.forEach(w => { const x = P[Number(w && w.id) - 1]; if (x) bad[x.h] = w; });
       P.forEach(x => { const it = _cgA(d.g[x.k])[x.i]; if (!it || _cgFJ(it) !== x.j) return; const w = bad[x.h], nm = it.title || it.name || it.label || it.year || it.local || ''; if (!w) { d.fcv[x.h] = 1; return; } const why = String(w.why || '').slice(0, 80);
         const mineC = (d.chk || {})[(x.k === 'eat' ? 'e:' : 'w:') + nm] && /^(eat|watch)$/.test(x.k); // 내가 체크한 것은 지우지 않는다
@@ -14641,8 +14647,8 @@ async function _cgCheck(c) {
       drop.forEach(([k, it]) => { d.g[k] = d.g[k].filter(y => y !== it); }); d.fcl = d.fcl.slice(-60); d.fca = new Date().toLocaleDateString('ko-KR'); if (r.search) d.fcs = 1; else delete d.fcs; await _cgSave(d); done += P.length;
     }
   } catch (e) { err = e.message || String(e); }
-  delete _cgFcOn[c]; const typing = /TEXTAREA|INPUT|SELECT/.test((document.activeElement || {}).tagName || ''); if (_cgCur === c && document.getElementById('cg-view')) { document.querySelectorAll('.fcb').forEach(b => { b.disabled = false; }); if (!typing && !document.getElementById('cg-modal')) _cgDraw(); }
-  if (err) { say('사실 확인을 끝내지 못했어요. ' + err); _showToast('⚠️ 사실 확인을 끝내지 못했어요. ' + done + '/' + all.length + '까지 했어요', '#f59e0b'); } else _showToast('사실 확인 끝: ' + (fixed || gone ? '고침 ' + fixed + '개, 지움 ' + gone + '개' : '고칠 내용이 없었어요'), '#22c55e');
+  delete _cgFcOn[c]; const typing = /TEXTAREA|INPUT|SELECT/.test((document.activeElement || {}).tagName || ''); if (_cgCur === c && document.getElementById('cg-view')) { document.querySelectorAll('.fcb').forEach(b => { b.disabled = false; }); if (!typing && !document.getElementById('cg-modal') && !document.getElementById('cg-zoom') && (fixed || gone || !quiet)) _cgDraw(); }
+  if (quiet) { say(err ? '사실 확인은 나중에 자동으로 이어서 해요.' : '사실 확인을 마쳤어요.'); if (fixed || gone) _showToast('사실 확인: ' + c + ' 책에서 고침 ' + fixed + '개, 지움 ' + gone + '개', '#22c55e'); } else if (err) { say('사실 확인을 끝내지 못했어요. ' + err); _showToast('⚠️ 사실 확인을 끝내지 못했어요. ' + done + '/' + all.length + '까지 했어요', '#f59e0b'); } else _showToast('사실 확인 끝: ' + (fixed || gone ? '고침 ' + fixed + '개, 지움 ' + gone + '개' : '고칠 내용이 없었어요'), '#22c55e');
   return err;
 }
 // 지도 자료를 먼저 받아 두면 요청문에 행정구역 이름을 넣을 수 있다
