@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v348</title><!-- v379 -->
+<title>나의 여행 지도 · v349</title><!-- v380 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -14345,11 +14345,12 @@ let _cgSel = { city: '', topic: '' }, _cgCityCur = null;
 const _CG_CT = { 유럽: 'al ad at by be ba bg hr cy cz dk ee fi fr de gr hu is ie it lv li lt lu mt md mc me nl mk no pl pt ro ru sm rs sk si es se ch ua gb va xk fo gi gl', 아메리카: 'us ca mx gt bz sv hn ni cr pa cu jm ht do bs bb tt ag dm gd kn lc vc pr aw cw br ar cl pe co ve ec bo py uy gy sr gf', 오세아니아: 'au nz fj pg sb vu ws to tv ki fm mh pw nr nc pf gu mp ck', 아프리카: 'dz ao bj bw bf bi cv cm cf td km cg cd ci dj eg gq er sz et ga gm gh gn gw ke ls lr ly mg mw ml mr mu ma mz na ne ng rw st sn sc sl so za ss sd tz tg tn ug zm zw re' };
 const _CG_CO = [['아시아', /아시아|Asia/], ['유럽', /유럽|Europe/], ['아메리카', /아메리카|America/], ['오세아니아', /오세아니아|Oceania/], ['아프리카', /아프리카|Africa/]];
 function _cgCont(d) { const p = _findPlace(x => _cgBare(x.region) === d.country && x.continent), a = p && _CG_CO.find(([, r]) => r.test(p.continent)); if (a) return a[0]; const i = _cgIso(d); return i ? Object.keys(_CG_CT).find(k => _CG_CT[k].split(' ').includes(i)) || '아시아' : '기타'; }
+let _cgShE = false; // 아카이브 편집 중: 카드를 누르면 사진 맞추기
 function renderCountryPage() {
   const el = document.getElementById('cg-page'); if (!el) return; _cgFont();
   const been = new Set(_cgCountries().filter(x => x.done).map(x => x.n)), L = Object.values(_cgDocs).sort((a, b) => been.has(b.country) - been.has(a.country) || a.country.localeCompare(b.country, 'ko')); // 다녀온 국가 먼저, 그 안에서 가나다순
-  el.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px"><b style="font-size:20px">세계 아카이브</b><button class="cgb p" onclick="_cgOpenMake()">＋ 생성하기</button></div>' +
-    (L.length ? [..._CG_CO.map(x => x[0]), '기타'].map(ct => [ct, L.filter(d => _cgCont(d) === ct)]).filter(x => x[1].length).map(([ct, G]) => '<h3 class="cgh">' + ct + '<span>' + G.length + '</span></h3><div class="cgl">' + G.map(d => { return '<div class="cgw"><button class="cgc" data-c="' + _cgE(d.country) + '" onclick="_cgOpen(this.dataset.c)"><div class="cv" data-c="' + _cgE(d.country) + '">' + _cgPic(d.g) + '</div><div class="tx"><b>' + (_cgIso(d) ? '<img class="ff" src="https://flagcdn.com/w80/' + _cgIso(d) + '.png" alt="" onerror="this.remove()">' : '') + _cgE(d.country) + '</b></div></button><button class="cgx cge" data-c="' + _cgE(d.country) + '" onclick="_cgCvEdit(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 사진 맞추기" title="사진 맞추기"><span>✎</span></button><button class="cgx" data-c="' + _cgE(d.country) + '" onclick="_cgDel(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 아카이브 삭제" title="삭제"><span>✕</span></button></div>'; }).join('') + '</div>').join('')
+  el.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px"><b style="font-size:20px">세계 아카이브</b><span style="display:flex;gap:8px">' + (L.length ? '<button class="cgb" aria-pressed="' + _cgShE + '" onclick="_cgShE=!_cgShE;renderCountryPage()">' + (_cgShE ? '편집 완료' : '편집') + '</button>' : '') + '<button class="cgb p" onclick="_cgOpenMake()">＋ 생성하기</button></span></div>' +
+    (L.length ? [..._CG_CO.map(x => x[0]), '기타'].map(ct => [ct, L.filter(d => _cgCont(d) === ct)]).filter(x => x[1].length).map(([ct, G]) => '<h3 class="cgh">' + ct + '<span>' + G.length + '</span></h3><div class="cgl">' + G.map(d => { return '<div class="cgw"><button class="cgc" data-c="' + _cgE(d.country) + '" onclick="' + (_cgShE ? '_cgCvEdit' : '_cgOpen') + '(this.dataset.c)"><div class="cv" data-c="' + _cgE(d.country) + '">' + _cgPic(d.g) + '</div><div class="tx"><b>' + (_cgIso(d) ? '<img class="ff" src="https://flagcdn.com/w80/' + _cgIso(d) + '.png" alt="" onerror="this.remove()">' : '') + _cgE(d.country) + '</b></div></button>' + (_cgShE ? '<button class="cgx cge" data-c="' + _cgE(d.country) + '" onclick="_cgCvEdit(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 사진 맞추기" title="사진 맞추기"><span>✎</span></button>' : '') + '<button class="cgx" data-c="' + _cgE(d.country) + '" onclick="_cgDel(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 아카이브 삭제" title="삭제"><span>✕</span></button></div>'; }).join('') + '</div>').join('')
       : '<div style="padding:44px 20px;text-align:center;border:1px dashed var(--border);border-radius:16px;color:var(--fg2);line-height:1.7">아직 만든 국가가 없어요.<br>가기 전에 만들어 두면 배경지식과 볼 것, 먹을 것을 미리 볼 수 있어요.</div>');
   _cgCovers([...el.querySelectorAll('.cv')]);
 }
@@ -14389,6 +14390,7 @@ function _cgCovers(els, big) {
 function _cgFont() { if (!document.getElementById('cg-font')) document.head.appendChild(Object.assign(document.createElement('link'), { id: 'cg-font', rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap' })); }
 const _cgSc = v => window.matchMedia('(min-width:900px)').matches ? v.querySelector('.pr') : v;
 function _cgOpen(c) {
+  _cgShE = false;
   setTimeout(() => { if (_cgCur === c) _cgAutoFc(c); }, 3000);
   _cgCur = c; _cgEd = false; _cgLf = {}; _cgStage = _cgAuto(c); _cgPend = []; _cgCityCur = null; _cgSel = { city: _cgNow(c), topic: '' }; clearInterval(window._cgBackT);
   const v = document.getElementById('cg-view') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cg-view' })); v.style.zIndex = ''; v.innerHTML = ''; _cgFont(); document.body.style.overflow = 'hidden'; _cgDraw(); _cgSc(v).scrollTop = 0; v.scrollTop = 0;
