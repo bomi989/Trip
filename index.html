@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v352</title><!-- v383 -->
+<title>나의 여행 지도 · v353</title><!-- v384 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -1787,7 +1787,7 @@ body {
   <div class="nav-tab" data-page="plan" onclick="showPage('plan')">Plan</div>
   <div class="nav-tab" data-page="stats" onclick="showPage('stats')">Stats</div>
   <div class="nav-tab" data-page="recommend" onclick="showPage('recommend')">Discover</div>
-  <div class="nav-tab" data-page="country" onclick="showPage('country')">Country</div>
+  <div class="nav-tab" data-page="country" onclick="showPage('country')">Archive</div>
   <div class="nav-tab" data-page="tags" onclick="showPage('tags')">Tags</div>
 </div>
 
@@ -13964,7 +13964,7 @@ position:fixed;inset:0;z-index:99990;overflow-y:auto;overflow-x:hidden;-webkit-o
 #cg-view .grp{margin-top:24px}#cg-view .grp>h3{font-size:19px;border-bottom:1px solid #33272b55;padding-bottom:6px}
 #cg-view .r{display:grid;gap:8px;padding:12px 0}#cg-view .r>div+div{padding-left:1em}#cg-view .r .m{font-weight:700;font-size:16px;line-height:1.75}#cg-view .tag{display:block;font-size:13px;color:#5d4c50;margin-top:4px}
 #cg-view ol.tl{list-style:none;margin:0 0 0 34px;padding:0;border-left:3px solid var(--a,var(--r))}#cg-view .tl li{padding:0 0 18px 20px;position:relative}#cg-view .tl li:last-child{padding-bottom:0}#cg-view .tl li::before{content:"";position:absolute;left:-10px;top:7px;width:17px;height:17px;border-radius:50%;background:#fff;border:4px solid var(--a,var(--r))}#cg-view .tl .big{font-size:20px;display:block}
-#cg-view .ask{margin:0;padding:0;list-style:none}#cg-view .lvi>section .ask{padding:0 clamp(4px,2cqi,18px)}#cg-view .ask li{padding:10px 0}#cg-view .ask li{display:grid;grid-template-columns:26px 1fr}#cg-view .ask li>i{font:700 16px/1.65 "IBM Plex Sans KR",sans-serif;color:var(--a,var(--r))}#cg-view .ask b{display:block}#cg-view .ask span:not(.mine){display:block}#cg-view .ask span{color:var(--s);font-size:15px}
+#cg-view .ro{align-self:start;white-space:pre-line;text-align:left;margin:0;padding:12px 14px;border:1px solid var(--l);border-radius:10px;background:#fff}#cg-view .tp>.ro{border-radius:0 10px 10px 0;border-color:var(--r)}#cg-view .ask{margin:0;padding:0;list-style:none}#cg-view .lvi>section .ask{padding:0 clamp(4px,2cqi,18px)}#cg-view .ask li{padding:10px 0}#cg-view .ask li{display:grid;grid-template-columns:26px 1fr}#cg-view .ask li>i{font:700 16px/1.65 "IBM Plex Sans KR",sans-serif;color:var(--a,var(--r))}#cg-view .ask b{display:block}#cg-view .ask span:not(.mine){display:block}#cg-view .ask span{color:var(--s);font-size:15px}
 #cg-view .ck{display:grid;grid-template-columns:24px 1fr;column-gap:14px;align-items:center;padding:14px 0;cursor:pointer}#cg-view .ck input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--a,var(--r))}#cg-view .ck b{display:block}#cg-view .ck span{display:block;color:#5d4c50;font-size:15px}
 #cg-view .none{color:var(--s)}#cg-view .ph{display:block;padding:0;border:0;background:none;width:100%;margin-bottom:10px}#cg-view .ph img,#cg-view .ph svg{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:#a9dcd8}#cg-view .ph:not([hidden]):empty{aspect-ratio:3/2;border-radius:10px;background:#0000000d}#cg-view .ph[hidden]{display:none}
 #cg-view .ck.hasp{grid-template-columns:24px 200px 1fr}#cg-view .ck .ph{grid-area:1/2;margin:0}#cg-view .ck.hasp>div{grid-area:1/3;padding:0 48px 0 18px}
@@ -14301,7 +14301,7 @@ function _cgZoom(u, name, link, hk, el) {
   const b = document.createElement('b'); b.textContent = name || ''; z.appendChild(b); const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center'; z.appendChild(row);
   const add = (t, f) => { const x = document.createElement('button'); x.className = 'cgb'; x.textContent = t; x.onclick = f; row.appendChild(x); };
   if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '사진 출처: 위키백과'; a.style.color = '#bcd'; z.appendChild(a); }
-  if (el) add('다른 사진으로 바꾸기', () => _cgChoose(el));
+  if (window.__VIEW) el = hk = null; if (el) add('다른 사진으로 바꾸기', () => _cgChoose(el));
   if (hk) add('이 사진 숨기기', () => { const d = _cgDocs[_cgCur]; if (!d) return; d.hide = d.hide || {}; d.hide[hk] = 1; _cgPut(d); z.remove(); _cgDraw(); });
   add('닫기', () => z.remove()); z.onclick = e => { if (e.target === z) z.remove(); }; document.body.appendChild(z);
 }
@@ -14335,9 +14335,19 @@ function _cgAutoG(t) {
   return _CG_G[0];
 }
 const _cgNote = t => ({ at: Date.now(), id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), text: t, group: _cgAutoG(t) });
-function _cgSave(d) { d.updatedAt = Date.now(); _cgDocs[d.country] = d; if (!_dbRef) return Promise.reject(new Error('저장소가 아직 준비되지 않았어요')); return _dbRef.collection('countryGuides').doc(_safeDocId(d.country)).set(d).then(() => window._tripDB && window._tripDB.persistNow()); }
+// 보기 전용 링크: 책을 읽기만 하게 바꾼다. 적는 칸은 내가 쓴 글만 남기고, 만들기·고치기 단추와 빈 장은 뺀다
+function _cgRO(v) {
+  v.querySelectorAll('.mb,.mbs,.go,.ma,.fb,.kf,#cgs-n,.foot button,.bar button+span~button').forEach(x => x.remove());
+  v.querySelectorAll('.w>.lead').forEach(x => { if (!x.textContent.trim()) x.remove(); });
+  v.querySelectorAll('.bd>p.none').forEach(x => { if (x.textContent.includes('빠진 내용만')) x.remove(); });
+  v.querySelectorAll('input[type=checkbox]').forEach(x => { x.disabled = true; if (!x.checked) x.style.visibility = 'hidden'; });
+  v.querySelectorAll('.tp').forEach(x => { const i = x.querySelector('input'), t = i.value.trim(); if (!t) { x.closest('section').remove(); return; } const p = document.createElement('p'); p.className = 'ro'; p.textContent = t; i.replaceWith(p); });
+  v.querySelectorAll('textarea').forEach(x => { const t = x.value.trim(), b = x.parentNode, a = b.previousElementSibling, h = x.previousElementSibling; if (t) { const p = document.createElement('p'); p.className = 'ro'; p.textContent = t; x.replaceWith(p); return; } x.remove(); if (a && a.matches('i.a')) { if (!b.children.length) { a.remove(); b.remove(); } } else if (h && h.matches('.hh')) h.remove(); });
+  v.querySelectorAll('.lead').forEach(x => { if (/빠진 내용만|만들어 두면/.test(x.textContent)) x.remove(); });
+  v.querySelectorAll('.pr>section').forEach(s => { const w = s.querySelector(':scope>.w'); if (w && w.querySelector(':scope>h2') && ![...w.children].some(x => !x.matches('h2,.lead') && (x.children.length || x.textContent.trim()))) { if (s.previousSibling && s.previousSibling.nodeType === 8) s.previousSibling.remove(); s.remove(); } });
+}
+function _cgSave(d) { if (window.__VIEW) return Promise.resolve(); d.updatedAt = Date.now(); _cgDocs[d.country] = d; if (!_dbRef) return Promise.reject(new Error('저장소가 아직 준비되지 않았어요')); return _dbRef.collection('countryGuides').doc(_safeDocId(d.country)).set(d).then(() => window._tripDB && window._tripDB.persistNow()); }
 function _cgInit() {
-  if (window.__VIEW) { const t = document.querySelector('.nav-tab[data-page="country"]'); if (t) t.style.display = 'none'; return; }
   if (!_dbRef) { setTimeout(_cgInit, 500); return; } if (_cgSub) return; _cgSub = true;
   _dbRef.collection('countryGuides').onSnapshot(s => { _cgDocs = {}; (s.docs || []).forEach(x => { const d = x.data(); if (d && d.country && d.g) _cgDocs[d.country] = d; }); if (_currentPage === 'country') renderCountryPage(); });
 }
@@ -14370,7 +14380,7 @@ let _cgShE = false; // 아카이브 편집 중: 카드를 누르면 사진 맞�
 function renderCountryPage() {
   const el = document.getElementById('cg-page'); if (!el) return; _cgFont();
   const been = new Set(_cgCountries().filter(x => x.done).map(x => x.n)), L = Object.values(_cgDocs).sort((a, b) => been.has(b.country) - been.has(a.country) || a.country.localeCompare(b.country, 'ko')); // 다녀온 국가 먼저, 그 안에서 가나다순
-  el.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px"><b style="font-size:20px">세계 아카이브</b><span style="display:flex;gap:8px">' + (L.length ? '<button class="cgb" aria-pressed="' + _cgShE + '" onclick="_cgShE=!_cgShE;renderCountryPage()">' + (_cgShE ? '편집 완료' : '편집') + '</button>' : '') + '<button class="cgb p" onclick="_cgOpenMake()">＋ 생성하기</button></span></div>' +
+  el.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px"><b style="font-size:20px">세계 아카이브</b><span style="display:flex;gap:8px">' + (window.__VIEW ? '' : (L.length ? '<button class="cgb" aria-pressed="' + _cgShE + '" onclick="_cgShE=!_cgShE;renderCountryPage()">' + (_cgShE ? '편집 완료' : '편집') + '</button>' : '') + '<button class="cgb p" onclick="_cgOpenMake()">＋ 생성하기</button>') + '</span></div>' +
     (L.length ? [..._CG_CO.map(x => x[0]), '기타'].map(ct => [ct, L.filter(d => _cgCont(d) === ct)]).filter(x => x[1].length).map(([ct, G]) => '<h3 class="cgh">' + ct + '<span>' + G.length + '</span></h3><div class="cgl">' + G.map(d => { return '<div class="cgw"><button class="cgc" data-c="' + _cgE(d.country) + '" onclick="' + (_cgShE ? '_cgCvEdit' : '_cgOpen') + '(this.dataset.c)"><div class="cv" data-c="' + _cgE(d.country) + '">' + _cgPic(d.g) + '</div><div class="tx"><b>' + (_cgIso(d) ? '<img class="ff" src="https://flagcdn.com/w80/' + _cgIso(d) + '.png" alt="" onerror="this.remove()">' : '') + _cgE(d.country) + '</b></div></button>' + (_cgShE ? '<button class="cgx cge" data-c="' + _cgE(d.country) + '" onclick="_cgCvEdit(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 사진 맞추기" title="사진 맞추기"><span>✎</span></button><button class="cgx" data-c="' + _cgE(d.country) + '" onclick="_cgDel(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 아카이브 삭제" title="삭제"><span>✕</span></button>' : '') + '</div>'; }).join('') + '</div>').join('')
       : '<div style="padding:44px 20px;text-align:center;border:1px dashed var(--border);border-radius:16px;color:var(--fg2);line-height:1.7">아직 만든 국가가 없어요.<br>가기 전에 만들어 두면 배경지식과 볼 것, 먹을 것을 미리 볼 수 있어요.</div>');
   _cgCovers([...el.querySelectorAll('.cv')]);
@@ -14495,7 +14505,7 @@ function _cgDraw() {
   const intro = g.question || g.lead || '';
   v.innerHTML = '<div class="bar"><button onclick="_cgClose()" aria-label="책장으로">← 책장</button><span style="flex:1"></span>' + (_cgEd ? '<button onclick="_cgDel()" style="color:var(--r)">아카이브 삭제</button>' : '') + '<button onclick="_cgEd=!_cgEd;_cgDraw()">' + (_cgEd ? '편집 완료' : '편집') + '</button></div><div class="book"><aside class="cov"><div class="t"><h1 style="font-size:32px;font-size:min(50px,calc(97cqw / ' + (1.75 + d.country.length * .97 + (en === d.country ? 0 : en.length * .235)).toFixed(2) + '))">' + (iso ? '<img src="https://flagcdn.com/w160/' + iso + '.png" alt="" onerror="this.remove()">' : '') + '<span>' + e(d.country) + '</span>' + (en === d.country ? '' : '<em>' + e(en) + '</em>') + '</h1>' + (intro ? '<p class="in">' + e(_cgNa(intro)) + '</p>' : '') + (_cgEd ? '<button style="margin-top:10px" onclick="_cgCoverPick()">표지 사진 바꾸기</button>' : '') + '</div><div class="cph" data-c="' + e(d.country) + '">' + _cgPic(g) + '</div>' + (_cgEd ? '<button class="ced" onclick="_cgCvEdit(_cgCur,true)" aria-label="이 사진의 위치와 크기 맞추기" title="사진 맞추기">✎</button>' : '') + '<div class="st"><div><span class="big">' + V.length + '</span><span>방문 횟수</span></div><div><span class="big">' + C.length + '</span><span>방문 지역</span></div><div><span class="big sm">' + (ds.length ? ds[0].a.slice(0, 7).replace('-', '.') + ' ~ ' + last.slice(0, 7).replace('-', '.') : '-') + '</span><span>첫 방문 ~ 최근 방문</span></div></div></aside><main class="pr"><div class="stg" role="tablist">' + _CG_ST.map((x, i) => '<button role="tab" aria-selected="' + (i === _cgStage) + '" onclick="_cgGo(' + i + ')">' + x + '</button>').join('') + '</div>' + [before, feel, journey][_cgStage]() +
     (g.question && _cgStage < _CG_J ? '<div class="foot"><p style="margin-bottom:12px">' + _cgWhen(d) + '</p>' + '<button onclick="_cgOpenMake(_cgCur)">전체 다시 생성하기</button></div>' : '<div class="foot"></div>') + '</main></div>';
-  _cgLeaves(v); _cgSc(v).scrollTop = top; _cgPendDraw(); _cgFill(); _cgCovers([v.querySelector('.cph')], true); _cgFit(); _cgUniq(); _cgJust(); _cgFullS(); if (document.fonts) document.fonts.ready.then(() => { _cgFit(); _cgJustS(); _cgFullS(); });
+  if (window.__VIEW) _cgRO(v); _cgLeaves(v); _cgSc(v).scrollTop = top; _cgPendDraw(); _cgFill(); _cgCovers([v.querySelector('.cph')], true); _cgFit(); _cgUniq(); _cgJust(); _cgFullS(); if (document.fonts) document.fonts.ready.then(() => { _cgFit(); _cgJustS(); _cgFullS(); });
   if (_cgStage === 0 && zc) _cgZMap(document.getElementById('cg-zmap'), iso, g.zones, zc, [...C, ...Wi]);
   if (_cgStage === _CG_J && (V.length || Wi.length)) { _cgMap(document.getElementById('cg-map'), iso, [...C, ...Wi]); if (_cgCityCur) _cgCity(_cgCityCur, null, true); }
 }
@@ -14574,7 +14584,7 @@ function _cgCity(key, card, quiet) {
     (st.length ? '<h3 class="hh">뒷이야기</h3>' + st.map(p => '<div class="sy"><b>' + e(p.name) + '</b><p>' + _cgIm(p.text) + '</p>' + _cgSrc(p.src) + '</div>').join('') : '') +
     (K.length ? '<h3 class="hh">내가 적은 지식</h3>' + K.map(q => '<p style="margin-top:6px;white-space:pre-line">' + (q.title ? '<b>' + e(q.title) + '</b>\n' : '') + e(q.text) + '</p>' + (_cgEd ? '<button data-id="' + e(q.id) + '" onclick="_cgKnowDel(this.dataset.id)" style="margin-top:6px">삭제</button>' : '')).join('') : '') +
     fld('more', '추가로 알아보고 싶은 내용', '다음에 확인할 것') + '</div></div>';
-  _cgCityBook(box, key); _cgUniq(); _cgJust(); _cgFill(box); _cgFillOwn(box); if (!quiet) box.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  if (window.__VIEW) _cgRO(box); _cgCityBook(box, key); _cgUniq(); _cgJust(); _cgFill(box); _cgFillOwn(box); if (!quiet) box.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 // 이 도시의 볼 것과 특산 음식을 이미 있는 것 빼고 더 찾는다
 async function _cgMoreC(b) {
@@ -14935,7 +14945,7 @@ async function _cgApply(J) { // J: 뒤에서 만드는 작업 (창이 없어도 
   return true;
 }
 // 여행 카드 안: 만든 나라가 있을 때만 바로가기
-function _cgLinkHTML(card) { if (window.__VIEW) return ''; const p = _findPlace(x => x.name === card), c = p && _cgBare(p.region); return c && _cgDocs[c] ? '<button class="cgb" data-c="' + _cgE(c) + '" onclick="_cgOpen(this.dataset.c)" style="width:100%;margin:0 0 18px;text-align:left">📖 ' + _cgE(c) + ' 여행책 열기</button>' : ''; }
+function _cgLinkHTML(card) { const p = _findPlace(x => x.name === card), c = p && _cgBare(p.region); return c && _cgDocs[c] ? '<button class="cgb" data-c="' + _cgE(c) + '" onclick="_cgOpen(this.dataset.c)" style="width:100%;margin:0 0 18px;text-align:left">📖 ' + _cgE(c) + ' 여행책 열기</button>' : ''; }
 _cgInit();
 </script>
 </body></html>
