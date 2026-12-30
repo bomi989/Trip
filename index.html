@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v341</title><!-- v372 -->
+<title>나의 여행 지도 · v342</title><!-- v373 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -13902,7 +13902,7 @@ function _fxCalc(side) {
 <style>
 #cg-page{display:none;max-width:1400px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 60px;box-sizing:border-box}#cg-page.active{display:block}
 .cgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(248px,100%),248px));gap:30px 26px}@media(max-width:559px){.cgl{justify-content:center}}
-.cgw{position:relative}.cgx{position:absolute;z-index:3;top:4px;right:4px;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.cgx span{width:30px;height:30px;border-radius:50%;background:#1c1420b3;color:#fff;font:700 14px/30px sans-serif;text-align:center}.cgx:hover span,.cgx:focus-visible span{background:#d43b4a}
+.cgh{font-size:17px;margin:34px 0 16px;padding-bottom:9px;border-bottom:1px solid var(--border);display:flex;align-items:baseline;gap:9px}.cgh span{font-size:14px;font-weight:400;color:var(--fg2)}#cg-page>div:first-child+.cgh{margin-top:0}.cgw{position:relative}.cgx{position:absolute;z-index:3;top:4px;right:4px;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.cgx span{width:30px;height:30px;border-radius:50%;background:#1c1420b3;color:#fff;font:700 14px/30px sans-serif;text-align:center}.cgx:hover span,.cgx:focus-visible span{background:#d43b4a}
 .cgc{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:4px 12px 12px 4px;overflow:hidden;border:0;background:#1d1920;cursor:pointer;text-align:left;padding:0;font-family:inherit;color:#fff;box-shadow:6px 8px 20px #0007,inset 0 0 0 1px #fff2}
 .cgc .cv,.cgc .cv svg,.cgc .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;padding:0;background:#a9dcd8}
 .cgc .cv{bottom:auto;height:90%}.cgc .cv::after{content:"";position:absolute;inset:0 0 -1px;background:linear-gradient(#1d192000 58%,#1d192059 76%,#1d1920b0 90%,#1d1920)}
@@ -14022,7 +14022,7 @@ async function _aiRun(key, prompt, onMsg, ctl) {
 // 버튼 공통 동작: 결과를 붙여넣기 칸에 넣고 저장 함수를 부른다
 async function _aiAuto(btn, key, promptId, resId, statId, apply) {
   const el = i => document.getElementById(i), p = el(promptId), prompt = p && p.value; const say = m => { const x = el(statId); if (x && el(promptId) === p) x.textContent = m; };
-  if (!prompt) { say('먼저 나라를 골라 주세요.'); return; } if (_aiBusy[key]) { say('이미 만들고 있어요. 잠시만 기다려 주세요.'); return; }
+  if (!prompt) { say('먼저 국가를 골라 주세요.'); return; } if (_aiBusy[key]) { say('이미 만들고 있어요. 잠시만 기다려 주세요.'); return; }
   const lab = btn.textContent; _aiBusy[key] = 1; btn.disabled = true; btn.style.opacity = '.6'; btn.textContent = '만드는 중…';
   try {
     const r = await _aiRun(key, prompt, say);
@@ -14328,11 +14328,15 @@ const _cgYmd = a => a ? a.slice(2).replace(/-/g, '') : '날짜 없음';
 const _CG_T1 = ['문화적 차이', '예상과 달랐던 점', '생활 방식', '음식과 소비', '교통과 도시', '인상 깊은 곳', '겪은 일과 생각', '궁금했던 점', '새롭게 이해한 사실', '다음에 알아볼 것'];
 const _cgNeed = n => !n.why && !/^(다음에 알아볼 것|새롭게 이해한 사실)$/.test(n.topic || '');
 let _cgSel = { city: '', topic: '' }, _cgCityCur = null;
+// 대륙: 갤러리 카드에 정해 둔 것 → 나라 코드로
+const _CG_CT = { 유럽: 'al ad at by be ba bg hr cy cz dk ee fi fr de gr hu is ie it lv li lt lu mt md mc me nl mk no pl pt ro ru sm rs sk si es se ch ua gb va xk fo gi gl', 아메리카: 'us ca mx gt bz sv hn ni cr pa cu jm ht do bs bb tt ag dm gd kn lc vc pr aw cw br ar cl pe co ve ec bo py uy gy sr gf', 오세아니아: 'au nz fj pg sb vu ws to tv ki fm mh pw nr nc pf gu mp ck', 아프리카: 'dz ao bj bw bf bi cv cm cf td km cg cd ci dj eg gq er sz et ga gm gh gn gw ke ls lr ly mg mw ml mr mu ma mz na ne ng rw st sn sc sl so za ss sd tz tg tn ug zm zw re' };
+const _CG_CO = [['아시아', /아시아|Asia/], ['유럽', /유럽|Europe/], ['아메리카', /아메리카|America/], ['오세아니아', /오세아니아|Oceania/], ['아프리카', /아프리카|Africa/]];
+function _cgCont(d) { const p = _findPlace(x => _cgBare(x.region) === d.country && x.continent), a = p && _CG_CO.find(([, r]) => r.test(p.continent)); if (a) return a[0]; const i = _cgIso(d); return i ? Object.keys(_CG_CT).find(k => _CG_CT[k].split(' ').includes(i)) || '아시아' : '기타'; }
 function renderCountryPage() {
   const el = document.getElementById('cg-page'); if (!el) return; _cgFont();
   const L = Object.values(_cgDocs).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-  el.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px"><b style="font-size:20px">나라별 여행책</b><button class="cgb p" onclick="_cgOpenMake()">＋ 생성하기</button></div>' +
-    (L.length ? '<div class="cgl">' + L.map(d => { return '<div class="cgw"><button class="cgc" data-c="' + _cgE(d.country) + '" onclick="_cgOpen(this.dataset.c)"><div class="cv" data-c="' + _cgE(d.country) + '">' + _cgPic(d.g) + '</div><div class="tx"><b>' + (_cgIso(d) ? '<img class="ff" src="https://flagcdn.com/w80/' + _cgIso(d) + '.png" alt="" onerror="this.remove()">' : '') + _cgE(d.country) + '</b></div></button><button class="cgx" data-c="' + _cgE(d.country) + '" onclick="_cgDel(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 책 삭제" title="삭제"><span>✕</span></button></div>'; }).join('') + '</div>'
+  el.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px"><b style="font-size:20px">세계 아카이브</b><button class="cgb p" onclick="_cgOpenMake()">＋ 생성하기</button></div>' +
+    (L.length ? [..._CG_CO.map(x => x[0]), '기타'].map(ct => [ct, L.filter(d => _cgCont(d) === ct)]).filter(x => x[1].length).map(([ct, G]) => '<h3 class="cgh">' + ct + '<span>' + G.length + '</span></h3><div class="cgl">' + G.map(d => { return '<div class="cgw"><button class="cgc" data-c="' + _cgE(d.country) + '" onclick="_cgOpen(this.dataset.c)"><div class="cv" data-c="' + _cgE(d.country) + '">' + _cgPic(d.g) + '</div><div class="tx"><b>' + (_cgIso(d) ? '<img class="ff" src="https://flagcdn.com/w80/' + _cgIso(d) + '.png" alt="" onerror="this.remove()">' : '') + _cgE(d.country) + '</b></div></button><button class="cgx" data-c="' + _cgE(d.country) + '" onclick="_cgDel(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 아카이브 삭제" title="삭제"><span>✕</span></button></div>'; }).join('') + '</div>').join('')
       : '<div style="padding:44px 20px;text-align:center;border:1px dashed var(--border);border-radius:16px;color:var(--fg2);line-height:1.7">아직 만든 나라가 없어요.<br>가기 전에 만들어 두면 배경지식과 볼 것, 먹을 것을 미리 볼 수 있어요.</div>');
   _cgCovers([...el.querySelectorAll('.cv')]);
 }
@@ -14384,7 +14388,7 @@ function _cgDraw() {
     return sec('grn', '구역별 특징', map ? '' : e(d.country) + _cgJo(d.country) + ' 큰 구역으로 나눠 보기', map ? '<div class="zm"><div id="cg-zmap"></div><div class="zd" aria-live="polite"></div></div><details class="zall"><summary>전체보기</summary>' + grid + '</details>' : grid); };
   let zc = null;
   const before = () => { const kc = K.filter(x => !x.city || !PL[x.city]), L0 = _cgLack(g, PL, d.country);
-    return (!g.question ? sec('imp', '아직 비어 있는 책이에요', '역사, 문화, 볼 것과 먹을 것을 AI가 채워 줘요.', '<button class="go" onclick="_cgOpenMake(_cgCur)">내용 생성하기</button>') : L0.length ? sec('imp', '더 채울 수 있어요', L0.map(k => ({ common: '나라 전체에 공통되는 볼 것·먹을 것·질문', zones: '구역별 설명과 볼 것·먹을 것', rich: '사계절·인물·책과 영화·한마디·탐방 미션', zmap: '구역 지도', basics: '생활 상식·언어·물가·교통', inside: '지역 차이와 민족', regions: '도시 ' + _cgMissR(g, PL).length + '곳(' + _cgMissR(g, PL).slice(0, 4).map(k => e(PL[k])).join(', ') + (_cgMissR(g, PL).length > 4 ? ' 등' : '') + ')의 특징과 비교표' })[k]).join(', ') + ' 내용이 아직 없어요. 내가 적은 기록은 그대로 두고 이것만 새로 넣어요.', '<button class="go" onclick="_cgOpenMake(_cgCur,\'more\')">빠진 내용만 채우기</button>') : '') +
+    return (!g.question ? sec('imp', '아직 비어 있는 아카이브예요', '역사, 문화, 볼 것과 먹을 것을 AI가 채워 줘요.', '<button class="go" onclick="_cgOpenMake(_cgCur)">내용 생성하기</button>') : L0.length ? sec('imp', '더 채울 수 있어요', L0.map(k => ({ common: '나라 전체에 공통되는 볼 것·먹을 것·질문', zones: '구역별 설명과 볼 것·먹을 것', rich: '사계절·인물·책과 영화·한마디·탐방 미션', zmap: '구역 지도', basics: '생활 상식·언어·물가·교통', inside: '지역 차이와 민족', regions: '도시 ' + _cgMissR(g, PL).length + '곳(' + _cgMissR(g, PL).slice(0, 4).map(k => e(PL[k])).join(', ') + (_cgMissR(g, PL).length > 4 ? ' 등' : '') + ')의 특징과 비교표' })[k]).join(', ') + ' 내용이 아직 없어요. 내가 적은 기록은 그대로 두고 이것만 새로 넣어요.', '<button class="go" onclick="_cgOpenMake(_cgCur,\'more\')">빠진 내용만 채우기</button>') : '') +
     (_cgA(g.facts).length || _cgA(g.traits).length ? sec('', '어떤 나라인가', _cgIm(g.lead), (_cgA(g.facts).length ? '<div class="fx">' + g.facts.map(f => '<div><b>' + e(f.label) + '</b><span class="big">' + e(f.value) + '</span><p>' + e(_cgShort(f.note)) + '</p>' + _cgSrc(f.src) + '</div>').join('') + '</div>' : '') + '<div class="tr">' + items(g.traits, 'title') + '</div>') : '') +
     (_cgA(g.inside).length ? sec('sky', '같은 나라, 다른 모습', '', '<div class="bb">' + g.inside.map(x => '<div>' + _cgIc([_cgInE(x.title, x.text), ..._cgEmC(x.title), ..._cgEmC(_cgTx(x.text))]) + '<div><h3>' + e(x.title) + '</h3><p>' + _cgIm(x.text) + '</p>' + _cgSrc(x.src) + '</div></div>').join('') + '</div>') : '') +
     (_cgA(g.basics).length ? sec('', '알고 가면 편한 것', '', '<div class="bs"><div role="tablist">' + g.basics.map((x, i) => '<button role="tab" aria-selected="' + (i === 0) + '" onclick="_cgBas(this,' + i + ')">' + _cgIc([_cgBasE(x.title)], 1) + e(x.title) + '</button>').join('') + '</div>' + g.basics.map((x, i) => '<div role="tabpanel"' + (i ? ' hidden' : '') + '><ul class="bl">' + _cgLi(x.text) + '</ul>' + _cgSrc(x.src) + '</div>').join('') + '</div>') : '') +
@@ -14402,7 +14406,7 @@ function _cgDraw() {
     const bar = (i, t, a, b) => b || i === 'n' ? '<button onclick="_cgJump(\'' + i + '\')"><b>' + t + '</b><span class="big">' + (i === 'n' ? a + '개' : a + ' / ' + b) + '</span>' + (i === 'n' ? '<u></u>' : '<u style="--p:' + Math.round(a / b * 100) + '%"></u>') + '</button>' : '';
     const nat = _CG_G.map(G => { const L = ot.filter(n => !loc(n) && (_CG_G.includes(n.group) ? n.group : _CG_G[0]) === G); return L.length ? '<div class="grp"><h3>' + G + '</h3>' + L.map(note).join('') + '</div>' : ''; }).join('');
     return '<section style="padding:18px 0 6px"><div class="w pgs">' + bar('n', '느낀 점', N.length, 0) + bar('w', '본 것', sw, gw.length) + bar('e', '먹은 것', se, ge.length) + bar('q', '답한 질문', sq, gq.length) + bar('m', '미션', mis.filter(t => chk['m:' + t.title]).length, mis.length) + '</div></section>' +
-    '<section style="padding:8px 0"><div class="w"><input value="' + e(d.oneLine || '') + '" placeholder="한 줄 총평 (예: 언젠가 다시 오고 싶은 나라)" aria-label="한 줄 총평" onchange="_cgOne(this.value)"></div></section>' +
+    '<section style="padding:8px 0"><div class="w"><input value="' + e(d.oneLine || '') + '" placeholder="총평 (예: 언젠가 다시 오고 싶은 나라)" aria-label="총평" onchange="_cgOne(this.value)"></div></section>' +
     id('n', sec('imp', '지금 느낀 것', '', adder(_CG_T1))) +
     (nat || byC.length || todo ? sec('', '왜 그랬을까', '<span class="mine">노란 칸</span>은 내가 쓴 메모, 나머지는 찾아본 내용', (todo ? '<button class="go" style="width:100%" onclick="_cgOpenMake(_cgCur,true)">조사 안 한 기록 ' + todo + '개, 왜 그런지 알아보기</button>' : '') + (nat ? '<h3 class="sub">나라 전체에서 느낀 점</h3>' + nat : '')) : '') +
     (byC.length ? sec('grn', '도시마다 느낀 점', '그 도시만의 모습이거나 아직 조사 전인 기록', byC.map(x => '<div class="grp"><h3>' + e(PL[x.k]) + '</h3>' + x.L.map(note).join('') + '</div>').join('')) : '') +
@@ -14418,7 +14422,7 @@ function _cgDraw() {
     '<section class="jm"><div class="w"><h2>' + e(d.country) + ', 어디를 다녀왔을까?</h2><div class="mw"><div id="cg-map" role="group" aria-label="' + e(d.country) + ' 방문 지도"></div><div class="mz"><button aria-label="지도 확대">+</button><button aria-label="지도 축소">−</button><button>전체</button></div>' + (Wi.length && V.length ? '<div class="mt"><button data-s="v" aria-pressed="' + !!_cgShow.v + '" onclick="_cgShowT(this)">Visited ' + C.length + '</button><button data-s="w" aria-pressed="' + !!_cgShow.w + '" onclick="_cgShowT(this)">Wishlist ' + Wi.length + '</button></div>' : '') + '<div id="cg-mpick"></div></div></div></section>' +
     '<section class="jt"><div class="w"><h2>여행 타임라인</h2><div id="cg-hz">' + [[V.map(x => ({ x, k: x.key, c: x.card, t: _cgYmd(x.a) })), 'Visited', ''], [Wi.map(x => ({ x, k: x.key, c: x.vs[0].card, t: x.vs[0].a ? _cgYmd(x.vs[0].a) : '' })), 'Wishlist', ' wl']].filter(r => r[0].length).map(([L, t, c]) => '<div class="hr' + c + '"><b class="hl">' + t + '</b><div class="hz">' + L.map(({ x, k, c, t }) => '<button data-k="' + e(k) + '" data-c="' + e(c) + '" aria-pressed="false" onclick="_cgCity(this.dataset.k,this.dataset.c)"><u' + _cgBg(x.pic) + '>' + (x.pic ? '' : e(x.lab.slice(0, 1))) + '</u><b' + (x.lab.length > 7 ? ' style="font-size:' + Math.max(11, Math.floor(108 / x.lab.length)) + 'px"' : '') + '>' + e(x.lab) + '</b>' + (t ? '<span>' + t + '</span>' : '') + '</button>').join('') + '</div></div>').join('') + '</div></div></section><section style="padding:0"><div class="w" id="cg-city"></div></section>' + tiles();
   const intro = g.question || g.lead || '';
-  v.innerHTML = '<div class="bar"><button onclick="_cgClose()" aria-label="책장으로">← 책장</button><span style="flex:1"></span>' + (_cgEd ? '<button onclick="_cgDel()" style="color:var(--r)">책 삭제</button>' : '') + '<button onclick="_cgEd=!_cgEd;_cgDraw()">' + (_cgEd ? '편집 완료' : '편집') + '</button></div><div class="book"><aside class="cov"><div class="t"><h1 style="font-size:32px;font-size:min(50px,calc(97cqw / ' + (1.75 + d.country.length * .97 + (en === d.country ? 0 : en.length * .235)).toFixed(2) + '))">' + (iso ? '<img src="https://flagcdn.com/w160/' + iso + '.png" alt="" onerror="this.remove()">' : '') + '<span>' + e(d.country) + '</span>' + (en === d.country ? '' : '<em>' + e(en) + '</em>') + '</h1>' + (intro ? '<p class="in">' + e(intro) + '</p>' : '') + (_cgEd ? '<button style="margin-top:10px" onclick="_cgCoverPick()">표지 사진 바꾸기</button>' : '') + '</div><div class="cph" data-c="' + e(d.country) + '">' + _cgPic(g) + '</div><div class="st"><div><span class="big">' + V.length + '</span><span>방문 횟수</span></div><div><span class="big">' + C.length + '</span><span>방문 지역</span></div><div><span class="big sm">' + (ds.length ? ds[0].a.slice(0, 7).replace('-', '.') + ' ~ ' + last.slice(0, 7).replace('-', '.') : '-') + '</span><span>첫 방문 ~ 최근 방문</span></div></div></aside><main class="pr"><div class="stg" role="tablist">' + _CG_ST.map((x, i) => '<button role="tab" aria-selected="' + (i === _cgStage) + '" onclick="_cgGo(' + i + ')">' + x + '</button>').join('') + '</div>' + [before, feel, journey][_cgStage]() +
+  v.innerHTML = '<div class="bar"><button onclick="_cgClose()" aria-label="책장으로">← 책장</button><span style="flex:1"></span>' + (_cgEd ? '<button onclick="_cgDel()" style="color:var(--r)">아카이브 삭제</button>' : '') + '<button onclick="_cgEd=!_cgEd;_cgDraw()">' + (_cgEd ? '편집 완료' : '편집') + '</button></div><div class="book"><aside class="cov"><div class="t"><h1 style="font-size:32px;font-size:min(50px,calc(97cqw / ' + (1.75 + d.country.length * .97 + (en === d.country ? 0 : en.length * .235)).toFixed(2) + '))">' + (iso ? '<img src="https://flagcdn.com/w160/' + iso + '.png" alt="" onerror="this.remove()">' : '') + '<span>' + e(d.country) + '</span>' + (en === d.country ? '' : '<em>' + e(en) + '</em>') + '</h1>' + (intro ? '<p class="in">' + e(intro) + '</p>' : '') + (_cgEd ? '<button style="margin-top:10px" onclick="_cgCoverPick()">표지 사진 바꾸기</button>' : '') + '</div><div class="cph" data-c="' + e(d.country) + '">' + _cgPic(g) + '</div><div class="st"><div><span class="big">' + V.length + '</span><span>방문 횟수</span></div><div><span class="big">' + C.length + '</span><span>방문 지역</span></div><div><span class="big sm">' + (ds.length ? ds[0].a.slice(0, 7).replace('-', '.') + ' ~ ' + last.slice(0, 7).replace('-', '.') : '-') + '</span><span>첫 방문 ~ 최근 방문</span></div></div></aside><main class="pr"><div class="stg" role="tablist">' + _CG_ST.map((x, i) => '<button role="tab" aria-selected="' + (i === _cgStage) + '" onclick="_cgGo(' + i + ')">' + x + '</button>').join('') + '</div>' + [before, feel, journey][_cgStage]() +
     (g.question && _cgStage < _CG_J ? '<div class="foot"><p style="margin-bottom:12px">' + e(d.at || '') + (d.ns ? '에 AI가 웹 검색 없이 쓴 내용이라 최신 통계와 다를 수 있어요.' : '에 AI가 찾아 정리한 내용이라 틀릴 수 있어요. 중요한 내용은 출처를 확인하세요.') + (d.fca ? ' ' + e(d.fca) + '에 AI가 한 번 더 사실을 확인했어요' + (d.fcs ? '.' : '(웹 검색 없이).') : '') + (g.question && _cgFacts(d).length ? ' <span id="cg-fc" role="status">확인 전 내용 ' + _cgFacts(d).length + '개는 자동으로 확인해요.</span>' : '') + '</p>' + (_cgA(d.fcl).length ? '<details style="margin-bottom:12px"><summary style="cursor:pointer">사실 확인에서 고친 내용 ' + d.fcl.length + '개</summary><ul class="bl">' + [...d.fcl].reverse().map(x => '<li><b>' + e(x.t) + '</b> ' + (x.d ? '지움' : '고침') + (x.w ? ': ' + e(x.w) : '') + '</li>').join('') + '</ul></details>' : '') + '<button onclick="_cgOpenMake(_cgCur)">전체 다시 생성하기</button></div>' : '<div class="foot"></div>') + '</main></div>';
   _cgSc(v).scrollTop = top; _cgPendDraw(); _cgFill(); _cgCovers([v.querySelector('.cph')], true); _cgFit(); _cgUniq(); _cgJust(); if (document.fonts) document.fonts.ready.then(() => { _cgFit(); _cgJustS(); });
   if (_cgStage === 0 && zc) _cgZMap(document.getElementById('cg-zmap'), iso, g.zones, zc, [...C, ...Wi]);
@@ -14536,7 +14540,7 @@ async function _cgZMap(el, iso, Z, cards, cities) {
 function _cgMid(R) { const x = R.map(q => q[0]), y = R.map(q => q[1]), a = Math.min(...x), b = Math.max(...x), c = Math.min(...y), d = Math.max(...y); let best = -1, z = R[0]; for (let i = 1; i < 24; i++) for (let j = 1; j < 24; j++) { const p = [a + (b - a) * i / 24, c + (d - c) * j / 24]; if (!_cgIn(R, p[0], p[1])) continue; const m = Math.min(...R.map(q => Math.hypot(q[0] - p[0], q[1] - p[1]))); if (m > best) { best = m; z = p; } } return z; }
 async function _cgMap(el, iso, cities) {
   if (!el) return; el.style.height = '320px'; el.innerHTML = '<p style="padding:20px" class="none">지도를 불러오는 중이에요.</p>'; let G;
-  try { [G] = await Promise.all([_cgGeo(iso), Promise.race([_cgLL(iso, cities), new Promise(r => setTimeout(r, 5000))])]); } catch (e) { if (document.contains(el)) { el.style.height = 'auto'; el.innerHTML = '<p style="padding:20px" class="none">지도를 불러오지 못했어요. 인터넷을 확인하고 책을 다시 열어 주세요. 아래 타임라인은 그대로 볼 수 있어요.</p>'; } return; }
+  try { [G] = await Promise.all([_cgGeo(iso), Promise.race([_cgLL(iso, cities), new Promise(r => setTimeout(r, 5000))])]); } catch (e) { if (document.contains(el)) { el.style.height = 'auto'; el.innerHTML = '<p style="padding:20px" class="none">지도를 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요. 아래 타임라인은 그대로 볼 수 있어요.</p>'; } return; }
   if (!document.contains(el)) return;
   const on = new Set(), onW = new Set(), pts = [], out = [], aq = G.feats.flatMap(F => F.flatMap(p => p[0])), sp = k => { let a = 1e9, b = -1e9; aq.forEach(q => { a = Math.min(a, q[k]); b = Math.max(b, q[k]); }); return b - a; }, tiny = Math.max(sp(0), sp(1)) < 1.2; // 마카오처럼 아주 작은 곳은 지도와 좌표가 조금만 어긋나도 땅 밖에 찍힌다
   cities.forEach(c => { if (!c.ll || !isFinite(c.ll[0]) || !isFinite(c.ll[1])) { out.push(c); return; } const la = +c.ll[0]; let lo = +c.ll[1]; if (lo - G.cx > 180) lo -= 360; else if (lo - G.cx < -180) lo += 360;
@@ -14592,7 +14596,7 @@ async function _cgAdd() {
   const N = L.map(t => { const n = _cgNote(t); if (_cgSel.city) n.city = _cgSel.city; if (_cgSel.topic) n.topic = _cgSel.topic; return n; }); if (_cgPend.length) { b.disabled = true; b.textContent = '사진 올리는 중…'; try { N[0].ph = await _cgUp(_cgPend); } catch (e) { b.disabled = false; b.textContent = '기록 추가'; _showToast('⚠️ 사진을 올리지 못했어요. ' + (e.message || e), '#ef4444'); return; } _cgPend = []; }
   const cur = _cgDocs[c] || d; cur.notes = _cgA(cur.notes).concat(N); N.forEach(n => _cgMatch(cur, n.text)); _cgPut(cur); if (_cgCur === c) _cgDraw(); _showToast('기록 ' + L.length + '개를 추가했어요', '#22c55e');
 }
-function _cgDel(x) { const c = x || _cgCur, D = _cgDocs[c]; if (!D) return; const n = _cgA(D.notes).length; if (!confirm(c + ' 책을 삭제할까요?\n책 내용과 ' + (n ? '적어 둔 기록 ' + n + '개, ' : '') + '책에 넣은 사진이 지워지고 되돌릴 수 없어요. 갤러리 카드는 그대로 남아요.')) return; _cgA(_cgDocs[c].notes).flatMap(n => _cgA(n.ph)).forEach(i => { try { window._tripSync.notePhoto.del(i).catch(() => {}); } catch (e) {} }); delete _cgDocs[c]; _dbRef.collection('countryGuides').doc(_safeDocId(c)).delete().then(() => window._tripDB && window._tripDB.persistNow()).catch(() => alert('삭제한 내용을 저장하지 못했어요. 새로고침한 뒤 다시 확인해 주세요.')); _cgClose(); }
+function _cgDel(x) { const c = x || _cgCur, D = _cgDocs[c]; if (!D) return; const n = _cgA(D.notes).length; if (!confirm(c + ' 아카이브를 삭제할까요?\n만든 내용과 ' + (n ? '적어 둔 기록 ' + n + '개, ' : '') + '여기에 넣은 사진이 지워지고 되돌릴 수 없어요. 갤러리 카드는 그대로 남아요.')) return; _cgA(_cgDocs[c].notes).flatMap(n => _cgA(n.ph)).forEach(i => { try { window._tripSync.notePhoto.del(i).catch(() => {}); } catch (e) {} }); delete _cgDocs[c]; _dbRef.collection('countryGuides').doc(_safeDocId(c)).delete().then(() => window._tripDB && window._tripDB.persistNow()).catch(() => alert('삭제한 내용을 저장하지 못했어요. 새로고침한 뒤 다시 확인해 주세요.')); _cgClose(); }
 
 // ── 생성하기 ──
 function _cgAnsL(c) { const a = (_cgDocs[c] || {}).ans || {}; return Object.keys(a).filter(q => a[q].t && !a[q].why); }
@@ -14624,12 +14628,12 @@ function _cgOpenMake(c, only) {
   const m = document.createElement('div'); m.id = 'cg-modal'; m.dataset.c = c || ''; m.dataset.only = only === 'more' ? 'more' : only ? '1' : '';
   m.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px';
   const all = _cgCountries(), op = f => all.filter(x => x.done === f && !_cgDocs[x.n]).map(x => '<option value="' + _cgE(x.n) + '">' + _cgE((x.flag ? x.flag + ' ' : '') + x.n) + '</option>').join('');
-  m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">' + (c ? _cgE(c) + (only === 'more' ? ' 빠진 내용 채우기' : only ? ' 기록, 왜 그런지 알아보기' : (_cgDocs[c] || { g: {} }).g.question ? ' 다시 생성하기' : ' 내용 생성하기') : '나라 페이지 생성하기') + '</b><button onclick="document.getElementById(\'cg-modal\').remove()" aria-label="닫기" style="background:none;border:none;color:var(--fg2);font-size:26px;cursor:pointer;padding:4px 10px">×</button></div>' +
-    (c ? '' : '<div class="cgt">나라</div><select id="cg-sel" class="cgin"><option value="">선택하세요</option><optgroup label="가본 나라">' + op(true) + '</optgroup><optgroup label="갈 나라">' + op(false) + '</optgroup><option value="__">직접 입력</option></select><input id="cg-own" class="cgin" placeholder="나라 이름" style="display:none;margin-top:8px">' +
-      '<div class="cgt">느낀 점 (여행 전이면 비워 두세요. 한 줄에 하나씩)</div><textarea id="cg-memo" class="cgin" rows="6" placeholder="- 골목이 깨끗하다&#10;- 저녁을 늦게 먹는다">' + _cgE(dr.memo || '') + '</textarea><div class="cgt">한 줄 총평 (다녀온 뒤에 적어도 돼요)</div><input id="cg-one" class="cgin" value="' + _cgE(dr.one || '') + '" placeholder="다시 가고 싶은 나라">') +
-    '<button class="cgb p" style="width:100%;margin-top:16px;padding:14px;font-size:16px" onclick="_cgAiMake(this)">✨ AI로 만들기</button><p style="margin:8px 0 0;font-size:13px;color:var(--fg2)">' + (only && only !== 'more' ? '' : '다 쓴 뒤 사실 확인까지 이어서 해요. 창을 닫거나 다른 탭을 봐도 계속 만들어요.') + '</p><div id="cg-st" role="status" style="font-size:14px;line-height:1.5;margin-top:10px;color:#f59e0b"></div>' + (c ? '' : '<label class="cgb" style="margin-top:6px">파일 불러오기<input type="file" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="_cgFile(this)"></label> <button class="cgb" style="margin-top:6px" onclick="_cgBlank()">AI 없이 빈 책 만들기</button>') + '<details style="margin-top:14px"><summary style="cursor:pointer;font-size:14px;color:var(--fg2)">직접 복사해서 하기</summary>' +
+  m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">' + (c ? _cgE(c) + (only === 'more' ? ' 빠진 내용 채우기' : only ? ' 기록, 왜 그런지 알아보기' : (_cgDocs[c] || { g: {} }).g.question ? ' 다시 생성하기' : ' 내용 생성하기') : '국가별 상세 기록') + '</b><button onclick="document.getElementById(\'cg-modal\').remove()" aria-label="닫기" style="background:none;border:none;color:var(--fg2);font-size:26px;cursor:pointer;padding:4px 10px">×</button></div>' +
+    (c ? '' : '<div class="cgt">국가</div><select id="cg-sel" class="cgin"><option value="">선택하세요</option><optgroup label="가본 국가">' + op(true) + '</optgroup><optgroup label="갈 국가">' + op(false) + '</optgroup><option value="__">직접 입력</option></select><input id="cg-own" class="cgin" placeholder="국가 이름" style="display:none;margin-top:8px">' +
+      '<div class="cgt">느낀 점</div><textarea id="cg-memo" class="cgin" rows="6" placeholder="- 골목이 깨끗하다&#10;- 저녁을 늦게 먹는다">' + _cgE(dr.memo || '') + '</textarea><div class="cgt">총평</div><input id="cg-one" class="cgin" value="' + _cgE(dr.one || '') + '" placeholder="다시 가고 싶은 국가">') +
+    '<button class="cgb p" style="width:100%;margin-top:16px;padding:14px;font-size:16px" onclick="_cgAiMake(this)">✨ AI 카드 생성</button><div id="cg-st" role="status" style="font-size:14px;line-height:1.5;margin-top:10px;color:#f59e0b"></div><details style="margin-top:14px"><summary style="cursor:pointer;font-size:14px;color:var(--fg2)">수동 제작</summary>' +
     '<div class="cgt">1. 요청문 복사해서 AI에 붙여넣기</div><textarea id="cg-prompt" class="cgin" rows="4" readonly style="font-size:13px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="cgb p" onclick="_cgCopy()">요청문 복사</button><a class="cgb" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini 열기</a><a class="cgb" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기</a></div>' +
-    '<div class="cgt">2. AI 답변 붙여넣기</div><textarea id="cg-res" class="cgin" rows="5" placeholder="AI가 준 답변 전체를 붙여넣으세요" style="font-size:16px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><button class="cgb p" onclick="_cgApply()">' + (only === 'more' ? '책에 넣기' : only ? '기록에 넣기' : '페이지 만들기') + '</button></div></details></div>';
+    '<div class="cgt">2. AI 답변 붙여넣기</div><textarea id="cg-res" class="cgin" rows="5" placeholder="AI가 준 답변 전체를 붙여넣으세요" style="font-size:16px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><button class="cgb p" onclick="_cgApply()">' + (only === 'more' ? '아카이브에 넣기' : only ? '기록에 넣기' : '페이지 만들기') + '</button></div></details></div>';
   document.body.appendChild(m);
   if (!c) {
     const s = document.getElementById('cg-sel'), o = document.getElementById('cg-own');
@@ -14643,7 +14647,7 @@ function _cgForm() {
   const s = document.getElementById('cg-sel').value, o = document.getElementById('cg-own'); o.style.display = s === '__' ? '' : 'none';
   return { c: s === '__' ? o.value.trim() : s, memo: document.getElementById('cg-memo').value, notes: _cgLines(document.getElementById('cg-memo').value).map(_cgNote), one: document.getElementById('cg-one').value.trim() };
 }
-function _cgMk() { const f = _cgForm(), p = document.getElementById('cg-prompt'); p.value = f.c ? _cgPrompt(f.c, f.notes, f.only) : ''; p.placeholder = '나라를 고르면 요청문이 만들어져요'; if (!document.getElementById('cg-modal').dataset.c) try { localStorage.setItem('cgDraft', JSON.stringify({ c: f.c, memo: f.memo, one: f.one })); } catch (e) {} }
+function _cgMk() { const f = _cgForm(), p = document.getElementById('cg-prompt'); p.value = f.c ? _cgPrompt(f.c, f.notes, f.only) : ''; p.placeholder = '국가를 고르면 요청문이 만들어져요'; if (!document.getElementById('cg-modal').dataset.c) try { localStorage.setItem('cgDraft', JSON.stringify({ c: f.c, memo: f.memo, one: f.one })); } catch (e) {} }
 // ── 사실 확인: AI가 쓴 항목을 다시 한 번 검사해 틀린 것은 고치고, 확인할 수 없는 것은 지운다 ──
 const _CG_FK = ['facts', 'traits', 'inside', 'basics', 'zones', 'watch', 'eat', 'tips', 'seasons', 'people', 'works', 'words', 'timeline', 'places', 'regions'], _CG_FD = new Set(['traits', 'inside', 'watch', 'eat', 'tips', 'people', 'works', 'words', 'timeline', 'places']);
 const _cgHash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (Math.imul(h, 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
@@ -14656,15 +14660,17 @@ function _cgAutoFc(c) {
   let T = {}; try { T = JSON.parse(localStorage.getItem('cgFcT') || '{}') || {}; } catch (e) {} if (Date.now() - (T[c] || 0) < 3 * 36e5) return;
   _cgCheck(c, true).then(er => { if (er) T[c] = Date.now(); else delete T[c]; try { localStorage.setItem('cgFcT', JSON.stringify(T)); } catch (e) {} }).catch(() => {});
 }
+const _cgProg = (what, i, n, t0) => { const x = Math.max(0, Math.round((Date.now() - t0) / 1000)); return what + ' · ' + i + '/' + n + ' · ' + (x >= 60 ? Math.floor(x / 60) + '분 ' : '') + x % 60 + '초'; };
 async function _cgCheck(c, quiet) {
   const J = _cgJob && _cgJob.c === c && !_cgJob.dead ? _cgJob : null, say = t => { const x = document.getElementById('cg-fc'); if (x && _cgCur === c) x.textContent = t; if (J && J.say) J.say(t); }; if (_cgFcOn[c] || !_cgDocs[c]) return; const all = _cgFacts(_cgDocs[c]); if (!all.length) return; _cgFcOn[c] = 1; document.querySelectorAll('.fcb').forEach(b => { b.disabled = true; });
   let fixed = 0, gone = 0, done = 0, err = '';
   try {
     const parts = [[]]; let n = 0; all.forEach(x => { if (n + x.j.length > 14000 && parts[parts.length - 1].length) { parts.push([]); n = 0; } parts[parts.length - 1].push(x); n += x.j.length; });
+    const t0 = J && J.t0 || Date.now(); let pi = 0;
     for (const P of parts) {
-      const head = '사실을 확인하는 중이에요 · ' + done + '/' + all.length; say(head);
+      pi++; const prog = () => say(_cgProg('사실 확인', pi, parts.length, t0)); prog();
       const prompt = '너는 깐깐한 팩트체커야. 아래는 다른 AI가 쓴 ' + c + ' 여행책 내용이야. 한 줄씩 사실인지 확인해줘.\n\n규칙\n- 시대와 왕조(다른 나라의 시대 이름이 섞이지 않았는지), 연도, 인물, 지명과 위치, 통계, 음식의 유래와 이름, 책·영화의 제목과 만든 사람이 실제로 있는지, 외국어 표기와 발음을 확인해.\n- 고유 이름이 아닌 영어 단어가 섞여 있으면 우리말로 고쳐.\n- 맞는 줄은 답에 넣지 마. 맞는 내용을 억지로 바꾸지 마.\n- 틀린 줄은 fix에 고칠 칸만 원래와 같은 이름과 형태로, 말투(~있음, ~임)도 그대로 두고 고친 글 전체를 넣어.\n- 지어낸 것 같거나 실제로 있는지 확인할 수 없으면 drop을 true로. 일부 숫자만 확실하지 않으면 그 숫자만 빼고 고쳐.\n- why에는 무엇이 틀렸는지 30자 이내로.\n- 결과는 설명 없이 ```json 코드블록 하나만.\n\n내용\n' + P.map((x, i) => '[' + (i + 1) + '] ' + x.j).join('\n') + '\n\n형식\n{"checked":' + P.length + ',"result":[{"id":1,"why":"","fix":{"text":""},"drop":false}]}';
-      const r = await _aiRun('cgfc:' + c, prompt, m => say(head + ' · ' + m), J || (quiet ? { quiet: 1 } : null)), o = _cgJson(r.text); r.done(); if (!o || o._cut || !Array.isArray(o.result)) throw new Error('확인 결과를 읽지 못했어요');
+      const r = await _aiRun('cgfc:' + c, prompt, prog, J || (quiet ? { quiet: 1 } : null)), o = _cgJson(r.text); r.done(); if (!o || o._cut || !Array.isArray(o.result)) throw new Error('확인 결과를 읽지 못했어요');
       const d = _cgDocs[c]; if (!d) return; d.fcv = d.fcv || {}; d.fcl = _cgA(d.fcl); const bad = {}, drop = []; o.result.forEach(w => { const x = P[Number(w && w.id) - 1]; if (x) bad[x.h] = w; });
       P.forEach(x => { const it = _cgA(d.g[x.k])[x.i]; if (!it || _cgFJ(it) !== x.j) return; const w = bad[x.h], nm = it.title || it.name || it.label || it.year || it.local || ''; if (!w) { d.fcv[x.h] = 1; return; } const why = String(w.why || '').slice(0, 80);
         const mineC = (d.chk || {})[(x.k === 'eat' ? 'e:' : 'w:') + nm] && /^(eat|watch)$/.test(x.k); // 내가 체크한 것은 지우지 않는다
@@ -14676,31 +14682,33 @@ async function _cgCheck(c, quiet) {
     }
   } catch (e) { err = e.message || String(e); }
   delete _cgFcOn[c]; const typing = /TEXTAREA|INPUT|SELECT/.test((document.activeElement || {}).tagName || ''); if (_cgCur === c && document.getElementById('cg-view')) { document.querySelectorAll('.fcb').forEach(b => { b.disabled = false; }); if (!typing && !document.getElementById('cg-modal') && !document.getElementById('cg-zoom') && (fixed || gone || !quiet)) _cgDraw(); }
-  if (quiet) { say(err ? '사실 확인은 나중에 자동으로 이어서 해요.' : '사실 확인을 마쳤어요.'); if (fixed || gone) _showToast('사실 확인: ' + c + ' 책에서 고침 ' + fixed + '개, 지움 ' + gone + '개', '#22c55e'); } else if (err) { say('사실 확인을 끝내지 못했어요. ' + err); _showToast('⚠️ 사실 확인을 끝내지 못했어요. ' + done + '/' + all.length + '까지 했어요', '#f59e0b'); } else _showToast('사실 확인 끝: ' + (fixed || gone ? '고침 ' + fixed + '개, 지움 ' + gone + '개' : '고칠 내용이 없었어요'), '#22c55e');
+  if (quiet) { say(err ? '사실 확인은 나중에 자동으로 이어서 해요.' : '사실 확인을 마쳤어요.'); if (fixed || gone) _showToast('사실 확인: ' + c + ' 아카이브에서 고침 ' + fixed + '개, 지움 ' + gone + '개', '#22c55e'); } else if (err) { say('사실 확인을 끝내지 못했어요. ' + err); _showToast('⚠️ 사실 확인을 끝내지 못했어요. ' + done + '/' + all.length + '까지 했어요', '#f59e0b'); } else _showToast('사실 확인 끝: ' + (fixed || gone ? '고침 ' + fixed + '개, 지움 ' + gone + '개' : '고칠 내용이 없었어요'), '#22c55e');
   return err;
 }
 // 지도 자료를 먼저 받아 두면 요청문에 행정구역 이름을 넣을 수 있다
 let _cgJob = null; // { c, f, m, had, msg, stop, dead }
 const _cgLeft = c => { const D = _cgDocs[c]; if (!D || !D.g || !D.g.question) return 1e9; const PL = _cgPlaces(c), L = _cgLack(D.g, PL, c); return L.filter(k => k !== 'regions').length * 1000 + _cgMissR(D.g, PL).length; };
 async function _cgAiMake(b) {
-  const m = document.getElementById('cg-modal'), f = _cgForm(), say = t => { const x = m.querySelector('#cg-st'); if (x) x.textContent = t; }; if (!f.c) { say('먼저 나라를 골라 주세요.'); return; }
-  if (_cgJob && !_cgJob.dead) { say(_cgJob.c + ' 책을 만들고 있어요. 끝난 뒤에 눌러 주세요.'); return; }
-  b.disabled = true; b.style.opacity = '.6'; b.textContent = '만드는 중…'; await _cgMakeRun({ c: f.c, f, m, had: !!m.dataset.c }); if (document.contains(b)) { b.disabled = false; b.style.opacity = ''; b.textContent = '✨ AI로 만들기'; }
+  const m = document.getElementById('cg-modal'), f = _cgForm(), say = t => { const x = m.querySelector('#cg-st'); if (x) x.textContent = t; }; if (!f.c) { say('먼저 국가를 골라 주세요.'); return; }
+  if (_cgJob && !_cgJob.dead) { say(_cgJob.c + ' 아카이브 만드는 중'); return; }
+  b.disabled = true; b.style.opacity = '.6'; b.textContent = '만드는 중…'; await _cgMakeRun({ c: f.c, f, m, had: !!m.dataset.c }); if (document.contains(b)) { b.disabled = false; b.style.opacity = ''; b.textContent = '✨ AI 카드 생성'; }
 }
 async function _cgMakeRun(J) {
   _cgJob = J; J.dead = false; const c = J.c, why = J.f.only === true; J.say = t => { J.msg = t; const x = J.m && document.contains(J.m) && J.m.querySelector('#cg-st'); if (x) x.textContent = t; _cgPill(); };
   try { localStorage.setItem('cgJob', JSON.stringify({ c, why, t: Date.now() })); } catch (e) {}
-  J.say('준비하는 중이에요.'); try { const i = _cgIsoOf(c); if (i && !_cgTopo[i]) await Promise.race([_cgGeo(i), new Promise(r => setTimeout(r, 6000))]); } catch (e) {}
+  // 남은 요청 수: 도시는 한 번에 6곳씩, 나라 전체 내용은 한 번
+  J.t0 = Date.now(); const more = () => { const PL = _cgPlaces(c), D = _cgDocs[c], fresh = !(D && D.g && D.g.question) || (!J.f.only && !step), r = n => Math.ceil(n / 6); return why ? 1 : fresh ? 1 + Math.max(1, r(Object.keys(PL).length - 6)) : Math.max(_cgLeft(c) >= 1000 ? 1 : 0, r(_cgMissR(D.g, PL).length)); };
+  let step = 0, tot = 1; const prog = () => J.say(_cgProg(why ? '기록 조사' : '카드 제작', step + 1, tot, J.t0)); if (J.checkOnly) J.say(_cgProg('사실 확인', 1, 1, J.t0)); else { tot = Math.max(1, more()); prog(); } try { const i = _cgIsoOf(c); if (i && !_cgTopo[i]) await Promise.race([_cgGeo(i), new Promise(r => setTimeout(r, 6000))]); } catch (e) {}
   const end = () => { if (_cgJob === J) _cgJob = null; try { localStorage.removeItem('cgJob'); } catch (e) {} _cgPill(); };
   try {
-    let a = _cgLeft(c), step = 0;
+    let a = _cgLeft(c);
     while (!J.checkOnly) {
-      let r, no = 0; for (;;) { r = await _aiRun('cg:' + c + (J.f.only === 'more' ? ':more' : why ? ':why' : ''), _cgPrompt(c, J.f.notes, J.f.only), t => J.say((no ? '답변이 깨져서 다시 받는 중 · ' : a < 1000 && step ? '도시 ' + a + '곳 남음 · ' : '') + t), J); const o = _cgJson(r.text); if (o && (J.f.only || (o.question && _cgA(o.traits).length)) || no++ > 1) break; r.done(); } // 읽을 수 없는 답변이면 알아서 두 번까지 다시 받는다
+      let r, no = 0; for (;;) { r = await _aiRun('cg:' + c + (J.f.only === 'more' ? ':more' : why ? ':why' : ''), _cgPrompt(c, J.f.notes, J.f.only), prog, J); const o = _cgJson(r.text); if (o && (J.f.only || (o.question && _cgA(o.traits).length)) || no++ > 1) break; r.done(); } // 읽을 수 없는 답변이면 알아서 두 번까지 다시 받는다
       J.text = r.text; J.ns = !r.search; J.err = ''; const ok = await _cgApply(J); if (!ok) { r.done(); throw new Error(J.err || '답변을 읽지 못했어요.'); } r.done(); J.had = true; J.m = null; step++;
-      const z = _cgLeft(c); if (why || !z || (z >= a && J.f.only)) break; a = z; J.f = { c, notes: [], one: '', only: 'more' }; // 남은 내용을 이어서
+      const z = _cgLeft(c); if (why || !z || (z >= a && J.f.only)) break; a = z; J.f = { c, notes: [], one: '', only: 'more' }; tot = step + Math.max(1, more()); // 남은 내용을 이어서
     }
-    if (!why) { J.say('사실을 확인하는 중이에요'); const er = await _cgCheck(c); if (er) throw new Error(er); }
-    end(); _showToast(c + (why ? ' 기록 조사가 끝났어요' : ' 책이 완성됐어요'), '#22c55e');
+    if (!why) { const er = await _cgCheck(c); if (er) throw new Error(er); }
+    end(); _showToast(c + (why ? ' 기록 조사가 끝났어요' : ' 아카이브가 완성됐어요'), '#22c55e');
   } catch (e) {
     const t = e.message || String(e); if (J.stop) { end(); _showToast('멈췄어요. 지금까지 만든 내용은 저장돼 있어요', '#f59e0b'); const x = J.m && J.m.querySelector('#cg-st'); if (x) x.textContent = '멈췄어요.'; return; }
     J.dead = true; J.say('⚠️ ' + t);
@@ -14710,7 +14718,7 @@ async function _cgMakeRun(J) {
 function _cgPill() {
   const J = _cgJob, M = document.getElementById('cg-modal'); let p = document.getElementById('cg-job'); if (!J || (M && M === J.m)) { if (p) p.remove(); return; }
   if (!p) { p = document.createElement('div'); p.id = 'cg-job'; p.setAttribute('role', 'status'); p.style.cssText = 'position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:100002;max-width:min(370px,calc(100vw - 28px));box-sizing:border-box;background:#2b2433;color:#fff;border-radius:14px;padding:11px 13px;font-size:14px;line-height:1.45;box-shadow:0 6px 24px #0007;display:flex;gap:11px;align-items:center'; p.innerHTML = '<div style="flex:1;min-width:0"><b></b><div data-m style="opacity:.85;font-size:13px;overflow-wrap:anywhere"></div></div><div style="display:grid;gap:5px"><button data-a></button><button data-x>닫기</button></div>'; p.querySelectorAll('button').forEach(b => { b.style.cssText = 'border:0;border-radius:9px;padding:7px 11px;font:700 13px/1.2 inherit;font-size:13px;font-weight:700;cursor:pointer;background:#ffffff24;color:#fff;white-space:nowrap'; }); document.body.appendChild(p); }
-  p.querySelector('b').textContent = J.c + (J.dead ? ' 책을 만들다 멈췄어요' : ' 책 만드는 중'); p.querySelector('[data-m]').textContent = J.dead ? J.msg : (J.msg || '') + ' · 다른 화면을 봐도 돼요';
+  p.querySelector('b').textContent = J.c + (J.dead ? ' 아카이브 제작이 멈췄어요' : ' 아카이브 만드는 중'); p.querySelector('[data-m]').textContent = J.msg || '';
   const A = p.querySelector('[data-a]'), X = p.querySelector('[data-x]'); X.style.display = J.dead ? '' : 'none'; A.textContent = J.dead ? '이어서 하기' : '중지'; X.onclick = () => { _cgJob = null; try { localStorage.removeItem('cgJob'); } catch (e) {} _cgPill(); };
   A.onclick = J.dead ? () => _cgResume(J.c, J.f && J.f.only === true) : () => { J.stop = true; if (J.cancel) J.cancel(); J.say('멈추는 중이에요'); };
 }
@@ -14721,8 +14729,7 @@ function _cgResume(c, why) {
 }
 // 새로고침되거나 브라우저가 탭을 정리해서 끊긴 작업은 다시 열었을 때 이어서 할 수 있게
 setTimeout(() => { try { const o = JSON.parse(localStorage.getItem('cgJob') || 'null'); if (!o || _cgJob || document.documentElement.classList.contains('view-only') || /[?&]view=1/.test(location.search)) return; if (Date.now() - o.t > 3 * 864e5) { localStorage.removeItem('cgJob'); return; } _cgJob = { c: o.c, f: { only: o.why ? true : 'more' }, dead: true, msg: '앱이 새로고침되면서 끊겼어요. 지금까지 만든 내용은 저장돼 있어요.' }; _cgPill(); } catch (e) {} }, 5000);
-async function _cgBlank() { const f = _cgForm(), st = document.getElementById('cg-st'); if (!f.c) { st.textContent = '먼저 나라를 골라 주세요.'; return; } if (_cgDocs[f.c]) { st.textContent = f.c + ' 책이 이미 있어요.'; return; } try { await _cgSave({ country: f.c, flag: (_cgCountries().find(x => x.n === f.c) || {}).flag || '', createdAt: Date.now(), notes: f.notes, oneLine: f.one, g: {} }); } catch (e) { st.textContent = '저장하지 못했어요: ' + (e.message || e); return; } try { localStorage.removeItem('cgDraft'); } catch (e) {} document.getElementById('cg-modal').remove(); _cgOpen(f.c); }
-function _cgCopy() { if (!document.getElementById('cg-prompt').value) { document.getElementById('cg-st').textContent = '먼저 나라를 골라 주세요.'; return; } document.getElementById('cg-st').textContent = ''; _airCopy('cg-prompt'); }
+function _cgCopy() { if (!document.getElementById('cg-prompt').value) { document.getElementById('cg-st').textContent = '먼저 국가를 골라 주세요.'; return; } document.getElementById('cg-st').textContent = ''; _airCopy('cg-prompt'); }
 // AI 답변의 흔한 실수(글 속 큰따옴표, 빠진 쉼표, 줄바꿈, 괄호 하나 빠짐, 끝이 잘림)를 견디며 읽는다
 function _cgLoose(s) {
   const n = s.length, CUT = {}; let i = 0, cutKey = null, dep = 0;
@@ -14748,7 +14755,6 @@ function _cgJson1(t) {
   for (const x of [s, s.replace(/[“”]/g, '"')]) try { const o = JSON.parse(x); if (o && typeof o === 'object') return o; } catch (e) {}
   return null;
 }
-async function _cgFile(el) { const f = el.files && el.files[0]; if (!f) return; document.getElementById('cg-res').value = await f.text(); el.value = ''; _cgApply(); }
 async function _cgApply(J) { // J: 뒤에서 만드는 작업 (창이 없어도 저장)
   J = J && J.f ? J : null; const st = J ? { set textContent(t) { J.err = t; } } : document.getElementById('cg-st'), f = J ? J.f : _cgForm(), o = _cgJson(J ? J.text : document.getElementById('cg-res').value);
   if (!o) { st.textContent = J ? 'AI가 깨진 답변을 세 번 보냈어요. 잠시 뒤 다시 눌러 주세요.' : 'AI 답변을 읽지 못했어요. ```json 부터 끝까지 전부 복사했는지 확인해 주세요.'; return; }
@@ -14758,7 +14764,7 @@ async function _cgApply(J) { // J: 뒤에서 만드는 작업 (창이 없어도 
   if (o.cgFile && o.doc && o.doc.country && o.doc.g) { // 완성된 페이지 파일
     d = o.doc; if (_cgDocs[d.country]) { st.textContent = d.country + ' 페이지가 이미 있어요. 먼저 그 페이지를 삭제한 뒤 불러와 주세요.'; return; }
   } else {
-    if (!f.c) { st.textContent = '먼저 나라를 골라 주세요.'; return; }
+    if (!f.c) { st.textContent = '먼저 국가를 골라 주세요.'; return; }
     if (!J && o.country && _cgBare(o.country) !== f.c && !confirm('답변은 ' + o.country + ' 내용이에요. ' + f.c + ' 페이지에 넣을까요?')) return;
     const cur = _cgDocs[f.c]; if (cur && !(J ? J.had : document.getElementById('cg-modal').dataset.c)) { st.textContent = f.c + ' 페이지가 이미 있어요. 그 페이지에서 다시 생성해 주세요.'; return; }
     if (!f.only && (!o.question || !_cgA(o.traits).length)) { st.textContent = '나라 설명이 빠진 답변이에요. 요청문을 다시 복사해서 받아 주세요.'; return; }
