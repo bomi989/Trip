@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v349</title><!-- v380 -->
+<title>나의 여행 지도 · v350</title><!-- v381 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -14350,7 +14350,7 @@ function renderCountryPage() {
   const el = document.getElementById('cg-page'); if (!el) return; _cgFont();
   const been = new Set(_cgCountries().filter(x => x.done).map(x => x.n)), L = Object.values(_cgDocs).sort((a, b) => been.has(b.country) - been.has(a.country) || a.country.localeCompare(b.country, 'ko')); // 다녀온 국가 먼저, 그 안에서 가나다순
   el.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px"><b style="font-size:20px">세계 아카이브</b><span style="display:flex;gap:8px">' + (L.length ? '<button class="cgb" aria-pressed="' + _cgShE + '" onclick="_cgShE=!_cgShE;renderCountryPage()">' + (_cgShE ? '편집 완료' : '편집') + '</button>' : '') + '<button class="cgb p" onclick="_cgOpenMake()">＋ 생성하기</button></span></div>' +
-    (L.length ? [..._CG_CO.map(x => x[0]), '기타'].map(ct => [ct, L.filter(d => _cgCont(d) === ct)]).filter(x => x[1].length).map(([ct, G]) => '<h3 class="cgh">' + ct + '<span>' + G.length + '</span></h3><div class="cgl">' + G.map(d => { return '<div class="cgw"><button class="cgc" data-c="' + _cgE(d.country) + '" onclick="' + (_cgShE ? '_cgCvEdit' : '_cgOpen') + '(this.dataset.c)"><div class="cv" data-c="' + _cgE(d.country) + '">' + _cgPic(d.g) + '</div><div class="tx"><b>' + (_cgIso(d) ? '<img class="ff" src="https://flagcdn.com/w80/' + _cgIso(d) + '.png" alt="" onerror="this.remove()">' : '') + _cgE(d.country) + '</b></div></button>' + (_cgShE ? '<button class="cgx cge" data-c="' + _cgE(d.country) + '" onclick="_cgCvEdit(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 사진 맞추기" title="사진 맞추기"><span>✎</span></button>' : '') + '<button class="cgx" data-c="' + _cgE(d.country) + '" onclick="_cgDel(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 아카이브 삭제" title="삭제"><span>✕</span></button></div>'; }).join('') + '</div>').join('')
+    (L.length ? [..._CG_CO.map(x => x[0]), '기타'].map(ct => [ct, L.filter(d => _cgCont(d) === ct)]).filter(x => x[1].length).map(([ct, G]) => '<h3 class="cgh">' + ct + '<span>' + G.length + '</span></h3><div class="cgl">' + G.map(d => { return '<div class="cgw"><button class="cgc" data-c="' + _cgE(d.country) + '" onclick="' + (_cgShE ? '_cgCvEdit' : '_cgOpen') + '(this.dataset.c)"><div class="cv" data-c="' + _cgE(d.country) + '">' + _cgPic(d.g) + '</div><div class="tx"><b>' + (_cgIso(d) ? '<img class="ff" src="https://flagcdn.com/w80/' + _cgIso(d) + '.png" alt="" onerror="this.remove()">' : '') + _cgE(d.country) + '</b></div></button>' + (_cgShE ? '<button class="cgx cge" data-c="' + _cgE(d.country) + '" onclick="_cgCvEdit(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 사진 맞추기" title="사진 맞추기"><span>✎</span></button><button class="cgx" data-c="' + _cgE(d.country) + '" onclick="_cgDel(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 아카이브 삭제" title="삭제"><span>✕</span></button>' : '') + '</div>'; }).join('') + '</div>').join('')
       : '<div style="padding:44px 20px;text-align:center;border:1px dashed var(--border);border-radius:16px;color:var(--fg2);line-height:1.7">아직 만든 국가가 없어요.<br>가기 전에 만들어 두면 배경지식과 볼 것, 먹을 것을 미리 볼 수 있어요.</div>');
   _cgCovers([...el.querySelectorAll('.cv')]);
 }
