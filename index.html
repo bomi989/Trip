@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v363</title><!-- v394 -->
+<title>나의 여행 지도 · v364</title><!-- v395 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -1525,12 +1525,14 @@ body {
 .badge-group span { font-size: 14px; font-weight: 400; color: var(--fg2); }
 #st-badge .rec-section-title { font-size: 17px; font-weight: 700; color: var(--fg); letter-spacing: normal; margin-bottom: 16px; padding-bottom: 9px; }
 .bn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-.bn-card { --n: 2; box-sizing: border-box; min-width: 0; padding: 14px; border: 1px dashed #f48fb1; border-radius: 14px; background: rgba(244,143,177,.08); }
+.bn-card { box-sizing: border-box; min-width: 0; padding: 14px; border: 1px dashed #f48fb1; border-radius: 14px; background: rgba(244,143,177,.08); }
 .bn-to b { display: block; font-size: 16px; line-height: 1.4; color: #f8a5c2; word-break: keep-all; }
 .bn-to p { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--fg); white-space: nowrap; overflow: hidden; }
 .bn-to span { display: block; margin-top: 3px; font-size: 13px; color: var(--fg2); }
-.bn-card .badge-grid { margin-top: 12px; gap: 6px; grid-template-columns: repeat(var(--n), minmax(0, 150px)); }
+.bn-card .badge-grid { margin-top: 12px; gap: 6px; grid-template-columns: repeat(3, minmax(0, 160px)); }
 .bn-card .badge-card { padding: 10px 1px; min-width: 0; }
+.bn-card .badge-card.near { border-style: dashed; box-shadow: none; }
+.bn-card .badge-card.near .badge-icon { opacity: .55; }
 .bn-card .badge-icon { font-size: 36px; margin-bottom: 4px; }
 .bn-card .badge-name, .bn-card .badge-desc { white-space: nowrap; overflow: hidden; letter-spacing: -.02em; }
 .bn-card .badge-card.earned { border-color: #f48fb1; background: linear-gradient(135deg, #33222d, #402a38); box-shadow: 0 0 12px rgba(244,143,177,.15); }
@@ -8995,31 +8997,22 @@ const _BADGE_GROUPS = [
   ['액티비티', 'active active_pro hiking snow_lover'],
   ['기록·버킷리스트', 'planner super_planner photographer photo_master tag_lover backpacker big_dreamer mega_dreamer'],
 ];
-// 다음 추천: 가고 싶은 곳을 다녀왔다고 쳐 보고, 한 나라에서 새 뱃지가 두 개 이상 생기는 지역 묶음을 고른다.
-// 적게 가고 많이 받는 묶음부터, 카드끼리 뱃지가 겹치지 않게 고른다 (한 나라에서 최대 7곳)
+// 다음 추천: 가고 싶은 곳 '한 곳'을 다녀왔을 때 바로 생기거나(남은 수 0) 거의 다 채워지는(1~2곳 남음) 뱃지를 본다.
+// 뱃지는 한 곳에 두세 개, 나라도 뱃지도 서로 겹치지 않게 세 곳을 고른다
 function _badgeNext(list, got) {
-  const rest = BADGES.filter(b => !got.has(b.id)), by = {}, C = [];
-  list.forEach(x => { if (!x.done && x.ctry) (by[x.ctry] = by[x.ctry] || []).push(x); });
-  const gain = P => { P.forEach(x => { x.done = true; }); const r = rest.filter(b => b.check(list)); P.forEach(x => { x.done = false; }); return r; };
-  const at = x => { const c = cityLatLng[x.name]; return c && isFinite(c[0]) && isFinite(c[1]) ? { lat: +c[0], lng: +c[1] } : null; }, km = (p, q) => { const a = at(p), b = at(q); return a && b ? _hav(a, b) : 3000; };
-  const far = P => { let t = 0; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) t += km(P[i], P[j]); return P.length > 1 ? t / (P.length * (P.length - 1) / 2) : 0; };
-  const need = Object.keys(_BADGE_TAG), use = x => x.tags.filter(t => need.includes(t)).length;
-  Object.values(by).forEach(all => {
-    const P = [...all].sort((a, b) => use(b) - use(a)).slice(0, 16), S = []; let top = 1;
-    while (S.length < 7 && S.length < P.length) {
-      let best = null, bv = -1e9; P.forEach(x => { if (S.includes(x)) return; const T = [...S, x], v = gain(T).length * 100 + use(x) * 3 - (S.length ? far(T) / 500 : 0); if (v > bv) { bv = v; best = x; } });
-      S.push(best); let T = [...S], g = gain(T); if (g.length <= top) continue; top = g.length;
-      for (let i = 0; i < T.length; i++) P.forEach(x => { if (T.includes(x)) return; const U = T.map((q, k) => k === i ? x : q); if (far(U) < far(T) && gain(U).length >= g.length) T = U; }); // 같은 뱃지면 더 가까운 곳으로
-      C.push([T, gain(T)]);
-    }
+  const rest = BADGES.filter(b => !got.has(b.id)), W = [10, 5, 2], C = [];
+  list.filter(x => !x.done && x.ctry).forEach(x => {
+    const R = new Map(), L = [...list]; x.done = true; // 남은 수: 비슷한 곳을 몇 곳 더 가면 되는지
+    for (let k = 0; k < 3; k++) { if (k) L.push({ ...x, name: x.name + '#' + k, start: '', days: 0, weekend: false }); rest.forEach(b => { if (!R.has(b.id) && b.check(L)) R.set(b.id, [b, k]); }); }
+    x.done = false; if (R.size > 1) C.push([x, [...R.values()].sort((p, q) => p[1] - q[1])]);
   });
-  // 앞 카드에 나온 뱃지는 빼고도 두 개 이상 남는 나라들로, 카드 수가 많고 점수가 높은 조합을 고른다
-  const v = (r, n) => n * 10 - r[0].length * 4 - far(r[0]) / 5000, K = C.map(r => [r, v(r, r[1].length)]).sort((a, b) => b[1] - a[1]).slice(0, 36).map(r => r[0]); let win = [], ws = -1e9;
+  const val = B => B.reduce((q, r) => q + W[r[1]], 0), K = C.sort((p, q) => val(q[1].slice(0, 3)) - val(p[1].slice(0, 3))); let win = [], ws = -1;
+  const seenC = {}, top = K.filter(r => (seenC[r[0].ctry] = (seenC[r[0].ctry] || 0) + 1) < 4).slice(0, 40);
   const go = (out, seen, sum) => {
     const sc = out.length * 1000 + sum; if (sc > ws) { ws = sc; win = out; } if (out.length > 2) return;
-    K.forEach(r => { if (out.some(o => o[0][0].ctry === r[0][0].ctry)) return; const B = r[1].filter(b => !seen.includes(b.id)); if (B.length > 1) go([...out, [r[0], B]], [...seen, ...B.map(b => b.id)], sum + v(r, B.length)); });
+    top.forEach(r => { if (out.some(o => o[0].ctry === r[0].ctry)) return; const B = r[1].filter(q => !seen.includes(q[0].id)).slice(0, 3); if (B.length > 1) go([...out, [r[0], B]], [...seen, ...B.map(q => q[0].id)], sum + val(B)); });
   };
-  go([], [], 0); return win;
+  go([], [], 0); return win.sort((p, q) => val(q[1]) - val(p[1]));
 }
 // 추천 칸: 국가, 지역, 뱃지 개수를 한 줄씩, 뱃지도 한 줄. 넘치면 글자를 조금 줄이고, 그래도 넘치는 지역은 '외 N곳'으로
 function _badgeFit(box) {
@@ -9040,9 +9033,10 @@ function renderBadges(container) {
   if (left.size) groups.push(['그 밖에', [...left.values()]]);
   let next = []; try { next = _badgeNext(_badgeData, got); } catch (e) { console.warn('badge next', e); }
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const nextH = next.length ? `<div class="badge-group" style="margin-top:0">다음엔 여기 어때요?</div><div class="bn-grid">${next.map(([P, B]) => `<div class="bn-card" style="--n:${B.length}"><div class="bn-to"><b>${esc(P[0].flag)} ${esc(P[0].ctry)}</b><p title="${esc(P.map(x => x.name).join(' · '))}" data-n="${esc(JSON.stringify(P.map(x => x.name.replace(/\s*\([^)]*\)/g, '').trim() || x.name)))}"></p><span>다녀오면 뱃지 ${B.length}개</span></div><div class="badge-grid">${B.map(b => `<div class="badge-card earned"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div>`).join('')}</div></div>`).join('')}</div>` : '';
-  container.innerHTML = `<div class="rec-section-title">🏆 획득한 뱃지 (${got.size}/${BADGES.length})</div>` + nextH +
-    groups.map(([t, L]) => `<div class="badge-group">${t}<span>${L.filter(b => got.has(b.id)).length}/${L.length}</span></div><div class="badge-grid">${L.map(card).join('')}</div>`).join('');
+  const say = B => { const n = B.filter(r => !r[1]).length, m = B.length - n; return '한 곳만 다녀오면 ' + [n && '뱃지 ' + n + '개 획득', m && (n ? '' : '뱃지 ') + m + '개 가까워짐'].filter(Boolean).join(', '); };
+  const nextH = next.length ? `<div class="badge-group">다음엔 여기 어때요?</div><div class="bn-grid">${next.map(([x, B]) => `<div class="bn-card"><div class="bn-to"><b>${esc(x.flag)} ${esc(x.ctry)}</b><p data-n="${esc(JSON.stringify([x.name]))}"></p><span>${say(B)}</span></div><div class="badge-grid">${B.map(([b, k]) => `<div class="badge-card earned${k ? ' near' : ''}"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${k ? '이후 ' + k + '곳 남음' : '바로 획득'}</div></div>`).join('')}</div></div>`).join('')}</div>` : '';
+  container.innerHTML = `<div class="rec-section-title">🏆 획득한 뱃지 (${got.size}/${BADGES.length})</div>` +
+    groups.map(([t, L]) => `<div class="badge-group">${t}<span>${L.filter(b => got.has(b.id)).length}/${L.length}</span></div><div class="badge-grid">${L.map(card).join('')}</div>`).join('') + nextH;
   _badgeFit(container);
 }
 
