@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>/* 아이폰·아이패드: 글씨가 작은 입력칸을 눌러도 화면이 자동으로 확대되지 않게. 사파리는 이 값이 있어도 손가락 확대는 막지 않는다. 안드로이드는 손가락 확대까지 막혀서 뺀다 */
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.querySelectorAll('meta[name=viewport]').forEach(m => { m.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0'; });</script>
-<title>나의 여행 지도 · v371</title><!-- v402 -->
+<title>나의 여행 지도 · v372</title><!-- v403 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -1531,6 +1531,21 @@ body {
 .badge-group { font-size: 17px; font-weight: 700; color: var(--fg); margin: 26px 0 0; display: flex; align-items: baseline; gap: 8px; }
 .badge-group span { font-size: 14px; font-weight: 400; color: var(--fg2); }
 #st-badge .rec-section-title, #tags-page .rec-section-title { font-size: 21px; font-weight: 800; text-transform: none; color: var(--fg); letter-spacing: normal; margin-bottom: 16px; padding-bottom: 9px; }
+.yrtabs { display: flex; gap: 6px; overflow-x: auto; margin: -2px 0 12px; scrollbar-width: none; }
+.yrtabs::-webkit-scrollbar { display: none; }
+.yrtabs button { flex: none; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg3); color: var(--fg2); font: 700 12.5px inherit; font-family: inherit; cursor: pointer; }
+.yrtabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.yrnum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.yrnum > div { background: var(--bg3); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.yrnum span { display: block; font-size: 11px; color: var(--fg2); }
+.yrnum b { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; white-space: nowrap; }
+.yrrow { margin-top: 14px; }
+.yrrow .stsub b { margin-left: 5px; color: var(--accent); }
+.yrpills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.yrpill { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; box-sizing: border-box; background: var(--bg3); border-radius: 999px; padding: 5px 11px 5px 9px; font-size: 12.5px; word-break: keep-all; }
+.yrpill i { font-style: normal; font-size: 15px; line-height: 1; }
+.yrpill small { color: var(--fg2); font-size: 11.5px; white-space: nowrap; }
+@media (max-width: 480px) { .yrnum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .bn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
 .bn-card { box-sizing: border-box; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 9px 9px 9px 14px; border: 1px dashed #f48fb1; border-radius: 14px; background: rgba(244,143,177,.08); }
 .bn-to { flex: 1 1 0; min-width: 0; }
@@ -9018,18 +9033,18 @@ const _BADGE_GROUPS = [
   ['액티비티', 'active active_pro hiking snow_lover'],
   ['기록·가고 싶은 곳', 'planner super_planner photographer photo_master tag_lover backpacker big_dreamer mega_dreamer'],
 ];
-// 다음 추천(늘 세 곳): 가고 싶은 곳 '한 곳'만 다녀와도 바로 생기는 뱃지가 먼저. 새 뱃지가 있는 나라 → 같은 뱃지라도 다른 나라 순서로 채운다.
-// 한 곳으로 생기는 뱃지가 모자라면, 비슷한 곳을 두세 곳 가면 생기는 뱃지로 채운다. 다녀온 곳으로 바꾸면 다시 계산된다
+// 다음 추천(늘 세 곳): 가고 싶은 곳 '한 곳'만 다녀와도 바로 생기는 뱃지가 먼저. 세 칸은 나라도 뱃지도 서로 다르게 채운다.
+// 한 곳으로 생기는 뱃지가 모자라면 두세 곳 더 가면 생기는 다른 뱃지로 채운다. 다녀온 곳으로 바꾸면 다시 계산된다
 function _badgeNext(list, got) {
-  const rest = BADGES.filter(b => !got.has(b.id)), want = list.filter(x => !x.done && x.ctry), out = [], seen = new Set();
-  for (let k = 1; k <= 3 && out.length < 3; k++) {
-    const C = want.map(x => { x.done = true; const L = [...list]; for (let i = 1; i < k; i++) L.push({ ...x, name: x.name + '#' + i, start: '', days: 0, weekend: false }); const B = rest.filter(b => b.check(L)); x.done = false; return [x, B, k]; }).filter(r => r[1].length);
-    for (const fresh of [true, false]) while (out.length < 3) {
-      const v = r => r[1].length * 10 - (out.some(o => o[0].continent === r[0].continent) ? 5 : 0);
-      const r = C.filter(q => !out.some(o => o[0].ctry === q[0].ctry)).map(([x, B]) => [x, fresh ? B.filter(b => !seen.has(b.id)) : B, k]).filter(q => q[1].length).sort((p, q) => v(q) - v(p))[0]; if (!r) break;
-      r[1] = r[1].slice(0, 3); r[1].forEach(b => seen.add(b.id)); out.push(r);
-    }
-  }
+  const rest = BADGES.filter(b => !got.has(b.id)), want = list.filter(x => !x.done && x.ctry), out = [], seen = new Set(), memo = {};
+  const at = k => memo[k] || (memo[k] = want.map(x => { x.done = true; const L = [...list]; for (let i = 1; i < k; i++) L.push({ ...x, name: x.name + '#' + i, start: '', days: 0, weekend: false }); const B = rest.filter(b => b.check(L)); x.done = false; return [x, B]; }).filter(r => r[1].length));
+  const fill = (k, fresh) => { while (out.length < 3) {
+    const v = r => r[1].length * 10 - (out.some(o => o[0].continent === r[0].continent) ? 5 : 0);
+    const r = at(k).filter(q => !out.some(o => o[0].ctry === q[0].ctry)).map(([x, B]) => [x, fresh ? B.filter(b => !seen.has(b.id)) : B, k]).filter(q => q[1].length).sort((p, q) => v(q) - v(p))[0]; if (!r) break;
+    r[1] = r[1].slice(0, 3); r[1].forEach(b => seen.add(b.id)); out.push(r);
+  } };
+  for (let k = 1; k <= 5; k++) fill(k, true);
+  for (let k = 1; k <= 3; k++) fill(k, false);
   return out;
 }
 // 추천 칸: 국가, 지역, 뱃지 개수를 한 줄씩, 뱃지도 한 줄. 넘치면 글자를 조금 줄이고, 그래도 넘치는 지역은 '외 N곳'으로
@@ -9051,7 +9066,7 @@ function renderBadges(container) {
   if (left.size) groups.push(['그 밖에', [...left.values()]]);
   let next = []; try { next = _badgeNext(_badgeData, got); } catch (e) { console.warn('badge next', e); }
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const nextH = next.length ? `<div class="badge-group">다음엔 여기 어때요?</div><div class="bn-grid">${next.map(([x, B, k]) => `<div class="bn-card"><div class="bn-to"><b>${esc(x.flag)} ${esc(x.ctry)}</b><p data-n="${esc(JSON.stringify([x.name]))}"></p><span>${k > 1 ? '비슷한 곳까지 ' + k + '곳' : ''} 다녀오면 뱃지 ${B.length}개</span></div><div class="badge-grid" style="--n:${B.length}">${B.map(b => `<div class="badge-card earned"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div>`).join('')}</div></div>`).join('')}</div>` : '';
+  const nextH = next.length ? `<div class="badge-group">다음엔 여기 어때요?</div><div class="bn-grid">${next.map(([x, B, k]) => `<div class="bn-card"><div class="bn-to"><b>${esc(x.flag)} ${esc(x.ctry)}</b><p data-n="${esc(JSON.stringify([x.name]))}"></p><span>${k > 1 ? '뱃지까지 ' + k + '곳' : '다녀오면 뱃지 ' + B.length + '개'}</span></div><div class="badge-grid" style="--n:${B.length}">${B.map(b => `<div class="badge-card earned"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div>`).join('')}</div></div>`).join('')}</div>` : '';
   container.innerHTML = `<div class="rec-section-title">🏆 획득한 뱃지 (${got.size}/${BADGES.length})</div>` +
     groups.map(([t, L]) => `<div class="badge-group">${t}<span>${L.filter(b => got.has(b.id)).length}/${L.length}</span></div><div class="badge-grid">${L.map(card).join('')}</div>`).join('') + nextH;
   _badgeFit(container);
@@ -13570,6 +13585,7 @@ function renderStats() {
   const _bm = mon.some(v => v) ? mon.indexOf(Math.max.apply(null, mon)) + 1 : 0;
   const _note = [yearNote, _bm ? '가장 많이 떠난 달 <b style="color:var(--fg)">' + _bm + '월</b>' : ''].filter(Boolean).join(' · ');
   h += _stCard('📅 여행 시기', (yh || mh2) ? (_note ? '<div style="font-size:12.5px;color:var(--fg2);margin:-4px 0 12px;line-height:1.7">' + _note + '</div>' : '') + '<div class="st2 st2s"><div>' + yh + '</div><div class="stmonwrap">' + mh2 + '</div></div>' : '<div style="color:var(--fg2);font-size:12.5px">여행 날짜가 입력된 카드가 없어요.</div>', true);
+  h += _yrCard(T);
   h += '<!--SEC-->';
   // 경비 분석
   const catTot = {}; let catSum = 0, daySum = 0; T.forEach(x => { if (!x.hasLedger) return; if (x.days) daySum += x.days; Object.keys(x.cats).forEach(c => { catTot[c] = (catTot[c] || 0) + x.cats[c]; catSum += x.cats[c]; }); });
@@ -13591,6 +13607,35 @@ function renderStats() {
   try { renderBadges(document.getElementById('st-badge')); } catch (e) { console.warn('stats sections', e); }
   _stSubSet(_stSub);
   if (opts.length) _stDetail(opts[0].name);
+}
+// ── 올해의 여행 정리 (연도별 한 장) ──
+let _yrSel = '', _yrT = [];
+function _yrYears(T) { return [...new Set(T.filter(x => /^\d{4}/.test(x.start)).map(x => x.start.slice(0, 4)))].sort().reverse(); }
+function _yrCard(T) {
+  _yrT = T; const Y = _yrYears(T); if (!Y.length) return ''; if (!Y.includes(_yrSel)) _yrSel = Y[0];
+  return '<div class="stcard stwide" id="yr-card">' + _yrBody() + '</div>';
+}
+function _yrGo(y) { _yrSel = y; const c = document.getElementById('yr-card'); if (!c) return; const x = c.querySelector('.yrtabs').scrollLeft; c.innerHTML = _yrBody(); c.querySelector('.yrtabs').scrollLeft = x; const b = c.querySelector('.yrtabs .on'); if (b) b.focus({ preventScroll: true }); }
+// 그해에 새로 얻은 뱃지: 그해까지의 기록으로 얻는 뱃지 − 그 전해까지의 기록으로 얻는 뱃지. 날짜 없는 카드는 어느 해인지 몰라 양쪽에 똑같이 넣는다
+function _yrBadges(y) {
+  const L = _badgeList(), upto = n => { const Q = L.filter(x => !x.done || !x.start || +x.start.slice(0, 4) <= n); return new Set(BADGES.filter(b => b.check(Q)).map(b => b.id)); };
+  const a = upto(+y - 1), b = upto(+y); return BADGES.filter(q => b.has(q.id) && !a.has(q.id));
+}
+function _yrBody() {
+  const y = _yrSel, e = _esc2, R = _yrT.filter(x => x.start.slice(0, 4) === y).sort((a, b) => a.start < b.start ? -1 : 1);
+  const day = new Set(); R.forEach(x => { const m = t => { const q = /(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(t || ''); return q ? Date.UTC(+q[1], q[2] - 1, +q[3]) : NaN; }, a = m(x.start); if (isNaN(a)) return; let b = m(x.end); if (isNaN(b) || b < a) b = a + Math.max(0, (x.days || 1) - 1) * 864e5; for (let t = a, n = 0; t <= b && n < 400; t += 864e5, n++) day.add(t); });
+  const cost = R.reduce((q, x) => q + (x.cost || 0), 0), C = [...new Set(R.map(x => x.country).filter(Boolean))];
+  const old = new Set(_yrT.filter(x => !x.start || x.start.slice(0, 4) < y).map(x => x.country)), nw = C.filter(c => !old.has(c)), fl = c => (R.find(x => x.country === c) || {}).flag || '🌐';
+  let B = []; try { B = _yrBadges(y); } catch (er) { console.warn('year badges', er); }
+  const top = R.filter(x => x.cost > 0).sort((a, b) => b.cost - a.cost)[0], long = R.filter(x => x.days).sort((a, b) => b.days - a.days)[0];
+  const row = (t, n, b) => b ? '<div class="yrrow"><div class="stsub">' + t + (n ? '<b>' + n + '</b>' : '') + '</div><div class="yrpills">' + b + '</div></div>' : '';
+  const pill = (i, t, s) => '<span class="yrpill"><i>' + i + '</i>' + e(t) + (s ? '<small>' + e(s) + '</small>' : '') + '</span>', num = (a, b) => '<div><span>' + a + '</span><b>' + b + '</b></div>';
+  return '<div class="stt">📖 올해의 여행 정리</div><div class="yrtabs">' + _yrYears(_yrT).map(q => '<button type="button" class="' + (q === y ? 'on' : '') + '" aria-pressed="' + (q === y) + '" onclick="_yrGo(\'' + q + '\')">' + q + '년</button>').join('') + '</div>' +
+    '<div class="yrnum">' + num('다녀온 곳', R.length + '곳') + num('국가', C.length + '개국') + num('여행일', day.size + '일') + num('총 경비', cost ? _wonS(cost) + '원' : '-') + '</div>' +
+    row('다녀온 곳', '', R.map(x => pill(x.flag || '🌐', x.name, +(/\d{4}\D+(\d{1,2})/.exec(x.start) || [])[1] ? +(/\d{4}\D+(\d{1,2})/.exec(x.start))[1] + '월' : '')).join('')) +
+    row('처음 간 국가', nw.length || '', nw.map(c => pill(fl(c), c)).join('')) +
+    row('새 뱃지', B.length || '', B.map(b => pill(b.icon, b.name)).join('')) +
+    (R.length > 1 ? row('기록', '', (long ? pill('🗓️', '가장 긴 여행 ' + long.name, long.days + '일') : '') + (top ? pill('💰', '가장 많이 쓴 여행 ' + top.name, _wonS(top.cost) + '원') : '')) : '');
 }
 let _stSub = 'cost';
 function _stSubSet(k) {
