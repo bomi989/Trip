@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v355</title><!-- v386 -->
+<title>나의 여행 지도 · v356</title><!-- v387 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -8862,11 +8862,13 @@ const BADGES = [
   { id:'americas_pro',   icon:'🌵', name:'아메리카 마스터',  desc:'아메리카 8곳 이상',       check: d => d.filter(x=>x.done && x.continent==='Americas').length >= 8 },
   { id:'oceania',        icon:'🦘', name:'오세아니아 여행자',desc:'오세아니아 2곳 이상',     check: d => d.filter(x=>x.done && x.continent==='Oceania').length >= 2 },
   { id:'africa',         icon:'🛖', name:'아프리카 탐험가',  desc:'아프리카 2곳 이상',       check: d => d.filter(x=>x.done && x.continent==='Africa').length >= 2 },
-  { id:'japan_lover',    icon:'⛩️', name:'일본 덕후',       desc:'일본 5곳 이상',            check: d => d.filter(x=>x.done && (x.region||'').includes('일본')).length >= 5 },
-  { id:'japan_master',   icon:'🗻', name:'일본 마스터',     desc:'일본 10곳 이상',           check: d => d.filter(x=>x.done && (x.region||'').includes('일본')).length >= 10 },
-  { id:'china_lover',    icon:'🏮', name:'중국 탐방자',     desc:'중국 5곳 이상',            check: d => d.filter(x=>x.done && (x.region||'').includes('중국')).length >= 5 },
-  { id:'se_asia',        icon:'🌴', name:'동남아 여행자',   desc:'동남아 5곳 이상',          check: d => d.filter(x=>x.done && ['태국','베트남','인도네시아','말레이시아','싱가포르','필리핀','캄보디아','미얀마','라오스'].some(c=>(x.region||'').includes(c))).length >= 5 },
-  { id:'middle_east',    icon:'🕌', name:'중동 탐험가',     desc:'중동 2곳 이상',            check: d => d.filter(x=>x.done && ['UAE','사우디','카타르','오만','요르단','이스라엘','터키','이집트'].some(c=>(x.region||'').includes(c))).length >= 2 },
+  { id:'japan_lover',    icon:'⛩️', name:'일본 덕후',       desc:'일본 5곳 이상',            check: d => d.filter(x=>x.done && x.ctry==='일본').length >= 5 },
+  { id:'japan_master',   icon:'🗻', name:'일본 마스터',     desc:'일본 10곳 이상',           check: d => d.filter(x=>x.done && x.ctry==='일본').length >= 10 },
+  { id:'china_lover',    icon:'🏮', name:'중국 탐방자',     desc:'중국 5곳 이상',            check: d => d.filter(x=>x.done && x.ctry==='중국').length >= 5 },
+  { id:'china_master',   icon:'🐼', name:'중국 마스터',     desc:'중국 10곳 이상',           check: d => d.filter(x=>x.done && x.ctry==='중국').length >= 10 },
+  { id:'china_legend',   icon:'🐉', name:'중국 완전정복',   desc:'중국 20곳 이상',           check: d => d.filter(x=>x.done && x.ctry==='중국').length >= 20 },
+  { id:'se_asia',        icon:'🌴', name:'동남아 여행자',   desc:'동남아 5곳 이상',          check: d => d.filter(x=>x.done && ['태국','베트남','인도네시아','말레이시아','싱가포르','필리핀','캄보디아','미얀마','라오스','브루나이','동티모르'].includes(x.ctry)).length >= 5 },
+  { id:'middle_east',    icon:'🕌', name:'중동 탐험가',     desc:'중동 2곳 이상',            check: d => d.filter(x=>x.done && ['아랍에미리트','사우디아라비아','바레인','쿠웨이트','레바논','카타르','오만','요르단','이스라엘','터키','이집트'].includes(x.ctry)).length >= 2 },
 
   // ── 태그 취향 ──
   { id:'gourmet',        icon:'🍜', name:'미식가',          desc:'#미식 5회 이상',      check: d => d.filter(x=>x.done && (x.tags||[]).includes('#미식')).length >= 5 },
@@ -8896,24 +8898,24 @@ const BADGES = [
   { id:'backpacker',     icon:'🎒', name:'버킷리스터',      desc:'버킷리스트 30개 이상',     check: d => d.filter(x=>!x.done).length >= 30 },
   { id:'big_dreamer',    icon:'💭', name:'꿈 많은 여행자',  desc:'버킷리스트 50개 이상',     check: d => d.filter(x=>!x.done).length >= 50 },
   { id:'mega_dreamer',   icon:'🌙', name:'무한 도전자',     desc:'버킷리스트 100개 이상',    check: d => d.filter(x=>!x.done).length >= 100 },
-  { id:'long_tripper',   icon:'🗓️', name:'장기여행러',      desc:'5박 이상 여행 3회+',       check: d => Object.values(travelDates).filter(td=>td.nights&&parseInt(td.nights)>=5).length >= 3 },
-  { id:'planner',        icon:'📋', name:'계획파 여행자',   desc:'날짜 기록 10개 이상',      check: () => Object.keys(travelDates).length >= 10 },
-  { id:'super_planner',  icon:'📅', name:'여행 계획왕',     desc:'날짜 기록 25개 이상',      check: () => Object.keys(travelDates).length >= 25 },
-  { id:'solo',           icon:'🧳', name:'자유여행 고수',   desc:'방문지 20곳+날짜 5개+',    check: d => d.filter(x=>x.done).length >= 20 && Object.keys(travelDates).length >= 5 },
-  { id:'photographer',   icon:'📸', name:'여행 포토그래퍼', desc:'사진 등록 여행지 5곳+',   check: d => d.filter(x=>x.done && excelPhotoMap[x.name]).length >= 5 },
-  { id:'photo_master',   icon:'🎞️', name:'포토 마스터',     desc:'사진 등록 여행지 15곳+',  check: d => d.filter(x=>x.done && excelPhotoMap[x.name]).length >= 15 },
-  { id:'speed',          icon:'⚡', name:'스피드 여행자',   desc:'방문지 10곳 이상',         check: d => d.filter(x=>x.done).length >= 10 },
-  { id:'solo_expert',    icon:'🦁', name:'솔로 여행자',     desc:'방문지 30곳+날짜 10개+',   check: d => d.filter(x=>x.done).length >= 30 && Object.keys(travelDates).length >= 10 },
+  { id:'long_tripper',   icon:'🗓️', name:'장기여행러',      desc:'5박 이상 여행 3회 이상',   check: d => d.filter(x=>x.done && x.days>=6).length >= 3 },
+  { id:'planner',        icon:'📋', name:'계획파 여행자',   desc:'날짜 기록 10곳 이상',      check: d => d.filter(x=>x.done && x.start).length >= 10 },
+  { id:'super_planner',  icon:'📅', name:'여행 계획왕',     desc:'날짜 기록 25곳 이상',      check: d => d.filter(x=>x.done && x.start).length >= 25 },
+  { id:'solo',           icon:'🧳', name:'자유여행 고수',   desc:'패키지 빼고 20곳 이상',    check: d => d.filter(x=>x.done && !(x.tags||[]).some(t=>/패키지/.test(t))).length >= 20 },
+  { id:'photographer',   icon:'📸', name:'여행 포토그래퍼', desc:'사진 등록 여행지 5곳 이상',   check: d => d.filter(x=>x.done && x.photo).length >= 5 },
+  { id:'photo_master',   icon:'🎞️', name:'포토 마스터',     desc:'사진 등록 여행지 15곳 이상',  check: d => d.filter(x=>x.done && x.photo).length >= 15 },
+  { id:'speed',          icon:'⚡', name:'스피드 여행자',   desc:'한 달에 3곳 이상 방문',    check: d => { const m={}; d.filter(x=>x.done&&x.start).forEach(x=>{ const k=x.start.slice(0,7); m[k]=(m[k]||0)+1; }); return Object.values(m).some(v=>v>=3); } },
+  { id:'solo_expert',    icon:'🦁', name:'솔로 여행자',     desc:'혼자 간 여행 3곳 이상',    check: d => d.filter(x=>x.done && x.comp==='혼자').length >= 3 },
 
   // ── 특별 뱃지 ──
   { id:'all_asia',       icon:'🏆', name:'아시아 패스',     desc:'아시아 30곳 이상',         check: d => d.filter(x=>x.done && x.continent==='Asia').length >= 30 },
   { id:'all_europe',     icon:'🥈', name:'유럽 패스',       desc:'유럽 25곳 이상',           check: d => d.filter(x=>x.done && x.continent==='Europe').length >= 25 },
-  { id:'centurion',      icon:'💯', name:'센추리언',        desc:'방문지 100곳 달성',        check: d => d.filter(x=>x.done).length >= 100 },
+  { id:'centurion',      icon:'💯', name:'센추리언',        desc:'여행한 날 100일 이상',     check: d => { const S=new Set(); d.filter(x=>x.done&&x.start&&x.days).forEach(x=>{ const a=Date.parse(x.start); for(let i=0;i<x.days&&i<1500;i++) S.add(a+i*864e5); }); return S.size >= 100; } },
   { id:'collector',      icon:'🗂️', name:'여행 컬렉터',     desc:'15개국 + 3개 대륙',        check: d => new Set(d.filter(x=>x.done&&x.region).map(x=>x.region)).size >= 15 && new Set(d.filter(x=>x.done&&x.continent).map(x=>x.continent)).size >= 3 },
   { id:'world_citizen',  icon:'🌐', name:'세계시민',        desc:'4개 대륙 이상 방문',       check: d => new Set(d.filter(x=>x.done&&x.continent).map(x=>x.continent)).size >= 4 },
-  { id:'tag_lover',      icon:'🏷️', name:'태그 수집가',     desc:'완료 여행지 태그 20개+',   check: d => d.filter(x=>x.done && (x.tags||[]).length>0).length >= 20 },
-  { id:'comeback_king',  icon:'🔁', name:'단골 여행자',     desc:'같은 국가 3번 이상 재방문', check: d => { const cnt={}; d.filter(x=>x.done&&x.region).forEach(x=>{cnt[x.region]=(cnt[x.region]||0)+1}); return Object.values(cnt).some(v=>v>=3); } },
-  { id:'weekend_tripper',icon:'🏃', name:'주말 여행러',     desc:'날짜 기록 15개 이상',      check: () => Object.keys(travelDates).length >= 15 },
+  { id:'tag_lover',      icon:'🏷️', name:'태그 수집가',     desc:'태그 단 여행지 20곳 이상',   check: d => d.filter(x=>x.done && (x.tags||[]).length>0).length >= 20 },
+  { id:'comeback_king',  icon:'🔁', name:'단골 여행자',     desc:'3번 이상 재방문', check: d => { const cnt={}; d.filter(x=>x.done&&x.region).forEach(x=>{cnt[x.region]=(cnt[x.region]||0)+1}); return Object.values(cnt).some(v=>v>=3); } },
+  { id:'weekend_tripper',icon:'🏃', name:'주말 여행러',     desc:'주말 낀 3일 이하 여행 3회',check: d => d.filter(x=>x.done && x.weekend).length >= 3 },
   { id:'night_owl',      icon:'🦉', name:'야행성 여행자',   desc:'#야경 7회 이상',      check: d => d.filter(x=>x.done && (x.tags||[]).includes('#야경')).length >= 7 },
   { id:'foodie_world',   icon:'🍽️', name:'세계 미식가',     desc:'5개국 이상 #미식',     check: d => { const regions=new Set(d.filter(x=>x.done&&(x.tags||[]).includes('#미식')&&x.region).map(x=>x.region)); return regions.size>=5; } },
   { id:'hermit',         icon:'🧘', name:'은둔 여행자',     desc:'#힐링 10회 이상',     check: d => d.filter(x=>x.done && (x.tags||[]).includes('#힐링')).length >= 10 },
@@ -8921,12 +8923,12 @@ const BADGES = [
   // ── 추가 뱃지 ──
   { id:'fifty_country',  icon:'🌏', name:'50개국 여행자',   desc:'50개국 이상 방문',         check: d => new Set(d.filter(x=>x.done&&x.region).map(x=>x.region)).size >= 50 },
   { id:'thirty_country', icon:'📍', name:'30개국 여행자',   desc:'30개국 이상 방문',         check: d => new Set(d.filter(x=>x.done&&x.region).map(x=>x.region)).size >= 30 },
-  { id:'korea_lover',    icon:'🇰🇷', name:'국내 여행자',    desc:'한국 5곳 이상',            check: d => d.filter(x=>x.done && (x.region||'').includes('한국')).length >= 5 },
-  { id:'korea_master',   icon:'🏔️', name:'국내 마스터',    desc:'한국 10곳 이상',           check: d => d.filter(x=>x.done && (x.region||'').includes('한국')).length >= 10 },
-  { id:'taiwan_lover',   icon:'🧋', name:'대만 탐방자',    desc:'대만 3곳 이상',            check: d => d.filter(x=>x.done && (x.region||'').includes('대만')).length >= 3 },
-  { id:'india_lover',    icon:'🕍', name:'인도 탐방자',    desc:'인도 3곳 이상',            check: d => d.filter(x=>x.done && (x.region||'').includes('인도')).length >= 3 },
-  { id:'usa_lover',      icon:'🤠', name:'미국 탐방자',    desc:'미국 5곳 이상',            check: d => d.filter(x=>x.done && (x.region||'').includes('미국')).length >= 5 },
-  { id:'street_food',    icon:'🌮', name:'길거리 미식가',  desc:'#길거리음식 3회+',    check: d => d.filter(x=>x.done && (x.tags||[]).includes('#길거리음식')).length >= 3 },
+  { id:'korea_lover',    icon:'🇰🇷', name:'국내 여행자',    desc:'한국 5곳 이상',            check: d => d.filter(x=>x.done && x.ctry==='한국').length >= 5 },
+  { id:'korea_master',   icon:'🏔️', name:'국내 마스터',    desc:'한국 10곳 이상',           check: d => d.filter(x=>x.done && x.ctry==='한국').length >= 10 },
+  { id:'taiwan_lover',   icon:'🧋', name:'대만 탐방자',    desc:'대만 3곳 이상',            check: d => d.filter(x=>x.done && x.ctry==='대만').length >= 3 },
+  { id:'india_lover',    icon:'🕍', name:'인도 탐방자',    desc:'인도 3곳 이상',            check: d => d.filter(x=>x.done && x.ctry==='인도').length >= 3 },
+  { id:'usa_lover',      icon:'🤠', name:'미국 탐방자',    desc:'미국 5곳 이상',            check: d => d.filter(x=>x.done && x.ctry==='미국').length >= 5 },
+  { id:'street_food',    icon:'🌮', name:'길거리 미식가',  desc:'#길거리음식 3회 이상',    check: d => d.filter(x=>x.done && (x.tags||[]).includes('#길거리음식')).length >= 3 },
   { id:'museum',         icon:'🖼️', name:'박물관 순례자',  desc:'#박물관 5회 이상',    check: d => d.filter(x=>x.done && (x.tags||[]).includes('#박물관')).length >= 5 },
   { id:'festival',       icon:'🎉', name:'축제 여행자',    desc:'#축제 3회 이상',      check: d => d.filter(x=>x.done && (x.tags||[]).includes('#축제')).length >= 3 },
   { id:'temple',         icon:'🛕', name:'사원 탐방자',    desc:'#사원 3회 이상',      check: d => d.filter(x=>x.done && (x.tags||[]).includes('#사원')).length >= 3 },
@@ -8940,15 +8942,32 @@ const BADGES = [
   { id:'honeymooner',    icon:'💑', name:'허니무너',       desc:'#신혼 1회 이상',      check: d => d.filter(x=>x.done && (x.tags||[]).includes('#신혼')).length >= 1 },
 ];
 
+// 뱃지 계산용 목록: 이름이 같은 카드는 한 곳으로 합치고(홈·통계와 같은 기준), 나라·대륙·태그 표기를 통일한다
+const _BADGE_TAG = { '#미식': /미식|맛집/, '#힐링': /힐링|휴양/, '#역사': /역사|유산|유적/, '#액티비티': /액티비티|서핑|트레킹|다이빙|스노클링|스쿠터/, '#온천': /온천|료칸/, '#자연': /자연|초원|고원|호수|폭포|사막/, '#야경': /야경/, '#문화': /^#문화|예술|공연|미술관|건축/, '#해변': /해변|바다/, '#럭셔리': /럭셔리|호캉스/, '#백패킹': /백패킹|배낭/, '#스키': /스키|설국/, '#길거리음식': /길거리|야시장/, '#박물관': /박물관|미술관/, '#사원': /사원|사찰|성당/, '#일출': /일출/, '#별빛': /^#별/, '#신혼': /신혼|허니문/ };
+function _badgeList() {
+  const CT = { asia: 'Asia', europe: 'Europe', americas: 'Americas', america: 'Americas', oceania: 'Oceania', africa: 'Africa', '아시아': 'Asia', '유럽': 'Europe', '아메리카': 'Americas', '북미': 'Americas', '남미': 'Americas', '오세아니아': 'Oceania', '아프리카': 'Africa' }, AL = { '대한민국': '한국', '튀르키예': '터키', 'UAE': '아랍에미리트', '사우디': '사우디아라비아' };
+  const M = new Map(), dt = t => { const m = /(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(String(t || '')); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : ''; };
+  _customPlaces.forEach(p => {
+    if (!p || !p.name) return; const o = M.get(p.name); if (o) { (p.tags || []).forEach(t => o._own.add(t)); if (!o.continent) o.continent = p.continent; return; }
+    const td = travelDates[p.name] || {}, done = td.done !== undefined ? (td.done === 'done' || td.done === true) : !!p.done, c = _countryOf(p).name;
+    M.set(p.name, { name: p.name, done, ctry: AL[c] || c, continent: p.continent || p.contLabel, _own: new Set(p.tags || []), _td: td, start: dt(td.start), end: dt(td.end), comp: td.companion || p.companion || '', photo: !!(p.photoUrl || _customPhotos[p.name] || excelPhotoMap[p.name]) });
+  });
+  const L = [...M.values()];
+  L.forEach(x => {
+    x.region = x.ctry; const k = String(x.continent || '').replace(/^[^\p{L}]+/u, '').trim().toLowerCase(); x.continent = CT[k] || '';
+    const T = new Set(x._td.tags || [...x._own]); [...T].forEach(t => Object.keys(_BADGE_TAG).forEach(g => { if (_BADGE_TAG[g].test(t)) T.add(g); })); x.tags = [...T];
+    x.days = x.start ? (x.end >= x.start ? Math.round((Date.parse(x.end) - Date.parse(x.start)) / 864e5) + 1 : 1) : (_tripDays(x._td) || 0);
+  });
+  // 주말여행: 토·일이 낀 3일 이하 여행. 긴 여행 중에 하루 들른 곳은 뺀다
+  L.forEach(x => {
+    if (!x.start || x.days > 3) return; const a = Date.parse(x.start), b = a + (x.days - 1) * 864e5; let w = false; for (let t = a; t <= b; t += 864e5) if ([0, 6].includes(new Date(t).getUTCDay())) w = true;
+    x.weekend = w && !L.some(y => y !== x && y.done && y.start && y.days > 3 && Date.parse(y.start) <= a && Date.parse(y.start) + (y.days - 1) * 864e5 >= b);
+  });
+  return L;
+}
+
 function renderBadges(container) {
-  // travelData는 비어있으므로 _customPlaces + travelDates done 판정 적용
-  const _effBadge = d => {
-    const td = travelDates[d.name];
-    if (td && td.done !== undefined) return td.done === 'done' || td.done === true;
-    return !!d.done;
-  };
-  // BADGES의 check(d)는 d.done을 사용하므로, _customPlaces에 done 상태 반영한 복사본 사용
-  const _badgeData = _customPlaces.map(d => ({ ...d, done: _effBadge(d) }));
+  const _badgeData = _badgeList();
   const earned = BADGES.filter(b => b.check(_badgeData));
   const locked = BADGES.filter(b => !b.check(_badgeData));
   container.innerHTML = `
