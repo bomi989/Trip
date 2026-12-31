@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>/* 아이폰·아이패드: 글씨가 작은 입력칸을 눌러도 화면이 자동으로 확대되지 않게. 사파리는 이 값이 있어도 손가락 확대는 막지 않는다. 안드로이드는 손가락 확대까지 막혀서 뺀다 */
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.querySelectorAll('meta[name=viewport]').forEach(m => { m.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0'; });</script>
-<title>나의 여행 지도 · v376</title><!-- v407 -->
+<title>나의 여행 지도 · v377</title><!-- v408 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -374,6 +374,17 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.
 })();
 </script>
 <script>window.TRIP_SB_URL="https://rsgbnlqwjtmwnkvxhwtc.supabase.co";window.TRIP_SB_KEY="sb_publishable_lvDlrG_DerDHHl2rZpZm9w_S2b53sM8";</script>
+<script>/* 내려받은 사진을 이 기기에 보관해 두고, 바뀐 것만 다시 받는다 (Supabase 전송량 절약) */
+window._phCache = (function () {
+  var P = null, open = function () { return P || (P = new Promise(function (res, rej) { try { var r = indexedDB.open('trip_photo_cache', 1); r.onupgradeneeded = function () { r.result.createObjectStore('p'); }; r.onsuccess = function () { res(r.result); }; r.onerror = r.onblocked = function () { rej(r.error || new Error('idb')); }; } catch (e) { rej(e); } })); };
+  var tx = function (mode, f) { return open().then(function (db) { return new Promise(function (res, rej) { var t = db.transaction('p', mode), o = {}; f(t.objectStore('p'), o); t.oncomplete = function () { res(o); }; t.onerror = t.onabort = function () { rej(t.error || new Error('idb')); }; }); }); };
+  return {
+    get: function (keys) { return tx('readonly', function (st, o) { keys.forEach(function (k) { var q = st.get(k); q.onsuccess = function () { if (q.result) o[k] = q.result; }; }); }).catch(function () { return {}; }); },
+    put: function (m) { return tx('readwrite', function (st) { Object.keys(m).forEach(function (k) { st.put(m[k], k); }); }).catch(function (e) { console.warn('사진 보관 실패', e); }); },
+    prune: function (pre, keep) { return tx('readwrite', function (st) { var q = st.getAllKeys(); q.onsuccess = function () { q.result.forEach(function (k) { if (String(k).indexOf(pre) === 0 && !keep[k]) st.delete(k); }); }; }).catch(function () {}); }
+  };
+})();
+</script>
 <script>/* Supabase 클라우드 동기화 (문서 단위, 마지막 수정이 이김). 로그인한 본인 행만 읽고 쓸 수 있음(RLS). */
 (function () {
   if (!window._tripDB) return;
@@ -499,15 +510,24 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.
     var r = await client.from('photos').select('name', { count: 'exact', head: true });
     if (r.error) throw r.error; return r.count || 0;
   }
-  async function photosLoad() {
+  var phRun = null;
+  function photosLoad() { if (!phRun) phRun = photosLoad0().then(function (x) { phRun = null; return x; }, function (e) { phRun = null; throw e; }); return phRun; }
+  async function photosLoad0() { // 목록(이름·수정 시각)만 먼저 받고, 이 기기에 없거나 바뀐 사진만 내려받는다
     if (!client || !session) return null;
-    var out = {}, from = 0, PAGE = 6;
+    var L = [], from = 0, PG = 1000;
     for (;;) {
-      var r = await client.from('photos').select('name,data').not('name', 'like', 'cg:%').order('name', { ascending: true }).range(from, from + PAGE - 1);
-      if (r.error) { photoMsg = PHOTO_HINT; emit(); return null; }
-      var rows = r.data || []; rows.forEach(function (x) { out[x.name] = x.data; });
-      if (rows.length < PAGE) break; from += PAGE;
+      var q = await client.from('photos').select('name,updated_at').not('name', 'like', 'cg:%').order('name', { ascending: true }).range(from, from + PG - 1);
+      if (q.error) { photoMsg = PHOTO_HINT; emit(); return null; }
+      L = L.concat(q.data || []); if ((q.data || []).length < PG) break; from += PG;
     }
+    var pre = 'g:' + session.user.id + ':', out = {}, keep = {}, need = [], C = await window._phCache.get(L.map(function (x) { return pre + x.name; }));
+    L.forEach(function (x) { var k = pre + x.name, c = C[k]; keep[k] = 1; if (c && c.t === x.updated_at) out[x.name] = c.d; else need.push(x.name); });
+    for (var i = 0; i < need.length; i += 6) {
+      var r = await client.from('photos').select('name,data,updated_at').in('name', need.slice(i, i + 6));
+      if (r.error) { photoMsg = PHOTO_HINT; emit(); return null; }
+      var m = {}; (r.data || []).forEach(function (x) { out[x.name] = x.data; m[pre + x.name] = { t: x.updated_at, d: x.data }; }); await window._phCache.put(m);
+    }
+    window._phCache.prune(pre, keep);
     return out;
   }
   // 공개 travel_photos.json이 아직 있으면 한 번만 비공개 테이블로 올림
@@ -572,16 +592,32 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.
     if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
   }
 
+  // 이미 같은 내용을 가진 문서는 다시 받지 않는다 (2분마다 확인하므로 전송량이 크게 준다)
+  async function fillData(rows) {
+    var st = window._tripDB.store(), out = [], need = {};
+    rows.forEach(function (row) {
+      var key = row.coll + '/' + row.doc_id, rt = Date.parse(row.updated_at), cur = st[row.coll] && st[row.coll][row.doc_id];
+      if (row.deleted) { out.push(row); return; }
+      if (cur !== undefined && meta.ver && meta.ver[key] === rt) return;
+      (need[row.coll] = need[row.coll] || []).push(row.doc_id);
+    });
+    for (var c in need) for (var i = 0; i < need[c].length; i += 20) {
+      var r = await client.from('kv').select('coll,doc_id,data,deleted,updated_at').eq('coll', c).in('doc_id', need[c].slice(i, i + 20));
+      if (r.error) throw r.error; out = out.concat(r.data || []);
+    }
+    return out;
+  }
   async function pull(full) {
     await HP; if (window._tripNeedFullPull) { full = true; window._tripNeedFullPull = false; }
     var since = (!full && meta.lastPull) ? new Date(Date.parse(meta.lastPull) - 5000).toISOString() : null;
     var changed = 0, keys = {}, maxT = meta.lastPull ? Date.parse(meta.lastPull) : 0, from = 0, PAGE = 25, touchedC = {};
     for (;;) {
-      var q = client.from('kv').select('coll,doc_id,data,deleted,updated_at');
+      var q = client.from('kv').select(since ? 'coll,doc_id,deleted,updated_at' : 'coll,doc_id,data,deleted,updated_at');
       if (since) q = q.gte('updated_at', since);
       var r = await q.order('updated_at', { ascending: true }).order('coll', { ascending: true }).order('doc_id', { ascending: true }).range(from, from + PAGE - 1);
       if (r.error) throw r.error;
-      var rows = r.data || [];
+      var rows = r.data || [], nRows = rows.length;
+      if (since) rows = await fillData(rows);
       rows.forEach(function (row) {
         var key = row.coll + '/' + row.doc_id, rt = Date.parse(row.updated_at); keys[key] = 1;
         if (rt > maxT) maxT = rt;
@@ -592,7 +628,7 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.
         else { if (cur !== undefined && JSON.stringify(cur) === JSON.stringify(row.data)) { delete meta.dirty[key]; (meta.ver = meta.ver || {})[key] = rt; return; } window._tripDB.apply(row.coll, row.doc_id, row.data, false); }
         delete meta.dirty[key]; (meta.ver = meta.ver || {})[key] = rt; changed++; touchedC[row.coll] = 1;
       });
-      if (rows.length < PAGE) break; from += PAGE;
+      if (nRows < PAGE) break; from += PAGE;
     }
     if (changed) { try { await window._tripDB.persistNow(); } catch (e) {} } // 저장이 끝난 뒤에 새로고침/기록하도록 기다림
     if (maxT) meta.lastPull = new Date(maxT).toISOString();
@@ -665,10 +701,11 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.
     } catch (e) { busy = false; setState('error', err(e)); }
   }
 
-  async function syncNow() {
+  var recAt = 0; // 전체 목록 비교는 자동 확인 때 10분에 한 번만
+  async function syncNow(auto) {
     if (!client || !session) return;
     setState('syncing', '동기화 중…');
-    try { var _e = localDocCount() === 0 || localPlaceCount() === 0; await push(); var r = await pull(_e); var r3 = await reconcile(); lastOk = Date.now(); setState('ok', '동기화됨'); if (r.changed || r3.changed) showBanner(); }
+    try { var _e = localDocCount() === 0 || localPlaceCount() === 0; await push(); var r = await pull(_e); var r3 = { changed: 0 }; if (auto !== true || Date.now() - recAt > 600000) { r3 = await reconcile(); recAt = Date.now(); } lastOk = Date.now(); setState('ok', '동기화됨'); if (r.changed || r3.changed) showBanner(); }
     catch (e) { setState('error', err(e)); }
   }
   async function signIn(email, pw) {
@@ -687,13 +724,13 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.
   function saveCfg(url, key) { cfg = { url: String(url || '').trim().replace(/\/+$/, ''), key: String(key || '').trim() }; try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {} client = null; return init(); }
 
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && session && !busy) syncNow(); });
-  setInterval(function () { if (session && !busy && document.visibilityState === 'visible') syncNow(); }, 120000);
+  setInterval(function () { if (session && !busy && document.visibilityState === 'visible') syncNow(true); }, 120000);
   window.addEventListener('online', function () { if (session) syncNow(); });
   try { if (localStorage.getItem('tripSyncMarkAll')) window.__tripMarkAll = true; } catch (e) {}
 
   // 여행 기록 사진(이름이 cg:로 시작): 필요할 때만 하나씩 불러온다
   var notePhoto = {
-    get: async function (names) { if (!client || !session || !names.length) return {}; var r = await client.from('photos').select('name,data').in('name', names); if (r.error) throw r.error; var o = {}; (r.data || []).forEach(function (x) { if (x.data && x.data !== '-') o[x.name] = x.data; }); return o; },
+    get: async function (names) { if (!client || !session || !names.length) return {}; var pre = 'n:' + session.user.id + ':', o = {}, C = await window._phCache.get(names.map(function (n) { return pre + n; })), need = names.filter(function (n) { var c = C[pre + n]; if (c) o[n] = c.d; return !c; }); if (!need.length) return o; var r = await client.from('photos').select('name,data').in('name', need); if (r.error) throw r.error; var m = {}; (r.data || []).forEach(function (x) { if (x.data && x.data !== '-') { o[x.name] = x.data; m[pre + x.name] = { d: x.data }; } }); await window._phCache.put(m); return o; },
     del: async function (name) { if (!client || !session) return; await client.from('photos').delete().eq('name', name); },
     save: async function (name, data) {
       await photoSave(name, data);
@@ -5522,11 +5559,12 @@ async function ensurePhotosLoaded() {
   if (window.__VIEW) { // 보기 전용: 공개 뷰(photos_public)에서 대표 사진만 읽기
     _photosLoading = true;
     try {
-      const U = 'https://rsgbnlqwjtmwnkvxhwtc.supabase.co', K = 'sb_publishable_lvDlrG_DerDHHl2rZpZm9w_S2b53sM8', out = {}; let off = 0; const PG = 6;
-      for (;;) {
-        const r = await fetch(U + '/rest/v1/photos_public?select=name,data&name=not.like.cg:*&order=name.asc&limit=' + PG + '&offset=' + off, { headers: { apikey: K, Authorization: 'Bearer ' + K } });
-        if (!r.ok) break; const rows = await r.json(); rows.forEach(x => { out[x.name] = x.data; });
-        if (rows.length < PG) break; off += PG;
+      const U = 'https://rsgbnlqwjtmwnkvxhwtc.supabase.co', K = 'sb_publishable_lvDlrG_DerDHHl2rZpZm9w_S2b53sM8', out = {}, H = { headers: { apikey: K, Authorization: 'Bearer ' + K } }, N = []; let off = 0;
+      for (;;) { const r = await fetch(U + '/rest/v1/photos_public?select=name&name=not.like.cg:*&order=name.asc&limit=1000&offset=' + off, H); if (!r.ok) break; const x = await r.json(); N.push(...x.map(q => q.name)); if (x.length < 1000) break; off += 1000; }
+      const C = await window._phCache.get(N.map(n => 'v:' + n)), need = N.filter(n => { const c = C['v:' + n]; if (c && Date.now() - c.at < 864e5) { out[n] = c.d; return false; } return true; }); // 하루 동안은 받아 둔 사진을 쓴다
+      for (let i = 0; i < need.length; i += 6) {
+        const r = await fetch(U + '/rest/v1/photos_public?select=name,data&name=in.(' + need.slice(i, i + 6).map(n => encodeURIComponent('"' + n.replace(/(["\\])/g, '\\$1') + '"')).join(',') + ')', H); if (!r.ok) break;
+        const m = {}; (await r.json()).forEach(x => { out[x.name] = x.data; m['v:' + x.name] = { at: Date.now(), d: x.data }; }); await window._phCache.put(m);
       }
       if (Object.keys(out).length) { Object.assign(excelPhotoMap, out); _photosLoaded = true; if (typeof renderGallery === 'function') renderGallery(currentFilter || 'all'); }
     } catch (e) { console.warn('사진 로드 실패', e); }
