@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v365</title><!-- v396 -->
+<title>나의 여행 지도 · v366</title><!-- v397 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -5356,30 +5356,36 @@ function openItinAI() {
   const btn = 'padding:9px 13px;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;';
   m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:94vh;overflow:auto;padding:16px;">' +
     '<div style="display:flex;justify-content:space-between"><b style="font-size:16px">✨ AI 상세 일정 · ' + _esc2(cities.join(' → ')) + '</b><button onclick="document.getElementById(\'itin-ai-modal\').remove()" style="background:none;border:none;color:var(--fg2);font-size:20px;cursor:pointer">✕</button></div>' +
-    '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin:6px 0 8px">① 요청·참고자료 입력(선택) → ② 프롬프트 복사해서 AI에 붙여넣기 → ③ AI 답변(JSON)을 붙여넣고 적용</div>' +
+    '<div style="font-size:12px;color:var(--fg2);line-height:1.6;margin:6px 0 8px">원하는 점을 적고 버튼을 누르면 일정까지 자동으로 만들어요. 안 적어도 돼요.</div>' +
     (itinState.aiData ? '<button onclick="document.getElementById(\'itin-ai-modal\').remove(); generateAIPlan()" style="' + btn + 'background:#22c55e;color:#fff;width:100%;margin-bottom:10px">📄 저장된 AI 일정 보기</button>' : '') +
-    '<div style="font-size:13px;font-weight:800;margin-bottom:4px">① 요청 · 참고자료 (선택)</div>' +
+    '<div style="font-size:13px;font-weight:800;margin-bottom:4px">요청 · 참고자료 (선택)</div>' +
     '<textarea id="iai-req" rows="3" placeholder="예) 2명, 부모님과, 걷기 적게, 맛집 위주 / 여행사 패키지 일정표를 그대로 붙여넣어도 돼요" style="' + inp + '">' + _esc2(_relReq) + '</textarea>' +
-    '<div style="font-size:13px;font-weight:800;margin:12px 0 4px">② 프롬프트</div>' +
+    '<button id="iai-go" onclick="_itinAIAuto(this)" style="' + btn + 'background:var(--accent);color:#fff;width:100%;margin-top:10px;padding:13px;font-size:15px">✨ AI로 만들기</button><div id="iai-status" role="status" style="font-size:13px;color:var(--fg2);line-height:1.5;margin-top:8px"></div>' +
+    '<button onclick="_itinAIBasic()" style="' + btn + 'background:var(--bg3);color:var(--fg2);border:1px solid var(--border);width:100%;margin-top:6px">AI 없이 기본 데이터로 보기</button>' +
+    '<details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px;color:var(--fg2);padding:8px 0">직접 복사해서 만들기</summary><div style="font-size:13px;font-weight:800;margin:6px 0 4px">① 프롬프트를 복사해서 AI에 붙여넣기</div>' +
     '<textarea id="iai-prompt" readonly rows="5" style="' + inp + '"></textarea>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'iai-prompt\')" style="' + btn + 'background:var(--accent);color:#fff">📋 프롬프트 복사</button>' +
     '<a href="https://gemini.google.com/app" target="_blank" rel="noopener" style="' + btn + 'background:#4285f4;color:#fff">Gemini</a>' +
     '<a href="https://chatgpt.com/" target="_blank" rel="noopener" style="' + btn + 'background:#10a37f;color:#fff">ChatGPT</a></div>' +
-    '<div style="font-size:13px;font-weight:800;margin:14px 0 4px">③ AI 답변(JSON)</div><textarea id="iai-result" rows="6" placeholder="AI가 준 ```json … ``` 전체를 붙여넣기" style="' + inp + '"></textarea>' +
-    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button onclick="_itinAIApply()" style="' + btn + 'background:#22c55e;color:#fff">✅ 일정 채우기</button><button onclick="_itinAIBasic()" style="' + btn + 'background:var(--bg3);color:var(--fg2);border:1px solid var(--border)">AI 없이 기본 데이터로 보기</button><span id="iai-status" style="font-size:12px;color:var(--fg2)"></span></div>' +
+    '<div style="font-size:13px;font-weight:800;margin:14px 0 4px">② AI 답변(JSON)을 붙여넣기</div><textarea id="iai-result" rows="6" placeholder="AI가 준 ```json … ``` 전체를 붙여넣기" style="' + inp + '"></textarea>' +
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button onclick="_itinAIApply()" style="' + btn + 'background:#22c55e;color:#fff">✅ 일정 채우기</button></div></details>' +
     '<div style="font-size:11px;color:var(--fg3);margin-top:8px;line-height:1.5">※ 시간·가격은 AI 추정이라 출발 전 확인이 필요해요.</div></div>';
   document.body.appendChild(m);
   const upd = () => { _relReq = document.getElementById('iai-req').value.trim(); document.getElementById('iai-prompt').value = _itinAIPrompt(_relReq); };
   document.getElementById('iai-req').addEventListener('input', upd);
   upd();
 }
+async function _itinAIAuto(b) { // 만드는 동안 요청 칸을 잠가, 결과가 다른 요청에 들어가지 않게 한다
+  const q = document.getElementById('iai-req'); q.disabled = true;
+  try { await _aiAuto(b, 'itin:' + itinState.cities.join('+'), 'iai-prompt', 'iai-result', 'iai-status', _itinAIApply); } finally { q.disabled = false; }
+}
 function _itinAIBasic() { itinState.aiData = null; itinState.aiBest = null; itinState.aiRoute = null; const m = document.getElementById('itin-ai-modal'); if (m) m.remove(); generateAIPlan(); }
 function _itinAIApply() {
   const st = document.getElementById('iai-status');
   let s = document.getElementById('iai-result').value; const f = s.match(/```(?:json)?\s*([\s\S]*?)```/i); if (f) s = f[1];
-  let o = null; try { o = JSON.parse(s.trim()); } catch (e) {}
+  let o = null; try { o = JSON.parse(s.trim()); } catch (e) { try { o = _cgJson(s); } catch (x) {} } // 조금 깨진 답도 읽는다
   const list = o && Array.isArray(o.cities) ? o.cities : (o && o.format === 'trip-ai-1' ? [] : null);
-  if (!list || !list.length) { st.textContent = '⚠️ 형식이 맞지 않아요. 답변 전체를 그대로 붙여넣어 주세요'; return; }
+  if (!list || !list.length) { st.textContent = '⚠️ 형식이 맞지 않아요. 다시 만들거나, 답변 전체를 그대로 붙여넣어 주세요'; return; }
   const clean = s => String(s == null ? '' : s).replace(/고속철(?!도)/g, '고속철도').replace(/\s*[(（][^)）]*[)）]/g, '').replace(/\s{2,}/g, ' ').trim();
   const arr = x => (Array.isArray(x) ? x.map(clean).filter(Boolean) : (x ? [clean(x)] : []));
   const aiData = {};
