@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v357</title><!-- v388 -->
+<title>나의 여행 지도 · v358</title><!-- v389 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -1521,6 +1521,8 @@ body {
   background: linear-gradient(135deg, #1e2235, #242740);
   box-shadow: 0 0 12px rgba(108,142,245,0.15);
 }
+.badge-group { font-size: 17px; font-weight: 700; color: var(--fg); margin: 26px 0 0; display: flex; align-items: baseline; gap: 8px; }
+.badge-group span { font-size: 14px; font-weight: 400; color: var(--fg2); }
 .badge-card:hover { transform: translateY(-2px); }
 .badge-icon { font-size: 55px; margin-bottom: 6px; }
 .badge-name { font-size: 16px; font-weight: 700; margin-bottom: 3px; color: var(--fg); }
@@ -8968,26 +8970,29 @@ function _badgeList() {
   return L;
 }
 
+// 화면에 보이는 순서: 같은 종류끼리, 그 안에서는 쉬운 것부터
+const _BADGE_GROUPS = [
+  ['방문한 곳', 'first three five ten fifteen twenty twenty_five thirty forty fifty sixty seventy_five hundred'],
+  ['국가 수', 'two_country five_country ten_country fifteen_country twenty_country explorer thirty_country fifty_country'],
+  ['대륙', 'two_continent three_continent world_citizen globetrotter collector asia_starter asia_pro asia_legend all_asia se_asia middle_east europe europe_pro europe_legend all_europe americas americas_pro oceania africa'],
+  ['나라별', 'korea_lover korea_master japan_lover japan_master china_lover china_master china_legend taiwan_lover india_lover usa_lover'],
+  ['여행 방식', 'solo solo_expert weekend_tripper speed long_tripper centurion comeback_king backpacking road_trip cruise luxury anniversary honeymooner'],
+  ['음식', 'gourmet gourmet_king foodie_world street_food cafe wine_lover'],
+  ['문화·도시', 'history culture museum temple festival night night_owl shopping shopping_queen'],
+  ['자연·휴식', 'healing hermit onsen nature nature_pro beach island_hopper waterfall desert glacier sunrise stargazer'],
+  ['액티비티', 'active active_pro hiking snow_lover'],
+  ['기록·버킷리스트', 'planner super_planner photographer photo_master tag_lover backpacker big_dreamer mega_dreamer'],
+];
 function renderBadges(container) {
   const _badgeData = _badgeList();
-  const earned = BADGES.filter(b => b.check(_badgeData));
-  const locked = BADGES.filter(b => !b.check(_badgeData));
-  container.innerHTML = `
-    <div class="rec-section-title">🏆 획득한 뱃지 (${earned.length}/${BADGES.length})</div>
-    <div class="badge-grid">
-      ${earned.map(b=>`
-        <div class="badge-card earned">
-          <div class="badge-icon">${b.icon}</div>
-          <div class="badge-name">${b.name}</div>
-          <div class="badge-desc">${b.desc}</div>
-        </div>`).join('')}
-      ${locked.map(b=>`
-        <div class="badge-card locked">
-          <div class="badge-icon" style="filter:grayscale(1);opacity:0.3">${b.icon}</div>
-          <div class="badge-name" style="color:var(--fg2)">${b.name}</div>
-          <div class="badge-desc">${b.desc}</div>
-        </div>`).join('')}
-    </div>`;
+  const got = new Set(BADGES.filter(b => b.check(_badgeData)).map(b => b.id)), left = new Map(BADGES.map(b => [b.id, b]));
+  const card = b => got.has(b.id)
+    ? `<div class="badge-card earned"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div>`
+    : `<div class="badge-card locked"><div class="badge-icon" style="filter:grayscale(1);opacity:0.3">${b.icon}</div><div class="badge-name" style="color:var(--fg2)">${b.name}</div><div class="badge-desc">${b.desc}</div></div>`;
+  const groups = _BADGE_GROUPS.map(([t, ids]) => [t, ids.split(' ').map(id => { const b = left.get(id); left.delete(id); return b; }).filter(Boolean)]);
+  if (left.size) groups.push(['그 밖에', [...left.values()]]);
+  container.innerHTML = `<div class="rec-section-title">🏆 획득한 뱃지 (${got.size}/${BADGES.length})</div>` +
+    groups.map(([t, L]) => `<div class="badge-group">${t}<span>${L.filter(b => got.has(b.id)).length}/${L.length}</span></div><div class="badge-grid">${L.map(card).join('')}</div>`).join('');
 }
 
 function flagImg(emoji) {
