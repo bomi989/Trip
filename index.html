@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v359</title><!-- v390 -->
+<title>나의 여행 지도 · v360</title><!-- v391 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -1525,15 +1525,11 @@ body {
 .badge-group span { font-size: 14px; font-weight: 400; color: var(--fg2); }
 #st-badge .rec-section-title { font-size: 17px; font-weight: 700; color: var(--fg); letter-spacing: normal; margin-bottom: 16px; padding-bottom: 9px; }
 .bn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-.bn-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px dashed var(--accent); border-radius: 12px; background: var(--bg3); }
-.bn-to { flex: 1; min-width: 0; }
-.bn-to b { display: block; font-size: 16px; color: var(--fg); }
-.bn-to span { display: block; margin-top: 3px; font-size: 13px; color: var(--fg2); word-break: keep-all; }
-.bn-card > i { font-style: normal; color: var(--accent); font-size: 18px; }
-.bn-get { flex: none; display: flex; flex-direction: column; gap: 5px; }
-.bn-get span { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--fg); white-space: nowrap; }
-.bn-get em { font-style: normal; font-size: 24px; line-height: 1.1; }
-.bn-get small { font-size: 12px; color: var(--fg2); }
+.bn-card { padding: 14px; border: 1px dashed #f48fb1; border-radius: 14px; background: rgba(244,143,177,.08); }
+.bn-to b { display: block; font-size: 16px; line-height: 1.4; color: #f8a5c2; word-break: keep-all; }
+.bn-to span { display: block; margin-top: 3px; font-size: 13px; color: var(--fg2); }
+.bn-card .badge-grid { margin-top: 12px; }
+.bn-card .badge-card.earned { border-color: #f48fb1; background: linear-gradient(135deg, #33222d, #402a38); box-shadow: 0 0 12px rgba(244,143,177,.15); }
 @media (max-width: 1180px) { .bn-grid { grid-template-columns: 1fr; gap: 8px; } }
 .badge-card:hover { transform: translateY(-2px); }
 .badge-icon { font-size: 55px; margin-bottom: 6px; }
@@ -8995,21 +8991,28 @@ const _BADGE_GROUPS = [
   ['액티비티', 'active active_pro hiking snow_lover'],
   ['기록·버킷리스트', 'planner super_planner photographer photo_master tag_lover backpacker big_dreamer mega_dreamer'],
 ];
-// 다음 추천: 가고 싶은 곳을 다녀왔다고 쳐 보고, 가장 적게 가도 새 뱃지가 생기는 나라 3곳을 고른다
+// 다음 추천: 가고 싶은 곳을 다녀왔다고 쳐 보고, 한 번 다녀오면 새 뱃지가 두 개 이상 생기는 지역을 고른다.
+// 한 곳으로 안 되면 같은 나라에서 가까운 두세 곳을 묶는다. 하나도 없으면 한 개짜리라도 보여 준다.
 function _badgeNext(list, got) {
   const rest = BADGES.filter(b => !got.has(b.id)), by = {}, C = [];
   list.forEach(x => { if (!x.done && x.ctry) (by[x.ctry] = by[x.ctry] || []).push(x); });
   const gain = P => { P.forEach(x => { x.done = true; }); const r = rest.filter(b => b.check(list)); P.forEach(x => { x.done = false; }); return r; };
-  Object.values(by).forEach(P => {
-    const one = P.map(x => [[x], gain([x])]).filter(r => r[1].length);
-    if (one.length) { one.forEach(r => C.push(r)); return; }
-    for (let k = 2; k <= 3 && k <= P.length; k++) { const g = gain(P.slice(0, k)); if (g.length) { C.push([P.slice(0, k), g]); break; } }
+  const at = x => { const c = cityLatLng[x.name]; return c && c.length ? { lat: c[0], lng: c[1] } : null; };
+  const far = P => { let t = 0; for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = at(P[i]), b = at(P[j]); t += a && b ? _hav(a, b) : 5000; } return t; };
+  Object.values(by).forEach(all => {
+    const P = [...all].sort((a, b) => b.tags.length - a.tags.length).slice(0, 14), n = P.length, sets = [P.map(x => [x]), [], []];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { sets[1].push([P[i], P[j]]); for (let k = j + 1; k < n; k++) sets[2].push([P[i], P[j], P[k]]); }
+    let one = null;
+    for (const S of sets) {
+      let best = null; S.forEach(q => { const g = gain(q); if (!g.length) return; const r = [q, g, far(q)]; if (!one) one = r; if (g.length > 1 && (!best || g.length > best[1].length || (g.length === best[1].length && r[2] < best[2]))) best = r; });
+      if (best) { C.push(best); return; }
+    }
+    if (one) C.push(one);
   });
-  const out = [], used = new Set(), seen = new Set();
-  while (out.length < 3) {
-    let best = null, bs = 0;
-    C.forEach(r => { if (used.has(r[0][0].ctry)) return; const n = r[1].filter(b => !seen.has(b.id)).length, v = n ? n / 10 + 10 / r[0].length : 0; if (v > bs) { bs = v; best = r; } });
-    if (!best) break; used.add(best[0][0].ctry); best[1].forEach(b => seen.add(b.id)); out.push(best);
+  const two = C.filter(r => r[1].length > 1), pool = two.length ? two : C, out = [], seen = new Set();
+  while (out.length < 3 && pool.length) {
+    const v = r => r[1].filter(b => !seen.has(b.id)).length * 10 - r[0].length * 3 - r[2] / 5000;
+    pool.sort((a, b) => v(b) - v(a)); const r = pool.shift(); r[1].forEach(b => seen.add(b.id)); out.push(r);
   }
   return out;
 }
@@ -9023,7 +9026,7 @@ function renderBadges(container) {
   if (left.size) groups.push(['그 밖에', [...left.values()]]);
   let next = []; try { next = _badgeNext(_badgeData, got); } catch (e) { console.warn('badge next', e); }
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const nextH = next.length ? `<div class="badge-group" style="margin-top:0">다음엔 여기 어때요?</div><div class="bn-grid">${next.map(([P, B]) => `<div class="bn-card"><div class="bn-to"><b>${esc(P[0].flag)} ${esc(P[0].ctry)}</b><span>${esc(P.map(x => x.name).join(', '))} 다녀오면</span></div><i aria-hidden="true">→</i><div class="bn-get">${B.slice(0, 2).map(b => `<span><em>${b.icon}</em>${b.name}</span>`).join('')}${B.length > 2 ? `<small>외 ${B.length - 2}개</small>` : ''}</div></div>`).join('')}</div>` : '';
+  const nextH = next.length ? `<div class="badge-group" style="margin-top:0">다음엔 여기 어때요?</div><div class="bn-grid">${next.map(([P, B]) => `<div class="bn-card"><div class="bn-to"><b>${esc(P.map(x => x.name).join(' · '))}</b><span>${esc(P[0].flag)} ${esc(P[0].ctry)} · 다녀오면 뱃지 ${B.length}개</span></div><div class="badge-grid">${B.map(b => `<div class="badge-card earned"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div>`).join('')}</div></div>`).join('')}</div>` : '';
   container.innerHTML = `<div class="rec-section-title">🏆 획득한 뱃지 (${got.size}/${BADGES.length})</div>` + nextH +
     groups.map(([t, L]) => `<div class="badge-group">${t}<span>${L.filter(b => got.has(b.id)).length}/${L.length}</span></div><div class="badge-grid">${L.map(card).join('')}</div>`).join('');
 }
