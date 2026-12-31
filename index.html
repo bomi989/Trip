@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>/* 아이폰·아이패드: 글씨가 작은 입력칸을 눌러도 화면이 자동으로 확대되지 않게. 사파리는 이 값이 있어도 손가락 확대는 막지 않는다. 안드로이드는 손가락 확대까지 막혀서 뺀다 */
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.querySelectorAll('meta[name=viewport]').forEach(m => { m.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0'; });</script>
-<title>나의 여행 지도 · v375</title><!-- v406 -->
+<title>나의 여행 지도 · v376</title><!-- v407 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -14220,10 +14220,12 @@ position:fixed;inset:0;z-index:99990;overflow-y:auto;overflow-x:hidden;-webkit-o
 @media(max-width:899px){#cg-view .zm{grid-template-columns:1fr}#cg-view .zd{min-height:0!important}#cg-view #cg-zmap button{font-size:12px;padding:2px 7px}#cg-view .pt{grid-template-columns:1fr 1fr}#cg-view .pt.lg{grid-template-columns:1fr}#cg-view .pgs{grid-template-columns:1fr 1fr}#cg-view .cp{font-size:14px}#cg-view .cp th,#cg-view .cp td{padding:9px 5px}#cg-view section[id]{scroll-margin-top:122px}#cg-view .ck.hasp{grid-template-columns:24px 88px 1fr;column-gap:10px;align-items:start}#cg-view .ck.hasp>div{padding:0 8px 0 12px}#cg-view .ck span{text-align:left}#cg-view .ck .ph img,#cg-view .ck .ph svg{aspect-ratio:1}#cg-view .fx{grid-template-columns:1fr 1fr;row-gap:16px}#cg-view .fx>div:nth-child(odd){border-left:0}#cg-city{scroll-margin-top:140px}#cg-view .cov{min-height:460px}#cg-view .cov .t{padding:22px 20px 60px}#cg-view .stg{top:calc(60px + env(safe-area-inset-top,0px));padding:8px 18px 0;gap:4px}#cg-view .stg button{font-size:15px}#cg-view .bar{background:linear-gradient(90deg,#cbe2e7,#efd4d0)}#cg-view .w{padding:0 18px}}
 @media(min-width:600px) and (max-width:899px){#cg-view .pt,#cg-view .pt.lg{grid-template-columns:repeat(3,1fr)}}
 </style>
-<script>// ── AI 자동 생성: Supabase 함수(gemini)에 요청하고 끝날 때까지 기다린다 ──
+<script>// ── AI 자동 생성: Supabase 함수(gemini)에 요청하고 끝날 때까지 기다린다. 지도에 장소를 넣는 일정은 Gemini, 나머지는 Claude ──
+const _aiProv = key => /^(air1|air2|cv2):/.test(key) ? 'gemini' : 'claude';
+const _AI_ERR_C = { bad_key: 'Claude API 키가 맞지 않아요. Supabase Secrets의 ANTHROPIC_API_KEY를 확인해 주세요.', no_credit: 'Claude API 크레딧이 없어요. Claude Console의 Billing에서 충전해 주세요.', all_failed: 'Claude가 요청을 받지 않았어요. 잠시 뒤 다시 하거나 직접 복사해서 해 주세요.' };
 const _AI_ERR = { not_owner: '로그인을 확인해 주세요. 로그인했는데도 이러면 Supabase 함수 설정을 봐야 해요.', no_key: 'Supabase Secrets에 GEMINI_API_KEY가 없어요. 이름을 확인해 주세요.', bad_key: 'Gemini API 키가 맞지 않아요. Supabase에 저장한 값을 확인해 주세요.', no_function: 'Supabase에 gemini 함수가 아직 없어요. 함수 이름과 배포를 확인해 주세요.', all_failed: 'Gemini가 요청을 받지 않았어요. 무료 사용량을 다 썼을 수 있어요. 나중에 다시 하거나 직접 복사해서 해 주세요.', bad_action: 'Supabase의 gemini 함수가 예전 코드예요. 새 코드로 바꿔 주세요.' };
 let _aiBusy = {};
-function _aiFail(o) { const e = new Error((_AI_ERR[o.error] || '잠시 문제가 생겼어요. 다시 눌러 주세요.') + ((o.tried && o.tried.length) ? ' (' + o.tried[o.tried.length - 1] + ')' : o.detail ? ' (' + o.detail + ')' : '')); e.code = o.error; return e; }
+function _aiFail(o) { const e = new Error(((o.provider === 'claude' && _AI_ERR_C[o.error]) || _AI_ERR[o.error] || '잠시 문제가 생겼어요. 다시 눌러 주세요.') + ((o.tried && o.tried.length) ? ' (' + o.tried[o.tried.length - 1] + ')' : o.detail ? ' (' + o.detail + ')' : '')); e.code = o.error; return e; }
 let _aiOn = 0, _aiQ = 0; // 진행 중인 AI 작업 수, 그중 뒤에서 조용히 도는 것
 const _aiSee = () => document.hidden ? new Promise(r => { const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); }) : Promise.resolve();
 window.addEventListener('beforeunload', e => { if (_aiOn > _aiQ) { e.preventDefault(); e.returnValue = ''; } });
@@ -14234,9 +14236,9 @@ async function _aiRun(key, prompt, onMsg, ctl) {
   const drop = () => { try { localStorage.removeItem(K); } catch (e) {} };
   if (old && old.text && old.prompt === prompt && Date.now() - old.t < 7 * 864e5) return { text: old.text, search: old.search, done: drop }; // 창을 닫은 뒤 완성된 결과
   const t0 = Date.now(); let from = 0, info = null, text = '', last = '', wait = '';
-  const show = () => { const sec = Math.round((Date.now() - t0) / 1000); onMsg(wait || (!info ? '요청을 보내는 중이에요' : text ? '쓰는 중이에요 · ' + text.length.toLocaleString() + '자' : info.search ? '웹에서 찾아보는 중이에요' : '생각하는 중이에요') + (info && !info.search ? ' · 웹 검색 없이' : '') + ' · ' + (sec >= 60 ? Math.floor(sec / 60) + '분 ' : '') + sec % 60 + '초'); };
+  const show = () => { const sec = Math.round((Date.now() - t0) / 1000); onMsg(wait || (!info ? '요청을 보내는 중이에요' : text ? (/^claude/.test(info.model) ? 'Claude가 ' : /^gemini/.test(info.model) ? 'Gemini가 ' : '') + '쓰는 중이에요 · ' + text.length.toLocaleString() + '자' : info.search ? '웹에서 찾아보는 중이에요' : '생각하는 중이에요') + (info && !info.search ? ' · 웹 검색 없이' : '') + ' · ' + (sec >= 60 ? Math.floor(sec / 60) + '분 ' : '') + sec % 60 + '초'); };
   let act = 0, la = Date.now(), mk = 0, lim = 0, halt = null; // act: 깨어 있던 시간, mk: 마지막으로 글을 받은 때
-  const tick = setInterval(() => { const n = Date.now(), d = n - la; la = n; act += Math.min(d, 61000); if (d > 90000 && ctl.t0) ctl.t0 += d - 1000; if (halt && lim && act - mk > lim) halt('Gemini 응답이 너무 늦음'); else if (halt && act > _AI_T.all) halt('Gemini 응답이 너무 늦음'); show(); }, 1000); show(); _aiOn++; if (ctl.quiet) _aiQ++;
+  const tick = setInterval(() => { const n = Date.now(), d = n - la; la = n; act += Math.min(d, 61000); if (d > 90000 && ctl.t0) ctl.t0 += d - 1000; if (halt && lim && act - mk > lim) halt('AI 응답이 너무 늦음'); else if (halt && act > _AI_T.all) halt('AI 응답이 너무 늦음'); show(); }, 1000); show(); _aiOn++; if (ctl.quiet) _aiQ++;
   // 다른 탭을 보는 동안 브라우저가 이 탭을 재우지 않게, 보고 있을 때는 화면이 꺼지지 않게
   let free = () => {}, scr = null; try { if (navigator.locks) navigator.locks.request('trip-ai-' + Math.random(), () => new Promise(r => { free = r; })).catch(() => {}); } catch (e) {}
   const awake = () => { try { if (!ctl.quiet && navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(w => { if (_aiOn) scr = w; else w.release(); }).catch(() => {}); } catch (e) {} }; awake(); document.addEventListener('visibilitychange', awake);
@@ -14244,7 +14246,7 @@ async function _aiRun(key, prompt, onMsg, ctl) {
     for (let n = 0, net = 0; n < 4;) { // 도중에 끊기면 다시 (최대 4번)
       if (ctl.stop) throw new Error('중지했어요'); if (act > _AI_T.all) break; ctl.re = n || ctl.re0 ? '다시 요청 중' : '';
       info = null; text = ''; let o, ok = false, rd = null, fail = false;
-      mk = act; lim = _AI_T.start; try { o = await Promise.race([window._tripSync.ai({ action: 'run', prompt, from }), new Promise((_, no) => { halt = m => { halt = null; no(new TypeError(m)); }; ctl.cancel = () => halt && halt('stop'); })]); halt = null; } catch (e) {
+      mk = act; lim = _AI_T.start; try { o = await Promise.race([window._tripSync.ai({ action: 'run', prompt, from, provider: _aiProv(key) }), new Promise((_, no) => { halt = m => { halt = null; no(new TypeError(m)); }; ctl.cancel = () => halt && halt('stop'); })]); halt = null; } catch (e) {
         halt = null; if (ctl.stop) throw new Error('중지했어요');
         if (!(e instanceof TypeError)) throw e; if (++net > 4) throw new Error('Supabase 함수에 연결하지 못했어요. 인터넷과 함수 배포를 확인해 주세요.');
         if (document.hidden) { wait = '화면으로 돌아오면 이어서 해요'; await _aiSee(); wait = ''; } await new Promise(r => setTimeout(r, 1500)); continue;
@@ -14256,7 +14258,7 @@ async function _aiRun(key, prompt, onMsg, ctl) {
           const rp = rd.read(); let x, late = 0;
           for (;;) { let to; const s0 = Date.now(); x = await Promise.race([rp, new Promise(r => { to = setTimeout(() => r(null), 40000); })]).finally(() => clearTimeout(to)); if (x) break; if (late++ < 1 && (document.hidden || Date.now() - s0 > 50000)) continue; throw new Error('응답이 끊겼어요'); } // 탭이 잠들었다 깨면 밀린 글을 받을 시간을 준다
           if (x.value) buf += dec.decode(x.value, { stream: true }); const L = buf.split('\n'); buf = L.pop();
-          L.filter(Boolean).forEach(l => { const m = JSON.parse(l); if (m.model) info = m; if (m.t) { text += m.t; mk = act; lim = _AI_T.stall; } if (m.done) ok = true; if (m.fail) { last = m.fail; fail = true; } });
+          L.filter(Boolean).forEach(l => { const m = JSON.parse(l); if (m.model) info = m; if (m.reset) text = ''; if (m.t) { text += m.t; mk = act; lim = _AI_T.stall; } if (m.done) ok = true; if (m.fail) { last = m.fail; fail = true; } });
           if (x.done || ok) break;
         }
         if (slow && !ok) { last = slow; fail = true; }
