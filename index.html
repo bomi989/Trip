@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>/* 아이폰·아이패드: 글씨가 작은 입력칸을 눌러도 화면이 자동으로 확대되지 않게. 사파리는 이 값이 있어도 손가락 확대는 막지 않는다. 안드로이드는 손가락 확대까지 막혀서 뺀다 */
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.querySelectorAll('meta[name=viewport]').forEach(m => { m.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0'; });</script>
-<title>나의 여행 지도 · v374</title><!-- v405 -->
+<title>나의 여행 지도 · v375</title><!-- v406 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -1122,21 +1122,21 @@ body {
 .st2{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
 @media (max-width:768px){.st2{grid-template-columns:1fr}}
 @media (min-width:769px){
-  #stats-body{zoom:1.5}
+  #stats-body{zoom:1.25;--f1:16px;--f2:13.6px;--f3:12px;--f4:10.4px;--fn:19.2px}
+  #st-badge{--f1:20px;--f2:17px;--f3:15px;--f4:13px;--fn:24px}
   .stsec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
   .stsec>.stwide{grid-column:1/-1}
   .stsec>.stcard{margin-bottom:0}
   .stsec.cost>.stcard:first-child{grid-column:1/-1}
-  .stsec>.strec{grid-column:1/-1;zoom:.6667}
+  .stsec>.strec{grid-column:1/-1;zoom:.8}
   #tag-mgr-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:14px;align-items:stretch}
   #tag-mgr-list>div{margin-bottom:0!important;background:var(--card)!important;padding:20px!important;border-radius:12px!important}
-  #tags-page .tmgr-chip{font-size:20px!important;padding:6px 14px!important;margin:3px!important}
-  #tags-page button{font-size:18px!important;padding:7px 14px!important}
-  #tags-page [style*="font-size:15px;font-weight:700"]{font-size:19px!important}
+  #tags-page .tmgr-chip{font-size:var(--f3)!important;padding:6px 14px!important;margin:3px!important}
+  #tags-page button{font-size:var(--f3)!important;padding:7px 14px!important}
 }
 
 /* v125: Plan 사이드바 조금 크게 (다른 탭과 글씨 크기 맞춤) */
-#plan-sidebar{zoom:1.2}
+
 /* ── 갤러리 페이지 ── */
 .gallery-page {
   display: none;
@@ -1573,7 +1573,7 @@ body {
 .bn-to { flex: 1 1 0; min-width: 0; }
 .bn-to b { display: block; font-size: 15px; line-height: 1.4; color: #f8a5c2; white-space: nowrap; overflow: hidden; }
 .bn-to p { margin: 1px 0 0; font-size: 14px; line-height: 1.45; color: var(--fg); white-space: nowrap; overflow: hidden; }
-.bn-to span { display: block; margin-top: 1px; font-size: 12px; color: var(--fg2); word-break: keep-all; }
+.bn-to span { display: block; margin-top: 1px; font-size: var(--f4); color: var(--fg2); word-break: keep-all; }
 .bn-card .badge-grid { flex: none; margin: 0; gap: 5px; grid-template-columns: repeat(var(--n, 1), var(--bw)); }
 .bn-grid { --bw: 74px; }
 @media (max-width: 1180px) { .bn-grid { --bw: 80px; } }
@@ -1846,6 +1846,23 @@ body {
   .badge-card { padding: 12px 3px; }
   .badge-name, .badge-desc { letter-spacing: -.02em; }
 }
+/* ── 글자 크기 기준표: 모든 탭이 같은 값을 쓴다 (f1 제목 · f2 소제목 · f3 본문·버튼 · f4 보조 · fn 숫자) ── */
+:root{--f1:16px;--f2:14px;--f3:13px;--f4:11.5px;--fn:18px}
+@media (min-width:769px){:root{--f1:20px;--f2:17px;--f3:15px;--f4:13px;--fn:24px}}
+.main .section-header,.main .progress-title,.stt,#rec-content .rec-section-title,#st-badge .rec-section-title,#tags-page .rec-section-title,.gallery-card-name,.rec-card-name{font-size:var(--f1)}
+.cont-label,.badge-group,.stsub{font-size:var(--f2)}
+.stsub{color:var(--fg)}
+.main .map-legend,.main .progress-meta,.main .progress-meta span,.main .continent-name,.main .continent-count,.bucket-tab,.region-label,.place-name,.gf-btn,.gallery-card-country,.gallery-card-meta,.gallery-card-meta span,.gallery-card-links>button,.gallery-card-links>a,.add-place-btn,.stsubnav button,.styr,.cmprow,.rec-style-label,.rec-card-country,.rec-card-meta,.rec-analyze-btn,.yrtl time,.yrtl p,.yrtabs button,.yrpill{font-size:var(--f3)!important}
+.stat-label,.gallery-tag,.badge-group span,.stmc,.yrnum span,.yrrc span,.cmprow .cs{font-size:var(--f4)}
+.rec-style-val,.yrnum b{font-size:var(--fn)}
+@media (min-width:600px){.badge-name{font-size:var(--f3)}.badge-desc{font-size:var(--f4)}}
+.cont-label{letter-spacing:.5px}
+.aicand{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+@media (max-width:1180px),(pointer:coarse){.aicand{grid-template-columns:minmax(0,1fr)}}
+.card-date-label{font-size:var(--f3)!important}
+.main,.gallery-page,#cg-page{padding-bottom:76px!important}
+#plan-page{padding-bottom:20px!important}
+.stsec.trip .stcard>div>div[style*="min-width:150px"]{min-width:0!important}
 </style>
 </head>
 <body>
@@ -1923,7 +1940,7 @@ body {
       <div class="progress-title">📅 연도별 여행일</div>
       <div style="text-align:center; margin:12px 0 16px;">
         <div id="cnt-total-days-big" style="font-family:'Montserrat',sans-serif; font-size:72px; font-weight:800; line-height:1; color:#ff6b9d">0</div>
-        <div style="font-size:16px; color:var(--fg2); margin-top:4px;">누적 여행일</div>
+        <div style="font-size:var(--f3); color:var(--fg2); margin-top:4px;">누적 여행일</div>
       </div>
       <div id="yearly-days-chart" style="display:flex; flex-direction:column; gap:7px;"></div>
     </div>
@@ -1977,13 +1994,13 @@ body {
 <div class="gallery-page" id="gallery-page">
   <div class="gallery-filter" id="gf-main">
     <div id="gf-status-row" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-      <span style="font-size:16px;color:var(--fg2);margin-right:2px">상태:</span>
+      <span style="font-size:var(--f3);color:var(--fg2);margin-right:2px">상태:</span>
       <div class="gf-btn active" onclick="filterStatus('all', this)">전체</div>
       <div class="gf-btn" onclick="filterStatus('done', this)">✅ 다녀온 곳</div>
       <div class="gf-btn" onclick="filterStatus('want', this)">🌟 가고 싶은 곳</div>
     </div>
     <div id="gf-continent-row" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">
-      <span style="font-size:16px;color:var(--fg2);margin-right:2px">대륙:</span>
+      <span style="font-size:var(--f3);color:var(--fg2);margin-right:2px">대륙:</span>
       <div class="gf-btn active" onclick="filterContinent('all', this)">전체</div>
       <div class="gf-btn gf-continent" onclick="filterContinent('아시아', this)">🏝️ 아시아</div>
       <div class="gf-btn gf-continent" onclick="filterContinent('유럽', this)">🏰 유럽</div>
@@ -1995,11 +2012,11 @@ body {
   <!-- 나라 서브필터 (대륙 선택시 표시) -->
   <div class="gallery-filter gf-sub" id="gf-sub" style="display:none; margin-top:-8px; margin-bottom:12px;"></div>
   <!-- 정렬 옵션 -->
-  <div style="display:flex; align-items:center; gap:6px; margin-bottom:14px; font-size:15px; color:var(--fg2); flex-wrap:nowrap; white-space:nowrap">
+  <div style="display:flex; align-items:center; gap:6px; margin-bottom:14px; font-size:var(--f3); color:var(--fg2); flex-wrap:nowrap; white-space:nowrap">
     <span style="flex:0 0 auto">정렬:</span>
-    <div class="gf-btn sort-btn active" id="sort-btn-date" onclick="setSort('date')" style="padding:5px 14px; font-size:14px; display:flex; align-items:center; gap:5px">여행일 순 <span id="sort-dir-date" style="font-size:13px">↓</span></div>
-    <div class="gf-btn sort-btn" id="sort-btn-name" onclick="setSort('name')" style="padding:5px 14px; font-size:14px; display:flex; align-items:center; gap:5px">이름 순 <span id="sort-dir-name" style="font-size:13px">↑</span></div>
-    <div class="gf-btn sort-btn" id="sort-btn-star" onclick="setSort('star')" style="padding:5px 14px; font-size:14px; display:flex; align-items:center; gap:5px">별점 순 <span id="sort-dir-star" style="font-size:13px">↓</span></div>
+    <div class="gf-btn sort-btn active" id="sort-btn-date" onclick="setSort('date')" style="padding:5px 14px; font-size:var(--f3); display:flex; align-items:center; gap:5px">여행일 순 <span id="sort-dir-date" style="font-size:13px">↓</span></div>
+    <div class="gf-btn sort-btn" id="sort-btn-name" onclick="setSort('name')" style="padding:5px 14px; font-size:var(--f3); display:flex; align-items:center; gap:5px">이름 순 <span id="sort-dir-name" style="font-size:13px">↑</span></div>
+    <div class="gf-btn sort-btn" id="sort-btn-star" onclick="setSort('star')" style="padding:5px 14px; font-size:var(--f3); display:flex; align-items:center; gap:5px">별점 순 <span id="sort-dir-star" style="font-size:13px">↓</span></div>
   </div>
   <!-- 여행지 추가 버튼 -->
   <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
@@ -2317,7 +2334,9 @@ body {
 @media(max-width:700px){#ci-box.wide .v2tabsbar>div:first-child button{font-size:clamp(13px,3.7vw,16px)!important;letter-spacing:-.6px}
  #ci-box.wide .v2tabsbar>div:first-child{overflow-x:auto!important;gap:3px!important;scrollbar-width:none}
  #ci-box.wide .v2tabsbar>div:first-child button{flex:1 0 auto!important;font-size:12.5px!important;letter-spacing:-.7px;padding:7px 5px!important}}
-body:has(#city-itinerary-modal[style*="display: flex"]) #backup-fab{display:none}
+body:has(#city-itinerary-modal[style*="display: flex"]) #backup-fab,body:has(#ledger-modal.open) #backup-fab{display:none}
+@media(max-width:700px){.v2right .v2item.v2sv{padding-right:42px}}
+@media(max-width:520px){.v2right .v2item{--ts:42px}.v2right .v2row>:nth-child(3){grid-column:2/-1;min-width:0}.v2right .v2sub{justify-content:flex-start}}
 </style>
 <div id="city-itinerary-modal" style="display:none; position:fixed; inset:0; z-index:600; background:rgba(0,0,0,0.7); align-items:center; justify-content:center">
   <div id="ci-box" style="max-width:640px; width:calc(100% - 32px); background:var(--bg); border-radius:20px; max-height:85vh; overflow-y:auto; padding:24px 20px 28px">
@@ -2445,7 +2464,7 @@ function init() {
       var maxD = Math.max.apply(null, Object.values(yearlyDays));
       var pct = Math.round(d / maxD * 100);
       return '<div style="padding:4px 0;border-bottom:1px solid var(--border)">'
-        + '<div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:16px">'
+        + '<div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:var(--f3)">'
         + '<span style="font-weight:700;color:var(--fg2)">' + yr + '</span>'
         + '<span style="color:var(--fg2);white-space:nowrap">' + d + '일</span></div>'
         + '<div style="height:7px;background:var(--bg3);border-radius:4px;overflow:hidden;width:100%">'
@@ -2682,7 +2701,7 @@ function updateStats() {
       var d = yearlyDays[yr];
       var pct = Math.round(d / maxD * 100);
       return '<div style="padding:4px 0;border-bottom:1px solid var(--border)">'
-        + '<div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:16px">'
+        + '<div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:var(--f3)">'
         + '<span style="font-weight:700;color:var(--fg2)">' + yr + '</span>'
         + '<span style="color:var(--fg2);white-space:nowrap">' + d + '일</span></div>'
         + '<div style="height:7px;background:var(--bg3);border-radius:4px;overflow:hidden;width:100%">'
@@ -9078,8 +9097,8 @@ function _badgeFit(box) {
   const g = box.querySelector('.bn-grid'); if (!g) return; let last = 0;
   const over = E => E.some(q => q.scrollWidth > q.clientWidth + 1), fit = (E, f, m) => { const set = () => E.forEach(q => { q.style.fontSize = f + 'px'; }); set(); while (over(E) && f > m) { f -= .5; set(); } return !over(E); };
   const run = () => { const w = g.clientWidth; if (!w || w === last) return; last = w;
-    g.querySelectorAll('.bn-to p').forEach(q => { const N = JSON.parse(q.dataset.n); let k = N.length; const put = () => { q.textContent = N.slice(0, k).join(' · ') + (k < N.length ? ' 외 ' + (N.length - k) + '곳' : ''); }; put(); while (!fit([q], 14, 12) && k > 1) { k--; put(); } });
-    g.querySelectorAll('.bn-to b').forEach(q => fit([q], 15, 10)); [['.badge-name', 12, 9.5, 6.5], ['.badge-desc', 10.5, 8.5, 6.5]].forEach(([c, f, m, lo]) => { const E = [...g.querySelectorAll(c)]; if (!fit(E, f, m)) E.filter(q => over([q])).forEach(q => fit([q], m, lo)); }); };
+    g.querySelectorAll('.bn-to p').forEach(q => { const N = JSON.parse(q.dataset.n); let k = N.length; const put = () => { q.textContent = N.slice(0, k).join(' · ') + (k < N.length ? ' 외 ' + (N.length - k) + '곳' : ''); }; put(); while (!fit([q], innerWidth > 768 ? 15 : 13, 12) && k > 1) { k--; put(); } });
+    g.querySelectorAll('.bn-to b').forEach(q => fit([q], innerWidth > 768 ? 17 : 14, 10)); [['.badge-name', 12, 9.5, 6.5], ['.badge-desc', 10.5, 8.5, 6.5]].forEach(([c, f, m, lo]) => { const E = [...g.querySelectorAll(c)]; if (!fit(E, f, m)) E.filter(q => over([q])).forEach(q => fit([q], m, lo)); }); };
   run(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { last = 0; run(); }); if (box._bro) box._bro.disconnect(); if (window.ResizeObserver) { box._bro = new ResizeObserver(run); box._bro.observe(g); }
 }
 function renderBadges(container) {
@@ -9333,7 +9352,7 @@ function _renderTagCard({ id, group, tags, tagMeta, isPreset, canDeleteGroup }) 
 
   return `<div style="background:var(--bg2);border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid var(--border);">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-      <div style="font-size:15px;font-weight:700;">${group}</div>
+      <div style="font-size:var(--f2);font-weight:700;">${group}</div>
       ${delGroupBtn}
     </div>
     <div id="${cardId}" class="tmgr-chip-area" data-group-id="${id}" style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
@@ -9799,15 +9818,15 @@ function renderPlanPage() {
         <!-- 상단: 도시 검색 + DAY 관리 -->
         <div style="background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;">
           <div style="padding:12px 14px 8px;">
-            <div style="font-size:14px;font-weight:800;margin-bottom:8px;">📍 여행 플랜</div>
+            <div style="font-size:var(--f1);font-weight:800;margin-bottom:8px;">📍 여행 플랜</div>
             <div style="display:flex;gap:8px;">
-              <input id="plan-city-input" placeholder="도시 검색 (예: 도쿄, 파리)" style="flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;outline:none;" onkeydown="if(event.key==='Enter')searchPlanCity()">
-              <button onclick="searchPlanCity()" style="flex-shrink:0;padding:9px 14px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">검색</button>
+              <input id="plan-city-input" placeholder="도시 검색 (예: 도쿄, 파리)" style="flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:var(--f3);outline:none;" onkeydown="if(event.key==='Enter')searchPlanCity()">
+              <button onclick="searchPlanCity()" style="flex-shrink:0;padding:9px 14px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:var(--f3);font-weight:700;cursor:pointer;">검색</button>
             </div>
           </div>
           <div style="padding:8px 14px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);">
-            <div style="font-size:12px;font-weight:700;color:var(--fg2);">일정</div>
-            <button onclick="addPlanDay()" style="padding:5px 10px;border-radius:8px;border:none;background:var(--bg3);color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;">＋ DAY 추가</button>
+            <div style="font-size:var(--f2);font-weight:700;color:var(--fg2);">일정</div>
+            <button onclick="addPlanDay()" style="padding:5px 10px;border-radius:8px;border:none;background:var(--bg3);color:var(--accent);font-size:var(--f3);font-weight:700;cursor:pointer;">＋ DAY 추가</button>
           </div>
           <div id="plan-days-list" style="overflow-x:auto;overflow-y:hidden;display:flex;flex-direction:row;padding:0 10px 8px;gap:8px;max-height:160px;overflow-y:auto;"></div>
           <div id="plan-spots-panel" style="border-top:1px solid var(--border);max-height:160px;overflow-y:auto;display:none;"></div>
@@ -9817,7 +9836,7 @@ function renderPlanPage() {
           <div id="plan-map" style="position:absolute;inset:0;"></div>
           <div id="plan-map-placeholder" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg2);color:var(--fg2);">
             <div style="font-size:40px;">🗺️</div>
-            <div style="font-size:13px;text-align:center;padding:0 20px;">도시를 검색하거나 DAY를 선택하세요</div>
+            <div style="font-size:var(--f3);text-align:center;padding:0 20px;">도시를 검색하거나 DAY를 선택하세요</div>
           </div>
         </div>
       </div>
@@ -9826,17 +9845,17 @@ function renderPlanPage() {
     el.innerHTML = `
       <div style="display:flex;height:100%;min-height:0;flex:1;">
         <!-- 왼쪽 사이드바 -->
-        <div id="plan-sidebar" style="width:320px;min-width:280px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;">
+        <div id="plan-sidebar" style="width:384px;min-width:330px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;">
           <div style="padding:14px;border-bottom:1px solid var(--border);">
-            <div style="font-size:15px;font-weight:800;margin-bottom:10px;">📍 여행 플랜</div>
+            <div style="font-size:var(--f1);font-weight:800;margin-bottom:10px;">📍 여행 플랜</div>
             <div style="display:flex;gap:8px;">
-              <input id="plan-city-input" placeholder="도시 검색 (예: 도쿄, 파리)" style="flex:1;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;outline:none;" onkeydown="if(event.key==='Enter')searchPlanCity()">
-              <button onclick="searchPlanCity()" style="padding:9px 14px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">검색</button>
+              <input id="plan-city-input" placeholder="도시 검색 (예: 도쿄, 파리)" style="flex:1;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:var(--f3);outline:none;" onkeydown="if(event.key==='Enter')searchPlanCity()">
+              <button onclick="searchPlanCity()" style="padding:9px 14px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:var(--f3);font-weight:700;cursor:pointer;">검색</button>
             </div>
           </div>
           <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
-            <div style="font-size:13px;font-weight:700;color:var(--fg2);">일정</div>
-            <button onclick="addPlanDay()" style="padding:5px 10px;border-radius:8px;border:none;background:var(--bg3);color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;">＋ DAY 추가</button>
+            <div style="font-size:var(--f2);font-weight:700;color:var(--fg2);">일정</div>
+            <button onclick="addPlanDay()" style="padding:5px 10px;border-radius:8px;border:none;background:var(--bg3);color:var(--accent);font-size:var(--f3);font-weight:700;cursor:pointer;">＋ DAY 추가</button>
           </div>
           <div id="plan-days-list" style="flex:1;overflow-y:auto;padding:8px 0;"></div>
           <div id="plan-spots-panel" style="border-top:1px solid var(--border);max-height:280px;overflow-y:auto;display:none;"></div>
@@ -9846,7 +9865,7 @@ function renderPlanPage() {
           <div id="plan-map" style="position:absolute;inset:0;"></div>
           <div id="plan-map-placeholder" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg2);color:var(--fg2);">
             <div style="font-size:48px;">🗺️</div>
-            <div style="font-size:14px;">도시를 검색하거나 DAY를 선택하세요</div>
+            <div style="font-size:var(--f3);">도시를 검색하거나 DAY를 선택하세요</div>
           </div>
         </div>
       </div>
@@ -9860,27 +9879,27 @@ function _renderPlanDaysList() {
   const el = document.getElementById('plan-days-list');
   if (!el) return;
   if (_planDays.length === 0) {
-    el.innerHTML = '<div style="padding:20px;text-align:center;color:var(--fg2);font-size:13px;">＋ DAY 추가로 일정을 만들어보세요</div>';
+    el.innerHTML = '<div style="padding:20px;text-align:center;color:var(--fg2);font-size:var(--f3);">＋ DAY 추가로 일정을 만들어보세요</div>';
     return;
   }
   el.innerHTML = _planDays.map((day, di) => `
     <div onclick="selectPlanDay(${di})" style="padding:10px 14px;cursor:pointer;border-left:3px solid ${di===_planSelectedDay?'var(--accent)':'transparent'};background:${di===_planSelectedDay?'var(--bg3)':'transparent'};transition:all 0.15s;">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <div style="font-size:13px;font-weight:700;color:${di===_planSelectedDay?'var(--accent)':'var(--fg)'};">DAY ${di+1} ${day.label?'· '+day.label:''}</div>
+        <div style="font-size:var(--f3);font-weight:700;color:${di===_planSelectedDay?'var(--accent)':'var(--fg)'};">DAY ${di+1} ${day.label?'· '+day.label:''}</div>
         <button onclick="event.stopPropagation();deletePlanDay(${di})" style="background:none;border:none;color:var(--fg2);font-size:16px;cursor:pointer;line-height:1;">×</button>
       </div>
-      <div style="font-size:12px;color:var(--fg2);margin-top:3px;">${day.spots.length}곳</div>
+      <div style="font-size:var(--f3);color:var(--fg2);margin-top:3px;">${day.spots.length}곳</div>
       <div style="margin-top:6px;display:flex;flex-direction:column;gap:3px;">
         ${day.spots.map((s,si) => `
-          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg2);">
+          <div style="display:flex;align-items:center;gap:6px;font-size:var(--f3);color:var(--fg2);">
             <span style="width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;">${si+1}</span>
             <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_esc(s.name)}</span>
-            <button onclick="event.stopPropagation();removePlanSpot(${di},${si})" style="background:none;border:none;color:var(--fg2);font-size:13px;cursor:pointer;">×</button>
+            <button onclick="event.stopPropagation();removePlanSpot(${di},${si})" style="background:none;border:none;color:var(--fg2);font-size:var(--f3);cursor:pointer;">×</button>
           </div>
         `).join('')}
       </div>
       ${di===_planSelectedDay?`<div style="margin-top:8px;">
-        <input id="plan-search-input" placeholder="장소 검색 (식당·카페·명소 아무거나)" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:12px;outline:none;" onkeydown="if(event.key==='Enter')searchPlanSpots()">
+        <input id="plan-search-input" placeholder="장소 검색 (식당·카페·명소 아무거나)" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--fg);font-size:var(--f3);outline:none;" onkeydown="if(event.key==='Enter')searchPlanSpots()">
       </div>`:''}
     </div>
   `).join('');
@@ -10621,8 +10640,8 @@ function _ensurePlanActions() {
   const bar = document.createElement('div');
   bar.id = 'plan-actions';
   bar.style.cssText = 'padding:8px 14px;border-top:1px solid var(--border);';
-  const b = 'width:100%;box-sizing:border-box;padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-weight:700;cursor:pointer;text-align:center;white-space:nowrap;';
-  bar.innerHTML = '<div id="plan-link-status" style="font-size:12px;color:var(--fg2);margin-bottom:8px;line-height:1.5"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+  const b = 'width:100%;box-sizing:border-box;padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:var(--f3);font-weight:700;cursor:pointer;text-align:center;white-space:nowrap;';
+  bar.innerHTML = '<div id="plan-link-status" style="font-size:var(--f4);color:var(--fg2);margin-bottom:8px;line-height:1.5"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
     '<button style="' + b + 'grid-column:1 / -1" onclick="openAIRecommend()">✨ AI 추천</button>' +
     '<button style="' + b + 'background:var(--accent);color:#fff;border-color:var(--accent)" onclick="previewPlanDetail()">💾 카드 저장</button>' +
     '<button style="' + b + '" onclick="loadPlanFromCard()">📂 카드 불러오기</button>' +
@@ -12041,7 +12060,7 @@ function _stayTimes(o, extra) {
 }
 function _costIn(kind, i, j, o) {
   const v = o.cost ? (o.cost[0] === o.cost[1] ? _commaStr(o.cost[0]) : _commaStr(o.cost[0]) + '~' + _commaStr(o.cost[1])) : '';
-  return '<input type="text" inputmode="numeric" placeholder="금액(원)" value="' + v + '" onclick="event.stopPropagation()" oninput="_commaRangeIn(this)" onchange="_v2ce(\'' + kind + '\',' + i + ',' + j + ',\'cost\',this.value)" style="width:112px;padding:3px 8px;border-radius:8px;border:1px solid var(--accent);background:var(--bg);color:var(--accent);font-size:15px;font-weight:800;text-align:right;font-family:inherit">';
+  return '<input type="text" inputmode="numeric" placeholder="금액(원)" value="' + v + '" onclick="event.stopPropagation()" oninput="_commaRangeIn(this)" onchange="_v2ce(\'' + kind + '\',' + i + ',' + j + ',\'cost\',this.value)" style="width:' + Math.max(112, v.length * 9 + 24) + 'px;max-width:100%;box-sizing:border-box;padding:3px 8px;border-radius:8px;border:1px solid var(--accent);background:var(--bg);color:var(--accent);font-size:15px;font-weight:800;text-align:right;font-family:inherit">';
 }
 function _v2costSet(kind, i, j, val) {
   const { v } = _v2ctx; const x = parseInt(String(val).replace(/[^\d]/g, '')) || 0;
@@ -12453,7 +12472,7 @@ function _aiGenView(g, card, opt) {
   if (eat.length) eatH = '<div style="' + box2 + '"><b style="' + tt + ';color:#f59e0b">🍽️ 꼭 먹어봐야 할 것</b><div style="margin:6px 0 0 12px">' + li(eat, '#f59e0b', 'mustEat') + '</div></div>';
   { const left = costH + infoH, right = seeH + eatH; if (left || right) h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;align-items:stretch;margin-bottom:16px">' + (left ? '<div style="display:flex;flex-direction:column;gap:10px;min-width:0">' + left + '</div>' : '') + (right ? '<div style="display:flex;flex-direction:column;gap:10px;min-width:0">' + right + '</div>' : '') + '</div>'; }
   // ── 항공 후보
-  const grid = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:6px', cbox = 'background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-width:0';
+  const grid = 'margin-top:6px', cbox = 'background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-width:0';
   const chip = t => '<span style="font-size:11px;color:var(--fg2);background:var(--bg2);border-radius:6px;padding:2px 7px">' + e(t) + '</span>';
   const chips = (m, drop) => String(m || '').split(/\s*[·,]\s*/).filter(x => x && !(drop && drop.test(x))).slice(0, 4).map(chip).join(' ');
   const badge = (t, c) => '<span style="font-size:11px;font-weight:800;color:' + c + ';background:rgba(255,255,255,.06);border:1px solid ' + c + ';border-radius:999px;padding:1px 8px;white-space:nowrap">' + t + '</span>';
@@ -12466,11 +12485,11 @@ function _aiGenView(g, card, opt) {
       const ps = l.options.map(o => avg(o.cost || [0, 0])), ds = l.options.map(o => legMins(l, o));
       const pMin = Math.min(...ps.filter(x => x > 0).concat([Infinity])), pMax = Math.max(...ps), dv = ds.filter(Boolean), dMin = dv.length ? Math.min(...dv) : null, dMax = dv.length ? Math.max(...dv) : null;
       const li0 = (v.legs || []).indexOf(l);
-      h += '<div style="margin-top:12px;font-size:13px"><b>' + e(l.title || '') + '</b> <span style="color:var(--fg2)">' + e(l.route || '') + '</span></div><div style="' + grid + '">' + l.options.map((o, oi) => {
+      h += '<div style="margin-top:12px;font-size:13px"><b>' + e(l.title || '') + '</b> <span style="color:var(--fg2)">' + e(l.route || '') + '</span></div><div class="aicand" style="' + grid + '">' + l.options.map((o, oi) => {
         const p = ps[oi], m = ds[oi], bd = [];
         if (l.options.length > 1) { if (p > 0 && p === pMin && pMin < pMax) bd.push(badge('최저가', '#22c55e')); if (m && m === dMin && dMin < dMax) bd.push(badge('최단 시간', '#38bdf8')); if (p > 0 && p === pMax && pMin < pMax) bd.push(badge('최고가', '#f59e0b')); }
-        return '<div style="' + cbox + '"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:20px"><span style="font-size:12px;color:var(--fg2);min-width:0"><b style="color:var(--accent);margin-right:5px">' + 'ABCDEF'[oi] + '안</b>' + ea('legs.' + li0 + '.options.' + oi + '.airline', o.airline || '', '항공사·편명') + '</span><span style="display:flex;gap:4px;flex-shrink:0">' + bd.slice(0, 2).join('') + '</span></div>' +
-          '<div style="padding-left:28px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0"><span style="font-size:16px;font-weight:800;white-space:nowrap">' + e(o.depart || '') + ' <span style="color:var(--fg2);font-weight:500">→</span> ' + e(o.arrive || '') + '</span>' + (p ? '<span style="font-size:14px;font-weight:800;color:var(--accent);white-space:nowrap">' + W(p) + '</span>' : '') + '</div>' +
+        return '<div style="' + cbox + '"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px 6px;min-height:20px;flex-wrap:wrap"><span style="font-size:12px;color:var(--fg2);min-width:0"><b style="color:var(--accent);margin-right:5px">' + 'ABCDEF'[oi] + '안</b>' + ea('legs.' + li0 + '.options.' + oi + '.airline', o.airline || '', '항공사·편명') + '</span><span style="display:flex;gap:4px;flex-shrink:0">' + bd.slice(0, 2).join('') + '</span></div>' +
+          '<div style="padding-left:28px"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:4px 0"><span style="font-size:16px;font-weight:800;white-space:nowrap">' + e(o.depart || '') + ' <span style="color:var(--fg2);font-weight:500">→</span> ' + e(o.arrive || '') + '</span>' + (p ? '<span style="font-size:14px;font-weight:800;color:var(--accent);white-space:nowrap">' + W(p) + '</span>' : '') + '</div>' +
           '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">' + (m ? chip(_durTxt(m)) : '') + ' ' + chips(o.memo, /소요/) + '</div></div></div>';
       }).join('') + '</div>';
     });
@@ -12483,7 +12502,7 @@ function _aiGenView(g, card, opt) {
     stays.forEach(x => {
       const n = Number(x.nights) || 1;
       const si0 = (v.stays || []).indexOf(x);
-      h += '<div style="margin-top:12px;font-size:13px"><b>' + e(x.area || '') + '</b> <span style="color:var(--fg2)">' + n + '박</span></div><div style="' + grid + '">' + x.options.map((o, oi) => {
+      h += '<div style="margin-top:12px;font-size:13px"><b>' + e(x.area || '') + '</b> <span style="color:var(--fg2)">' + n + '박</span></div><div class="aicand" style="' + grid + '">' + x.options.map((o, oi) => {
         const room = avg(o.cost || [0, 0]) * (Number(o.rooms) || 1), p = room / ppl;
         return '<div style="' + cbox + '"><div style="font-size:14px;font-weight:800;line-height:1.35;word-break:keep-all"><span style="color:var(--accent);margin-right:5px">' + 'ABCDEF'[oi] + '안</span>' + ea('stays.' + si0 + '.options.' + oi + '.name', o.name || '', '숙소 이름') + '</div><div style="padding-left:32px">' + (p ? '<div style="margin-top:4px;font-size:14px;font-weight:800;color:var(--accent)">' + W(p) + ' <span style="font-size:11px;font-weight:500;color:var(--fg2)">/ 1인 1박</span></div>' : '') +
           (o.feat || ed ? '<div style="font-size:12px;color:var(--fg2);margin-top:5px;line-height:1.5">' + ea('stays.' + si0 + '.options.' + oi + '.feat', o.feat || '', '특징') + '</div>' : '') + (o.memo ? '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">' + chips(o.memo, /객실\s*\d+\s*개/) + '</div>' : '') + '</div></div>';
@@ -13515,11 +13534,11 @@ function _donutSVG(items, centerTop, centerBot) {
 }
 function _hbars(rows, opt) { // rows: [{label,val,color,sub}]
   opt = opt || {}; const mx = Math.max.apply(null, rows.map(r => r.val).concat([1]));
-  return rows.map(r => '<div style="display:grid;grid-template-columns:' + (opt.lw || '92px') + ' 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:12.5px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + r.label + '</div><div style="height:10px;background:var(--bg3);border-radius:6px;overflow:hidden"><div style="height:100%;width:' + Math.max(2, r.val / mx * 100).toFixed(1) + '%;background:' + (r.color || 'var(--accent)') + ';border-radius:6px"></div></div><div style="color:var(--fg2);font-weight:700;white-space:nowrap">' + (r.sub || '') + '</div></div>').join('');
+  return rows.map(r => '<div style="display:grid;grid-template-columns:' + (opt.lw || '92px') + ' 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:var(--f3)"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + r.label + '</div><div style="height:10px;background:var(--bg3);border-radius:6px;overflow:hidden"><div style="height:100%;width:' + Math.max(2, r.val / mx * 100).toFixed(1) + '%;background:' + (r.color || 'var(--accent)') + ';border-radius:6px"></div></div><div style="color:var(--fg2);font-weight:700;white-space:nowrap">' + (r.sub || '') + '</div></div>').join('');
 }
 function _legend(items) {
   const tot = items.reduce((s, i) => s + i.val, 0) || 1;
-  return '<div style="flex:0 1 220px;min-width:150px">' + items.map(i => '<div style="display:flex;align-items:center;gap:7px;margin:6px 0;font-size:13px"><span style="width:10px;height:10px;border-radius:3px;background:' + i.color + ';flex:none"></span><span style="flex:1">' + _esc2(i.label) + '</span><b>' + Math.round(i.val / tot * 100) + '%</b>' + (i.fmt ? '<span style="color:var(--fg2);min-width:40px;text-align:right">' + i.fmt + '</span>' : '') + '</div>').join('') + '</div>';
+  return '<div style="flex:0 1 220px;min-width:150px">' + items.map(i => '<div style="display:flex;align-items:center;gap:7px;margin:6px 0;font-size:var(--f3)"><span style="width:10px;height:10px;border-radius:3px;background:' + i.color + ';flex:none"></span><span style="flex:1;white-space:nowrap">' + _esc2(i.label) + '</span><b>' + Math.round(i.val / tot * 100) + '%</b>' + (i.fmt ? '<span style="color:var(--fg2);min-width:28px;white-space:nowrap;text-align:right">' + i.fmt + '</span>' : '') + '</div>').join('') + '</div>';
 }
 const _stCard = (t, body, wide) => '<div class="stcard' + (wide === true ? ' stwide' : '') + (wide === 'fill' ? ' stfill' : '') + '"><div class="stt">' + t + '</div>' + body + '</div>';
 
@@ -13584,16 +13603,16 @@ function renderStats() {
   const withDays = T.filter(x => x.days), avgDays = withDays.length ? withDays.reduce((s, x) => s + x.days, 0) / withDays.length : 0;
   const withCost = T.filter(x => x.cost > 0), sumCost = withCost.reduce((s, x) => s + x.cost, 0);
   const PAL = ['#6366f1', '#f59e0b', '#ef4444', '#14b8a6', '#ec4899', '#22c55e', '#8b5cf6', '#06b6d4', '#f97316', '#84cc16'];
-  const chip = (a, b) => '<div style="flex:1;min-width:92px;background:var(--bg3);border-radius:12px;padding:10px 12px"><div style="font-size:11px;color:var(--fg2)">' + a + '</div><div style="font-size:18px;font-weight:800;margin-top:2px">' + b + '</div></div>';
+  const chip = (a, b) => '<div style="flex:1;min-width:92px;background:var(--bg3);border-radius:12px;padding:10px 12px"><div style="font-size:var(--f4);color:var(--fg2)">' + a + '</div><div style="font-size:var(--fn);font-weight:800;margin-top:2px">' + b + '</div></div>';
   let h = '<div class="stcard"><div style="display:flex;gap:8px;flex-wrap:wrap">' + chip('다녀온 곳', T.length + '곳') + chip('국가', countries.length + '개국') + chip('대륙', conts.length + '개') + chip('평균 여행 기간', avgDays ? avgDays.toFixed(1) + '일' : '-') + chip('총 경비', sumCost ? _wonS(sumCost) + '원' : '-') + '</div></div><!--SEC-->';
   // 취향 통계
   const flagOf = n => (T.find(x => x.country === n) || {}).flag || '';
-  h += _stCard('🗺️ 방문 국가 <span style="font-size:13px;font-weight:600;color:var(--accent);margin-left:4px">' + countries.length + '개국</span>', '<div style="display:flex;flex-wrap:wrap;gap:8px">' + countries.map(c => '<span style="display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border-radius:999px;padding:5px 11px 5px 8px;font-size:12.5px"><span style="font-size:18px;line-height:1">' + (flagOf(c[0]) ? flagImg(flagOf(c[0])) : '🌐') + '</span>' + _esc2(c[0]) + '<b style="color:var(--fg2);font-weight:700">' + c[1] + '</b></span>').join('') + '</div>', true);
+  h += _stCard('🗺️ 방문 국가 <span style="font-size:var(--f3);font-weight:600;color:var(--accent);margin-left:4px">' + countries.length + '개국</span>', '<div style="display:flex;flex-wrap:wrap;gap:8px">' + countries.map(c => '<span style="display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border-radius:999px;padding:5px 11px 5px 8px;font-size:var(--f3)"><span style="font-size:18px;line-height:1">' + (flagOf(c[0]) ? flagImg(flagOf(c[0])) : '🌐') + '</span>' + _esc2(c[0]) + '<b style="color:var(--fg2);font-weight:700">' + c[1] + '</b></span>').join('') + '</div>', true);
   h += _stCard('🌍 자주 방문한 곳', '<div class="stsub">대륙별</div>' + _hbars(conts.map((c, i) => ({ label: _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))));
   const comps = cnt(T, x => x.comp), yrs = cnt(T.filter(x => x.start), x => x.start.slice(0, 4)).sort((a, b) => a[0] < b[0] ? -1 : 1);
   const mon = new Array(12).fill(0); T.forEach(x => { if (x.start) { const m = parseInt(x.start.slice(5, 7)); if (m) mon[m - 1]++; } });
   let mh = ''; if (mon.some(v => v)) { const mx = Math.max.apply(null, mon); mh = '<div class="stsub">월별</div><div class="stmon">' + mon.map((v, i) => '<div class="stmc" tabindex="0" aria-label="' + (i + 1) + '월 ' + v + '곳"><div class="stmbar"><div class="stmb sttip" data-n="' + v + '곳" style="height:' + (v ? Math.max(3, v / mx * 100) : 1) + '%;background:' + (v ? 'var(--accent)' : 'var(--bg3)') + '"></div></div><span>' + (i + 1) + '</span></div>').join('') + '</div>'; }
-  const compCard = _stCard('👥 동행', comps.length ? '<div style="display:flex;gap:20px;align-items:center;justify-content:center">' + _donutSVG(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length] })), '동행', T.length + '곳').replace('width:200px;height:200px', 'width:132px;height:132px') + _legend(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length], fmt: c[1] + '곳' }))) + '</div>' : '<div style="color:var(--fg2);font-size:12.5px">동행 정보가 입력된 카드가 없어요.</div>');
+  const compCard = _stCard('👥 동행', comps.length ? '<div style="display:flex;gap:12px;align-items:center;justify-content:center">' + _donutSVG(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length] })), '동행', T.length + '곳').replace('width:200px;height:200px', 'width:132px;height:132px') + _legend(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length], fmt: c[1] + '곳' }))) + '</div>' : '<div style="color:var(--fg2);font-size:var(--f3)">동행 정보가 입력된 카드가 없어요.</div>');
   h += compCard;
   let yh = '', yearNote = '';
   if (yrs.length) {
@@ -13601,7 +13620,7 @@ function renderStats() {
     const ym = {}; T.filter(x => x.start).forEach(x => { const y = x.start.slice(0, 4); (ym[y] = ym[y] || {})[x.cont] = ((ym[y] || {})[x.cont] || 0) + 1; });
     const ys = Object.keys(ym).sort(), tot = y => Object.keys(ym[y]).reduce((q, k) => q + ym[y][k], 0), ymx = Math.max.apply(null, ys.map(tot).concat([1]));
     const used = conts.filter(c => ys.some(y => ym[y][c[0]]));
-    yh = '<div class="stsub">연도별 여행</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px;font-size:11.5px;color:var(--fg2)">' + used.map(c => '<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:9px;height:9px;border-radius:3px;background:' + contCol[c[0]] + ';display:inline-block"></i>' + _esc2(c[0]) + '</span>').join('') + '</div>' +
+    yh = '<div class="stsub">연도별 여행</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px;font-size:var(--f4);color:var(--fg2)">' + used.map(c => '<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:9px;height:9px;border-radius:3px;background:' + contCol[c[0]] + ';display:inline-block"></i>' + _esc2(c[0]) + '</span>').join('') + '</div>' +
       ys.map(y => '<div class="styr" tabindex="0" aria-label="' + y + '년 ' + tot(y) + '곳"><div>' + y + '년</div><div class="sttip" data-n="' + tot(y) + '곳' + (Object.keys(ym[y]).length > 1 ? ' · ' + _esc2(Object.keys(ym[y]).sort((a, b) => ym[y][b] - ym[y][a]).map(k => k + ' ' + ym[y][k]).join(', ')) : '') + '" style="height:10px;background:var(--bg3);border-radius:6px"><div style="display:flex;height:100%;width:' + Math.max(3, tot(y) / ymx * 100).toFixed(1) + '%;border-radius:6px;overflow:hidden">' +
         Object.keys(ym[y]).sort((a, b) => ym[y][b] - ym[y][a]).map(k => '<div style="width:' + (ym[y][k] / tot(y) * 100).toFixed(1) + '%;background:' + (contCol[k] || '#94a3b8') + '"></div>').join('') + '</div></div></div>').join('');
     const best = ys.slice().sort((a, b) => tot(b) - tot(a))[0];
@@ -13610,20 +13629,20 @@ function renderStats() {
   const mh2 = mh;
   const _bm = mon.some(v => v) ? mon.indexOf(Math.max.apply(null, mon)) + 1 : 0;
   const _note = [yearNote, _bm ? '가장 많이 떠난 달 <b style="color:var(--fg)">' + _bm + '월</b>' : ''].filter(Boolean).join(' · ');
-  h += _stCard('📅 여행 시기', (yh || mh2) ? (_note ? '<div style="font-size:12.5px;color:var(--fg2);margin:-4px 0 12px;line-height:1.7">' + _note + '</div>' : '') + '<div class="st2 st2s"><div>' + yh + '</div><div class="stmonwrap">' + mh2 + '</div></div>' : '<div style="color:var(--fg2);font-size:12.5px">여행 날짜가 입력된 카드가 없어요.</div>', true);
+  h += _stCard('📅 여행 시기', (yh || mh2) ? (_note ? '<div style="font-size:var(--f3);color:var(--fg2);margin:-4px 0 12px;line-height:1.7">' + _note + '</div>' : '') + '<div class="st2 st2s"><div>' + yh + '</div><div class="stmonwrap">' + mh2 + '</div></div>' : '<div style="color:var(--fg2);font-size:var(--f3)">여행 날짜가 입력된 카드가 없어요.</div>', true);
   h += _yrCard(T);
   h += '<!--SEC-->';
   // 경비 분석
   const catTot = {}; let catSum = 0, daySum = 0; T.forEach(x => { if (!x.hasLedger) return; if (x.days) daySum += x.days; Object.keys(x.cats).forEach(c => { catTot[c] = (catTot[c] || 0) + x.cats[c]; catSum += x.cats[c]; }); });
   const catItems = Object.keys(catTot).sort((a, b) => catTot[b] - catTot[a]).map(c => { const m = _CATS[c] || _CATS.etc; return { label: m[0] + ' ' + m[1], val: catTot[c], color: m[2] }; });
   const _lastCat = catItems[catItems.length - 1];
-  const _catSum = (catItems.length) ? '<div style="margin:-4px 0 12px;font-size:12.5px;color:var(--fg2);line-height:1.7">가장 큰 비중 <b style="color:var(--fg)">' + _esc2(catItems[0].label) + '</b> ' + Math.round(catItems[0].val / catSum * 100) + '% · 가장 작은 비중 <b style="color:var(--fg)">' + _esc2(_lastCat.label) + '</b> ' + Math.round(_lastCat.val / catSum * 100) + '%</div>' : '';
-  h += _stCard('💸 소비 패턴', catItems.length ? _catSum + '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center">' + _donutSVG(catItems, '총 경비', _wonS(catSum) + '원') + _legend(catItems) + '</div>' : '<div style="color:var(--fg2);font-size:12.5px">경비를 기록한 여행이 아직 없어요.</div>');
+  const _catSum = (catItems.length) ? '<div style="margin:-4px 0 12px;font-size:var(--f3);color:var(--fg2);line-height:1.7">가장 큰 비중 <b style="color:var(--fg)">' + _esc2(catItems[0].label) + '</b> ' + Math.round(catItems[0].val / catSum * 100) + '% · 가장 작은 비중 <b style="color:var(--fg)">' + _esc2(_lastCat.label) + '</b> ' + Math.round(_lastCat.val / catSum * 100) + '%</div>' : '';
+  h += _stCard('💸 소비 패턴', catItems.length ? _catSum + '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center">' + _donutSVG(catItems, '총 경비', _wonS(catSum) + '원') + _legend(catItems) + '</div>' : '<div style="color:var(--fg2);font-size:var(--f3)">경비를 기록한 여행이 아직 없어요.</div>');
   const per = withCost.filter(x => x.days).map(x => ({ n: x.name, f: x.flag, avg: x.cost / (x.effDays || x.days), days: x.days, cost: x.cost })).sort((a, b) => b.avg - a.avg);
   const avgAll = per.length ? per.reduce((q, x) => q + x.avg, 0) / per.length : 0, pmx = per.length ? per[0].avg : 1;
-  h += _stCard('📊 1일 평균 경비', per.length ? '<div style="font-size:12px;color:var(--fg2);margin:-4px 0 10px;flex:none">전체 평균 <b style="color:var(--fg)">' + _wonS(avgAll) + '원</b> / 일</div><div class="stfill-box"><div class="stfill-in">' + per.map((x, i) => '<div class="cmprow"><div class="cn" title="' + _esc2(x.n) + '">' + _esc2(x.n) + '</div><div class="cb"><i style="width:' + Math.max(2, x.avg / pmx * 100).toFixed(1) + '%;background:' + (x.avg > avgAll ? 'var(--accent)' : '#64748b') + '"></i><u style="left:' + (avgAll / pmx * 100).toFixed(1) + '%"></u></div><div class="cv">' + _wonS(x.avg) + '원</div></div>').join('') + '</div></div>' : '<div style="color:var(--fg2);font-size:12.5px">경비와 여행 기간이 둘 다 있는 여행이 필요해요.</div>', 'fill');
+  h += _stCard('📊 1일 평균 경비', per.length ? '<div style="font-size:var(--f3);color:var(--fg2);margin:-4px 0 10px;flex:none">전체 평균 <b style="color:var(--fg)">' + _wonS(avgAll) + '원</b> / 일</div><div class="stfill-box"><div class="stfill-in">' + per.map((x, i) => '<div class="cmprow"><div class="cn" title="' + _esc2(x.n) + '">' + _esc2(x.n) + '</div><div class="cb"><i style="width:' + Math.max(2, x.avg / pmx * 100).toFixed(1) + '%;background:' + (x.avg > avgAll ? 'var(--accent)' : '#64748b') + '"></i><u style="left:' + (avgAll / pmx * 100).toFixed(1) + '%"></u></div><div class="cv">' + _wonS(x.avg) + '원</div></div>').join('') + '</div></div>' : '<div style="color:var(--fg2);font-size:var(--f3)">경비와 여행 기간이 둘 다 있는 여행이 필요해요.</div>', 'fill');
   const opts = T.filter(x => x.cost > 0).sort((a, b) => (b.hasLedger - a.hasLedger) || (b.cost - a.cost));
-  h += _stCard('🔎 경비 분석', opts.length ? '<select id="st-sel" onchange="_stDetail(this.value)" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:13px;font-family:inherit">' + opts.map(x => '<option value="' + _esc2(x.name) + '">' + x.flag + ' ' + _esc2(x.name) + ' · ' + _wonS(x.cost) + '원</option>').join('') + '</select><div id="st-detail" style="margin-top:12px"></div>' : '<div style="color:var(--fg2);font-size:12.5px">경비가 기록된 여행이 없어요.</div>', true);
+  h += _stCard('🔎 경비 분석', opts.length ? '<select id="st-sel" onchange="_stDetail(this.value)" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--bg3);color:var(--fg);font-size:var(--f3);font-family:inherit">' + opts.map(x => '<option value="' + _esc2(x.name) + '">' + x.flag + ' ' + _esc2(x.name) + ' · ' + _wonS(x.cost) + '원</option>').join('') + '</select><div id="st-detail" style="margin-top:12px"></div>' : '<div style="color:var(--fg2);font-size:var(--f3)">경비가 기록된 여행이 없어요.</div>', true);
   const _parts = h.split('<!--SEC-->'), sumH = _parts[0], tripH = _parts[1] || '', costH = sumH + (_parts[2] || '');
   const _subs = [['cost', '💰 경비'], ['trip', '🌍 여행 패턴'], ['badge', '🏅 뱃지']];
   el.innerHTML = '<div class="stsubnav">' + _subs.map(x => '<button data-k="' + x[0] + '" onclick="_stSubSet(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>' +
@@ -13674,9 +13693,9 @@ function _stSubSet(k) {
 function _stDetail(name) {
   const box = document.getElementById('st-detail'); if (!box) return; const t = _statTrips().find(x => x.name === name); if (!t) { box.innerHTML = ''; return; }
   const items = Object.keys(t.cats).sort((a, b) => t.cats[b] - t.cats[a]).map(c => { const m = _CATS[c] || _CATS.etc; return { label: m[0] + ' ' + m[1], val: t.cats[c], color: m[2] }; });
-  let h = '<div class="st2" style="align-items:center"><div><div style="font-size:12.5px;color:var(--fg2);margin-bottom:8px">' + (t.start ? t.start + (t.end ? ' ~ ' + t.end : '') + ' · ' : '') + (t.days ? t.days + '일' + (t.effDays && t.effDays < t.days ? '(실사용 약 ' + t.effDays + '일)' : '') + ' · 하루 평균 <b style="color:var(--fg)">' + _wonS(t.cost / (t.effDays || t.days)) + '원</b>' : '여행 기간 미입력') + '</div>';
+  let h = '<div class="st2" style="align-items:center"><div><div style="font-size:var(--f3);color:var(--fg2);margin-bottom:8px">' + (t.start ? t.start + (t.end ? ' ~ ' + t.end : '') + ' · ' : '') + (t.days ? t.days + '일' + (t.effDays && t.effDays < t.days ? '(실사용 약 ' + t.effDays + '일)' : '') + ' · 하루 평균 <b style="color:var(--fg)">' + _wonS(t.cost / (t.effDays || t.days)) + '원</b>' : '여행 기간 미입력') + '</div>';
   if (items.length) h += '<div style="display:flex;gap:28px;flex-wrap:wrap;align-items:center;justify-content:center">' + _donutSVG(items, '총 경비', _wonS(t.cost) + '원') + _legend(items) + '</div>';
-  else h += '<div style="color:var(--fg2);font-size:12.5px">항목별 내역 없이 합계만 있어요.</div>';
+  else h += '<div style="color:var(--fg2);font-size:var(--f3)">항목별 내역 없이 합계만 있어요.</div>';
   h += '</div>';
   let right = '';
   const it = cityItineraries[name]; if (it && it.v2) {
@@ -13684,8 +13703,8 @@ function _stDetail(name) {
       const B = _budgetCompare(name, it.v2); const rows = Object.keys(B.cats).filter(c => B.cats[c].max || B.cats[c].act).sort((a, b) => (B.cats[b].act + B.cats[b].max) - (B.cats[a].act + B.cats[a].max));
       if (rows.length) {
         const mx = Math.max.apply(null, rows.map(c => Math.max(B.cats[c].max, B.cats[c].act)).concat([1]));
-        right += '<div class="stsub">예산 vs 실제</div>' + rows.map(c => { const o = B.cats[c], m = _CATS[c] || _CATS.etc, over = o.eMax && o.act > o.eMax + 0.5; return '<div style="margin:9px 0;font-size:12.5px"><div style="display:flex;justify-content:space-between"><span>' + m[0] + ' ' + m[1] + '</span><span style="color:var(--fg2)">' + (function () { const st = _status(o); return (o.act && st[0] !== '예산 없음') ? '<span style="color:' + st[1] + ';font-weight:700">' + st[0] + '</span> · ' : ''; })() + '실제 <b style="color:var(--fg)">' + (o.act ? _wonS(o.act) + '원' : '-') + '</b></span></div>' +
-          '<div style="position:relative;height:9px;background:var(--bg3);border-radius:6px;margin:8px 0 6px"><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.act / mx * 100).toFixed(1) + '%;min-width:' + (o.act ? 9 : 0) + 'px;background:' + m[2] + ';border-radius:6px"></div>' + (o.max ? '<div title="예산 ' + _wonS(o.max) + '원" style="position:absolute;top:-4px;height:17px;width:2px;left:calc(' + Math.min(99.5, o.max / mx * 100).toFixed(1) + '% - 1px);background:var(--fg2);opacity:.85;border-radius:1px"></div>' : '') + '</div></div>'; }).join('') + '<div style="font-size:11px;color:var(--fg2);margin-top:6px">※ 회색 선 = 예산 (선을 넘으면 초과)</div>';
+        right += '<div class="stsub">예산 vs 실제</div>' + rows.map(c => { const o = B.cats[c], m = _CATS[c] || _CATS.etc, over = o.eMax && o.act > o.eMax + 0.5; return '<div style="margin:9px 0;font-size:var(--f3)"><div style="display:flex;justify-content:space-between"><span>' + m[0] + ' ' + m[1] + '</span><span style="color:var(--fg2)">' + (function () { const st = _status(o); return (o.act && st[0] !== '예산 없음') ? '<span style="color:' + st[1] + ';font-weight:700">' + st[0] + '</span> · ' : ''; })() + '실제 <b style="color:var(--fg)">' + (o.act ? _wonS(o.act) + '원' : '-') + '</b></span></div>' +
+          '<div style="position:relative;height:9px;background:var(--bg3);border-radius:6px;margin:8px 0 6px"><div style="position:absolute;left:0;top:0;height:100%;width:' + (o.act / mx * 100).toFixed(1) + '%;min-width:' + (o.act ? 9 : 0) + 'px;background:' + m[2] + ';border-radius:6px"></div>' + (o.max ? '<div title="예산 ' + _wonS(o.max) + '원" style="position:absolute;top:-4px;height:17px;width:2px;left:calc(' + Math.min(99.5, o.max / mx * 100).toFixed(1) + '% - 1px);background:var(--fg2);opacity:.85;border-radius:1px"></div>' : '') + '</div></div>'; }).join('') + '<div style="font-size:var(--f4);color:var(--fg2);margin-top:6px">※ 회색 선 = 예산 (선을 넘으면 초과)</div>';
       }
     } catch (e) {}
   }
@@ -14113,7 +14132,7 @@ function _fxCalc(side) {
 <style>
 #cg-page{display:none;max-width:1400px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 60px;box-sizing:border-box}#cg-page.active{display:block}
 .cgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(248px,100%),248px));gap:30px 26px}@media(max-width:559px){.cgl{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.cgl .cgc{box-shadow:3px 4px 12px #0007,inset 0 0 0 1px #fff2}.cgl .cgc::before{width:11px}.cgl .cgc .tx{padding:0 10px 13px 19px}.cgl .cgc b{font-size:17px}.cgl .cgc p{margin-top:3px;font-size:12px;line-height:1.4}.cgl .cgc .ff{height:12px;margin-right:5px;vertical-align:0}.cgl .cge{right:36px}.cgl .cgx{top:0;right:0}.cgl .cgx.cge{right:36px}}
-.cgh{font-size:17px;margin:34px 0 16px;padding-bottom:9px;border-bottom:1px solid var(--border);display:flex;align-items:baseline;gap:9px}.cgh span{font-size:14px;font-weight:400;color:var(--fg2)}#cg-page>div:first-child+.cgh{margin-top:0}.cgw{position:relative}.cgx{position:absolute;z-index:3;top:4px;right:4px;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.cgx span{width:30px;height:30px;border-radius:50%;background:#1c1420b3;color:#fff;font:700 14px/30px sans-serif;text-align:center}.cgx:hover span,.cgx:focus-visible span{background:#d43b4a}
+.cgh{font-size:var(--f2);margin:34px 0 16px;padding-bottom:9px;border-bottom:1px solid var(--border);display:flex;align-items:baseline;gap:9px}.cgh span{font-size:var(--f4);font-weight:400;color:var(--fg2)}#cg-page>div:first-child+.cgh{margin-top:0}#cg-page>div:first-child .cgb{font-size:var(--f3)}@media (min-width:600px) and (max-width:1180px),(min-width:600px) and (pointer:coarse){.cgl{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px}}.cgw{position:relative}.cgx{position:absolute;z-index:3;top:4px;right:4px;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.cgx span{width:30px;height:30px;border-radius:50%;background:#1c1420b3;color:#fff;font:700 14px/30px sans-serif;text-align:center}.cgx:hover span,.cgx:focus-visible span{background:#d43b4a}
 .cgc{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:4px 12px 12px 4px;overflow:hidden;border:0;background:#1d1920;cursor:pointer;text-align:left;padding:0;font-family:inherit;color:#fff;box-shadow:6px 8px 20px #0007,inset 0 0 0 1px #fff2}
 .cgc .cv,.cgc .cv svg,.cgc .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;padding:0;background:#a9dcd8}
 .cgc .cv{bottom:auto;height:90%;}.cgc::after{content:"";position:absolute;inset:auto 0 0;height:calc(10% + 1px);background:#1d1920}.cge{right:42px}.cge span{background:#ffffff8c;color:#2b2126}.cge:hover span,.cge:focus-visible span{background:#ffffffe6!important}.cgz{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;width:min(300px,72vw,44vh)!important;margin:0 auto}.cgz:active{cursor:grabbing}.cgz.big{border-radius:8px}.cgz.big::before,.cgz.big::after,.cgz.big .cv::after,.cgz.big .tx{display:none}.cgz.big .cv{height:100%}.cgz img{pointer-events:none;-webkit-user-drag:none}.cgc .cv::after{content:"";position:absolute;inset:0 0 -1px;background:linear-gradient(#1d192000 58%,#1d192059 76%,#1d1920b0 90%,#1d1920 99%)}
@@ -14616,7 +14635,7 @@ let _cgShE = false; // 아카이브 편집 중: 카드를 누르면 사진 맞�
 function renderCountryPage() {
   const el = document.getElementById('cg-page'); if (!el) return; _cgFont();
   const been = new Set(_cgCountries().filter(x => x.done).map(x => x.n)), L = Object.values(_cgDocs).sort((a, b) => been.has(b.country) - been.has(a.country) || a.country.localeCompare(b.country, 'ko')); // 다녀온 국가 먼저, 그 안에서 가나다순
-  el.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px"><b style="font-size:20px">세계 아카이브</b><span style="display:flex;gap:8px">' + (window.__VIEW ? '' : (L.length ? '<button class="cgb" aria-pressed="' + _cgShE + '" onclick="_cgShE=!_cgShE;renderCountryPage()">' + (_cgShE ? '편집 완료' : '편집') + '</button>' : '') + '<button class="cgb p" onclick="_cgOpenMake()">＋ 생성하기</button>') + '</span></div>' +
+  el.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px"><b style="font-size:var(--f1)">세계 아카이브</b><span style="display:flex;gap:8px">' + (window.__VIEW ? '' : (L.length ? '<button class="cgb" aria-pressed="' + _cgShE + '" onclick="_cgShE=!_cgShE;renderCountryPage()">' + (_cgShE ? '편집 완료' : '편집') + '</button>' : '') + '<button class="cgb p" onclick="_cgOpenMake()">＋ 생성하기</button>') + '</span></div>' +
     (L.length ? [..._CG_CO.map(x => x[0]), '기타'].map(ct => [ct, L.filter(d => _cgCont(d) === ct)]).filter(x => x[1].length).map(([ct, G]) => '<h3 class="cgh">' + ct + '<span>' + G.length + '</span></h3><div class="cgl">' + G.map(d => { return '<div class="cgw"><button class="cgc" data-c="' + _cgE(d.country) + '" onclick="' + (_cgShE ? '_cgCvEdit' : '_cgOpen') + '(this.dataset.c)"><div class="cv" data-c="' + _cgE(d.country) + '">' + _cgPic(d.g) + '</div><div class="tx"><b>' + (_cgIso(d) ? '<img class="ff" src="https://flagcdn.com/w80/' + _cgIso(d) + '.png" alt="" onerror="this.remove()">' : '') + _cgE(d.country) + '</b></div></button>' + (_cgShE ? '<button class="cgx cge" data-c="' + _cgE(d.country) + '" onclick="_cgCvEdit(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 사진 맞추기" title="사진 맞추기"><span>✎</span></button><button class="cgx" data-c="' + _cgE(d.country) + '" onclick="_cgDel(this.dataset.c)" aria-label="' + _cgE(d.country) + ' 아카이브 삭제" title="삭제"><span>✕</span></button>' : '') + '</div>'; }).join('') + '</div>').join('')
       : '<div style="padding:44px 20px;text-align:center;border:1px dashed var(--border);border-radius:16px;color:var(--fg2);line-height:1.7">아직 만든 국가가 없어요.<br>가기 전에 만들어 두면 배경지식과 볼 것, 먹을 것을 미리 볼 수 있어요.</div>');
   _cgCovers([...el.querySelectorAll('.cv')]);
