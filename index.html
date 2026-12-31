@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>/* 아이폰·아이패드: 글씨가 작은 입력칸을 눌러도 화면이 자동으로 확대되지 않게. 사파리는 이 값이 있어도 손가락 확대는 막지 않는다. 안드로이드는 손가락 확대까지 막혀서 뺀다 */
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.querySelectorAll('meta[name=viewport]').forEach(m => { m.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0'; });</script>
-<title>나의 여행 지도 · v369</title><!-- v400 -->
+<title>나의 여행 지도 · v370</title><!-- v401 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -1111,7 +1111,9 @@ body {
 .stmbar{flex:1 1 auto;width:100%;position:relative;min-height:120px}
 .stmc span{line-height:1;margin-top:5px}
 .stmc .stmb{position:absolute;left:0;right:0;bottom:0;border-radius:5px 5px 0 0;transition:filter .15s}
-.stmc:hover .stmb{filter:brightness(1.25)}
+.stmc:hover .stmb,.stmc:focus .stmb,.styr:hover .sttip>div,.styr:focus .sttip>div{filter:brightness(1.25)}
+.styr{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center;padding:6px 0;font-size:12.5px;cursor:default}.styr:focus,.stmc:focus{outline:none}.styr:focus-visible,.stmc:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.sttip{position:relative}.stmc .sttip{position:absolute}.sttip::after{content:attr(data-n);position:absolute;z-index:3;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);padding:4px 8px;border-radius:7px;background:var(--fg);color:var(--bg);font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}.stmc:hover .sttip::after,.stmc:focus .sttip::after,.styr:hover .sttip::after,.styr:focus .sttip::after{opacity:1}
 .stfill{display:flex;flex-direction:column}
 .stfill-box{position:relative;flex:1;min-height:240px}
 .stfill-in{position:absolute;inset:0;overflow-y:auto;padding-right:6px}
@@ -1529,13 +1531,14 @@ body {
 .badge-group span { font-size: 14px; font-weight: 400; color: var(--fg2); }
 #st-badge .rec-section-title, #tags-page .rec-section-title { font-size: 21px; font-weight: 800; text-transform: none; color: var(--fg); letter-spacing: normal; margin-bottom: 16px; padding-bottom: 9px; }
 .bn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-.bn-card { box-sizing: border-box; min-width: 0; padding: 14px; border: 1px dashed #f48fb1; border-radius: 14px; background: rgba(244,143,177,.08); }
-.bn-to b { display: block; font-size: 16px; line-height: 1.4; color: #f8a5c2; word-break: keep-all; }
-.bn-to p { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--fg); white-space: nowrap; overflow: hidden; }
-.bn-to span { display: block; margin-top: 3px; font-size: 13px; color: var(--fg2); }
-.bn-card .badge-grid { margin-top: 12px; gap: 6px; grid-template-columns: repeat(3, minmax(0, 160px)); }
-.bn-card .badge-card { padding: 10px 1px; min-width: 0; }
-.bn-card .badge-icon { font-size: 36px; margin-bottom: 4px; }
+.bn-card { box-sizing: border-box; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 9px 9px 9px 14px; border: 1px dashed #f48fb1; border-radius: 14px; background: rgba(244,143,177,.08); }
+.bn-to { flex: 1 1 0; min-width: 0; }
+.bn-to b { display: block; font-size: 15px; line-height: 1.4; color: #f8a5c2; word-break: keep-all; }
+.bn-to p { margin: 1px 0 0; font-size: 14px; line-height: 1.45; color: var(--fg); white-space: nowrap; overflow: hidden; }
+.bn-to span { display: block; margin-top: 1px; font-size: 12px; color: var(--fg2); word-break: keep-all; }
+.bn-card .badge-grid { flex: 0 1 auto; margin: 0; gap: 5px; grid-template-columns: repeat(var(--n, 1), minmax(0, 88px)); width: calc(var(--n, 1) * 93px - 5px); max-width: 66%; }
+.bn-card .badge-card { padding: 6px 1px; min-width: 0; }
+.bn-card .badge-icon { font-size: 25px; line-height: 1.2; margin-bottom: 1px; }
 .bn-card .badge-name, .bn-card .badge-desc { white-space: nowrap; overflow: hidden; letter-spacing: -.02em; }
 .bn-card .badge-card.earned { border-color: #f48fb1; background: linear-gradient(135deg, #33222d, #402a38); box-shadow: 0 0 12px rgba(244,143,177,.15); }
 @media (max-width: 1180px) { .bn-grid { grid-template-columns: 1fr; gap: 8px; } }
@@ -2299,6 +2302,7 @@ body {
         <div id="itin-subtitle" style="font-size:13px; color:var(--fg2); margin-top:2px"></div>
       </div>
       <button onclick="saveItinerary()" style="padding:8px 16px; background:var(--accent); color:white; border:none; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer">저장</button>
+      <button onclick="closeItinerary()" aria-label="닫기" style="width:38px; height:38px; flex:none; border-radius:50%; background:var(--bg2); border:1px solid var(--border); color:var(--fg); font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center">✕</button>
     </div>
 
     <!-- 여행 날짜 선택 -->
@@ -2504,6 +2508,7 @@ function _getContIcon(c) {
 
 // 공통 모달 렌더링 헬퍼
 function _buildPlaceModal(id, title, titleColor, borderColor, items) {
+  const sm = window.innerWidth <= 768, fz = (a, b) => (sm ? b : a) + 'px'; // 휴대폰에서는 글자를 작게
   // 대륙 > 나라 > 도시 그룹핑
   const contMap = {};
   items.forEach(d => {
@@ -2521,9 +2526,9 @@ function _buildPlaceModal(id, title, titleColor, borderColor, items) {
     return (ia===-1?99:ia) - (ib===-1?99:ib);
   });
 
-  const headHtml = `<div style="flex:none;display:flex;justify-content:space-between;align-items:center;padding:22px 26px 14px;border-bottom:1px solid #2d3155">
-    <div style="font-size:23px;font-weight:700;color:${titleColor}">${title}</div>
-    <button onclick="document.getElementById('${id}').remove()" style="cursor:pointer;font-size:26px;color:#9a9bb8;padding:4px 12px;border-radius:8px;background:#2d3155;border:none;line-height:1">✕</button>
+  const headHtml = `<div style="flex:none;display:flex;justify-content:space-between;align-items:center;padding:${sm ? '14px 16px 10px' : '22px 26px 14px'};border-bottom:1px solid #2d3155">
+    <div style="font-size:${fz(23, 17)};font-weight:700;color:${titleColor}">${title}</div>
+    <button onclick="document.getElementById('${id}').remove()" style="cursor:pointer;font-size:${fz(26, 18)};color:#9a9bb8;padding:${sm ? '7px 12px' : '4px 12px'};border-radius:8px;background:#2d3155;border:none;line-height:1">✕</button>
   </div>`;
   let html = '';
 
@@ -2532,14 +2537,14 @@ function _buildPlaceModal(id, title, titleColor, borderColor, items) {
     const totalInCont = Object.values(countries).reduce((s,c)=>s+c.length,0);
     const _cn = _contNorm(cont); const icon = _cn.icon; const contText = _cn.text;
     html += `<div style="margin-bottom:12px">
-      <div style="position:sticky;top:0;z-index:2;background:#1e2235;padding-top:10px;font-size:18px;font-weight:700;color:#a78bfa;margin-bottom:12px;padding-bottom:8px;border-bottom:1.5px solid #2d3155;display:flex;align-items:center;gap:8px">
-        <span style="font-size:22px">${icon}</span>${contText}
-        <span style="font-size:15px;color:#9a9bb8;font-weight:400">${totalInCont}곳</span>
+      <div style="position:sticky;top:0;z-index:2;background:#1e2235;padding-top:10px;font-size:${fz(18, 14.5)};font-weight:700;color:#a78bfa;margin-bottom:${fz(12, 8)};padding-bottom:${fz(8, 6)};border-bottom:1.5px solid #2d3155;display:flex;align-items:center;gap:8px">
+        <span style="font-size:${fz(22, 16)}">${icon}</span>${contText}
+        <span style="font-size:${fz(15, 12)};color:#9a9bb8;font-weight:400">${totalInCont}곳</span>
       </div>`;
     Object.entries(countries).sort((x, y) => _regionCmp(x[0], y[0])).forEach(([region, cities]) => {
-      html += `<div style="margin-bottom:14px;padding:12px 14px;background:#1a1d2e;border-radius:10px;border-left:3px solid ${borderColor}">
-        <div style="font-size:17px;font-weight:600;color:${borderColor};margin-bottom:8px">${region} <span style="color:#9a9bb8;font-weight:400;font-size:14px">(${cities.length}곳)</span></div>
-        <div style="font-size:17px;color:#d1d5db;line-height:1.7">${cities.slice().sort(_regionCmp).join(', ')}</div>
+      html += `<div style="margin-bottom:${fz(14, 8)};padding:${sm ? '8px 11px' : '12px 14px'};background:#1a1d2e;border-radius:10px;border-left:3px solid ${borderColor}">
+        <div style="font-size:${fz(17, 13.5)};font-weight:600;color:${borderColor};margin-bottom:${fz(8, 3)}">${region} <span style="color:#9a9bb8;font-weight:400;font-size:${fz(14, 11.5)}">(${cities.length}곳)</span></div>
+        <div style="font-size:${fz(17, 13)};color:#d1d5db;line-height:1.6">${cities.slice().sort(_regionCmp).join(', ')}</div>
       </div>`;
     });
     html += `</div>`;
@@ -2550,7 +2555,7 @@ function _buildPlaceModal(id, title, titleColor, borderColor, items) {
   modal = document.createElement('div');
   modal.id = id;
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto';
-  modal.innerHTML = `<div style="background:#1e2235;border:1px solid #2d3155;border-radius:16px;max-width:620px;width:100%;max-height:88vh;margin:auto;display:flex;flex-direction:column;overflow:hidden">${headHtml}<div style="flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 26px 22px">${html}</div></div>`;
+  modal.innerHTML = `<div style="background:#1e2235;border:1px solid #2d3155;border-radius:16px;max-width:620px;width:100%;max-height:88vh;margin:auto;display:flex;flex-direction:column;overflow:hidden">${headHtml}<div style="flex:1 1 auto;min-height:0;overflow-y:auto;padding:${sm ? '0 16px 16px' : '0 26px 22px'}">${html}</div></div>`;
   modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
   document.body.appendChild(modal);
 }
@@ -6752,6 +6757,7 @@ function generateAIPlan() {
         <button onclick="document.getElementById('ai-plan-result').style.display='none'" style="width:38px; height:38px; border-radius:50%; background:var(--bg2); border:1px solid var(--border); color:var(--fg); font-size:18px; cursor:pointer; flex-shrink:0">←</button>
         <div style="font-size:17px; font-weight:800; flex:1; min-width:0">✨ AI 상세 일정</div>
         <button onclick="saveItinerary()" style="padding:8px 16px; background:var(--accent); color:white; border:none; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer">저장</button>
+        <button onclick="closeItinerary()" aria-label="닫기" style="width:38px; height:38px; flex:none; border-radius:50%; background:var(--bg2); border:1px solid var(--border); color:var(--fg); font-size:16px; cursor:pointer">✕</button>
       </div>
       <div style="max-width:720px; margin:0 auto; padding:16px 16px 0">
       ${itinState.aiRoute ? `<div style="margin-bottom:14px; padding:12px 14px; background:var(--bg2); border:1px solid var(--border); border-radius:12px; font-size:13px; line-height:1.6"><div style="font-weight:800; margin-bottom:2px">✈️ ${_esc2(itinState.aiRoute)}</div>${itinState.aiRouteWhy ? `<div style="color:var(--fg2)">${_esc2(itinState.aiRouteWhy)}</div>` : ''}${(itinState.aiMoves || []).map(m => `<div style="color:var(--fg2); margin-top:2px">· ${_esc2(m)}</div>`).join('')}</div>` : ''}
@@ -9008,13 +9014,17 @@ const _BADGE_GROUPS = [
   ['액티비티', 'active active_pro hiking snow_lover'],
   ['기록·버킷리스트', 'planner super_planner photographer photo_master tag_lover backpacker big_dreamer mega_dreamer'],
 ];
-// 다음 추천: 가고 싶은 곳 '한 곳'만 다녀와도 바로 생기는 뱃지를 본다. 많이 생기는 곳부터, 나라도 뱃지도 겹치지 않게 최대 세 곳
+// 다음 추천(늘 세 곳): 가고 싶은 곳 '한 곳'만 다녀와도 바로 생기는 뱃지가 먼저. 새 뱃지가 있는 나라 → 같은 뱃지라도 다른 나라 순서로 채운다.
+// 한 곳으로 생기는 뱃지가 모자라면, 비슷한 곳을 두세 곳 가면 생기는 뱃지로 채운다. 다녀온 곳으로 바꾸면 다시 계산된다
 function _badgeNext(list, got) {
-  const rest = BADGES.filter(b => !got.has(b.id)), out = [], seen = new Set();
-  const C = list.filter(x => !x.done && x.ctry).map(x => { x.done = true; const B = rest.filter(b => b.check(list)); x.done = false; return [x, B]; }).filter(r => r[1].length);
-  while (out.length < 3) {
-    const r = C.filter(q => !out.some(o => o[0].ctry === q[0].ctry)).map(([x, B]) => [x, B.filter(b => !seen.has(b.id))]).filter(q => q[1].length).sort((p, q) => q[1].length - p[1].length)[0]; if (!r) break;
-    r[1] = r[1].slice(0, 3); r[1].forEach(b => seen.add(b.id)); out.push(r);
+  const rest = BADGES.filter(b => !got.has(b.id)), want = list.filter(x => !x.done && x.ctry), out = [], seen = new Set();
+  for (let k = 1; k <= 3 && out.length < 3; k++) {
+    const C = want.map(x => { x.done = true; const L = [...list]; for (let i = 1; i < k; i++) L.push({ ...x, name: x.name + '#' + i, start: '', days: 0, weekend: false }); const B = rest.filter(b => b.check(L)); x.done = false; return [x, B, k]; }).filter(r => r[1].length);
+    for (const fresh of [true, false]) while (out.length < 3) {
+      const v = r => r[1].length * 10 - (out.some(o => o[0].continent === r[0].continent) ? 5 : 0);
+      const r = C.filter(q => !out.some(o => o[0].ctry === q[0].ctry)).map(([x, B]) => [x, fresh ? B.filter(b => !seen.has(b.id)) : B, k]).filter(q => q[1].length).sort((p, q) => v(q) - v(p))[0]; if (!r) break;
+      r[1] = r[1].slice(0, 3); r[1].forEach(b => seen.add(b.id)); out.push(r);
+    }
   }
   return out;
 }
@@ -9023,8 +9033,8 @@ function _badgeFit(box) {
   const g = box.querySelector('.bn-grid'); if (!g) return; let last = 0;
   const over = E => E.some(q => q.scrollWidth > q.clientWidth + 1), fit = (E, f, m) => { const set = () => E.forEach(q => { q.style.fontSize = f + 'px'; }); set(); while (over(E) && f > m) { f -= .5; set(); } return !over(E); };
   const run = () => { const w = g.clientWidth; if (!w || w === last) return; last = w;
-    g.querySelectorAll('.bn-to p').forEach(q => { const N = JSON.parse(q.dataset.n); let k = N.length; const put = () => { q.textContent = N.slice(0, k).join(' · ') + (k < N.length ? ' 외 ' + (N.length - k) + '곳' : ''); }; put(); while (!fit([q], 15, 13) && k > 1) { k--; put(); } });
-    fit([...g.querySelectorAll('.badge-name')], 14, 9.5); fit([...g.querySelectorAll('.badge-desc')], 12, 8.5); };
+    g.querySelectorAll('.bn-to p').forEach(q => { const N = JSON.parse(q.dataset.n); let k = N.length; const put = () => { q.textContent = N.slice(0, k).join(' · ') + (k < N.length ? ' 외 ' + (N.length - k) + '곳' : ''); }; put(); while (!fit([q], 14, 12) && k > 1) { k--; put(); } });
+    fit([...g.querySelectorAll('.badge-name')], 12, 9); fit([...g.querySelectorAll('.badge-desc')], 10.5, 8); };
   run(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { last = 0; run(); }); if (box._bro) box._bro.disconnect(); if (window.ResizeObserver) { box._bro = new ResizeObserver(run); box._bro.observe(g); }
 }
 function renderBadges(container) {
@@ -9037,7 +9047,7 @@ function renderBadges(container) {
   if (left.size) groups.push(['그 밖에', [...left.values()]]);
   let next = []; try { next = _badgeNext(_badgeData, got); } catch (e) { console.warn('badge next', e); }
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const nextH = next.length ? `<div class="badge-group">다음엔 여기 어때요?</div><div class="bn-grid">${next.map(([x, B]) => `<div class="bn-card"><div class="bn-to"><b>${esc(x.flag)} ${esc(x.ctry)}</b><p data-n="${esc(JSON.stringify([x.name]))}"></p><span>다녀오면 뱃지 ${B.length}개</span></div><div class="badge-grid">${B.map(b => `<div class="badge-card earned"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div>`).join('')}</div></div>`).join('')}</div>` : '';
+  const nextH = next.length ? `<div class="badge-group">다음엔 여기 어때요?</div><div class="bn-grid">${next.map(([x, B, k]) => `<div class="bn-card"><div class="bn-to"><b>${esc(x.flag)} ${esc(x.ctry)}</b><p data-n="${esc(JSON.stringify([x.name]))}"></p><span>${k > 1 ? '비슷한 곳까지 ' + k + '곳' : ''} 다녀오면 뱃지 ${B.length}개</span></div><div class="badge-grid" style="--n:${B.length}">${B.map(b => `<div class="badge-card earned"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div>`).join('')}</div></div>`).join('')}</div>` : '';
   container.innerHTML = `<div class="rec-section-title">🏆 획득한 뱃지 (${got.size}/${BADGES.length})</div>` +
     groups.map(([t, L]) => `<div class="badge-group">${t}<span>${L.filter(b => got.has(b.id)).length}/${L.length}</span></div><div class="badge-grid">${L.map(card).join('')}</div>`).join('') + nextH;
   _badgeFit(container);
@@ -13537,7 +13547,7 @@ function renderStats() {
   h += _stCard('🌍 자주 방문한 곳', '<div class="stsub">대륙별</div>' + _hbars(conts.map((c, i) => ({ label: _esc2(c[0]), val: c[1], color: PAL[i % PAL.length], sub: c[1] + '곳' }))));
   const comps = cnt(T, x => x.comp), yrs = cnt(T.filter(x => x.start), x => x.start.slice(0, 4)).sort((a, b) => a[0] < b[0] ? -1 : 1);
   const mon = new Array(12).fill(0); T.forEach(x => { if (x.start) { const m = parseInt(x.start.slice(5, 7)); if (m) mon[m - 1]++; } });
-  let mh = ''; if (mon.some(v => v)) { const mx = Math.max.apply(null, mon); mh = '<div class="stsub">월별</div><div class="stmon">' + mon.map((v, i) => '<div class="stmc" title="' + (i + 1) + '월 · ' + v + '곳"><div class="stmbar"><div class="stmb" style="height:' + (v ? Math.max(3, v / mx * 100) : 1) + '%;background:' + (v ? 'var(--accent)' : 'var(--bg3)') + '"></div></div><span>' + (i + 1) + '</span></div>').join('') + '</div>'; }
+  let mh = ''; if (mon.some(v => v)) { const mx = Math.max.apply(null, mon); mh = '<div class="stsub">월별</div><div class="stmon">' + mon.map((v, i) => '<div class="stmc" tabindex="0" aria-label="' + (i + 1) + '월 ' + v + '곳"><div class="stmbar"><div class="stmb sttip" data-n="' + v + '곳" style="height:' + (v ? Math.max(3, v / mx * 100) : 1) + '%;background:' + (v ? 'var(--accent)' : 'var(--bg3)') + '"></div></div><span>' + (i + 1) + '</span></div>').join('') + '</div>'; }
   const compCard = _stCard('👥 동행', comps.length ? '<div style="display:flex;gap:20px;align-items:center;justify-content:center">' + _donutSVG(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length] })), '동행', T.length + '곳').replace('width:200px;height:200px', 'width:132px;height:132px') + _legend(comps.map((c, i) => ({ label: c[0], val: c[1], color: PAL[i % PAL.length], fmt: c[1] + '곳' }))) + '</div>' : '<div style="color:var(--fg2);font-size:12.5px">동행 정보가 입력된 카드가 없어요.</div>');
   h += compCard;
   let yh = '', yearNote = '';
@@ -13547,14 +13557,14 @@ function renderStats() {
     const ys = Object.keys(ym).sort(), tot = y => Object.keys(ym[y]).reduce((q, k) => q + ym[y][k], 0), ymx = Math.max.apply(null, ys.map(tot).concat([1]));
     const used = conts.filter(c => ys.some(y => ym[y][c[0]]));
     yh = '<div class="stsub">연도별 여행</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px;font-size:11.5px;color:var(--fg2)">' + used.map(c => '<span style="display:inline-flex;align-items:center;gap:4px"><i style="width:9px;height:9px;border-radius:3px;background:' + contCol[c[0]] + ';display:inline-block"></i>' + _esc2(c[0]) + '</span>').join('') + '</div>' +
-      ys.map(y => '<div style="display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:12.5px"><div>' + y + '년</div><div style="height:10px;background:var(--bg3);border-radius:6px;overflow:hidden"><div style="display:flex;height:100%;width:' + Math.max(3, tot(y) / ymx * 100).toFixed(1) + '%;border-radius:6px;overflow:hidden">' +
-        Object.keys(ym[y]).sort((a, b) => ym[y][b] - ym[y][a]).map(k => '<div title="' + _esc2(k) + ' ' + ym[y][k] + '곳" style="width:' + (ym[y][k] / tot(y) * 100).toFixed(1) + '%;background:' + (contCol[k] || '#94a3b8') + '"></div>').join('') + '</div></div><div style="color:var(--fg2)">' + tot(y) + '곳</div></div>').join('');
+      ys.map(y => '<div class="styr" tabindex="0" aria-label="' + y + '년 ' + tot(y) + '곳"><div>' + y + '년</div><div class="sttip" data-n="' + tot(y) + '곳' + (Object.keys(ym[y]).length > 1 ? ' · ' + _esc2(Object.keys(ym[y]).sort((a, b) => ym[y][b] - ym[y][a]).map(k => k + ' ' + ym[y][k]).join(', ')) : '') + '" style="height:10px;background:var(--bg3);border-radius:6px"><div style="display:flex;height:100%;width:' + Math.max(3, tot(y) / ymx * 100).toFixed(1) + '%;border-radius:6px;overflow:hidden">' +
+        Object.keys(ym[y]).sort((a, b) => ym[y][b] - ym[y][a]).map(k => '<div style="width:' + (ym[y][k] / tot(y) * 100).toFixed(1) + '%;background:' + (contCol[k] || '#94a3b8') + '"></div>').join('') + '</div></div></div>').join('');
     const best = ys.slice().sort((a, b) => tot(b) - tot(a))[0];
-    yearNote = '가장 활발했던 해 <b style="color:var(--fg)">' + best + '년</b> (' + tot(best) + '곳)';
+    yearNote = '가장 활발했던 해 <b style="color:var(--fg)">' + best + '년</b>';
   }
   const mh2 = mh;
   const _bm = mon.some(v => v) ? mon.indexOf(Math.max.apply(null, mon)) + 1 : 0;
-  const _note = [yearNote, _bm ? '가장 많이 떠난 달 <b style="color:var(--fg)">' + _bm + '월</b> (' + mon[_bm - 1] + '곳)' : ''].filter(Boolean).join(' · ');
+  const _note = [yearNote, _bm ? '가장 많이 떠난 달 <b style="color:var(--fg)">' + _bm + '월</b>' : ''].filter(Boolean).join(' · ');
   h += _stCard('📅 여행시기', (yh || mh2) ? (_note ? '<div style="font-size:12.5px;color:var(--fg2);margin:-4px 0 12px;line-height:1.7">' + _note + '</div>' : '') + '<div class="st2 st2s"><div>' + yh + '</div><div class="stmonwrap">' + mh2 + '</div></div>' : '<div style="color:var(--fg2);font-size:12.5px">여행 날짜가 입력된 카드가 없어요.</div>', true);
   h += '<!--SEC-->';
   // 경비 분석
@@ -14025,7 +14035,7 @@ function _fxCalc(side) {
 
 <style>
 #cg-page{display:none;max-width:1400px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 60px;box-sizing:border-box}#cg-page.active{display:block}
-.cgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(248px,100%),248px));gap:30px 26px}@media(max-width:559px){.cgl{justify-content:center}}
+.cgl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(248px,100%),248px));gap:30px 26px}@media(max-width:559px){.cgl{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.cgl .cgc{box-shadow:3px 4px 12px #0007,inset 0 0 0 1px #fff2}.cgl .cgc::before{width:11px}.cgl .cgc .tx{padding:0 10px 13px 19px}.cgl .cgc b{font-size:17px}.cgl .cgc p{margin-top:3px;font-size:12px;line-height:1.4}.cgl .cgc .ff{height:12px;margin-right:5px;vertical-align:0}.cgl .cge{right:36px}.cgl .cgx{top:0;right:0}.cgl .cgx.cge{right:36px}}
 .cgh{font-size:17px;margin:34px 0 16px;padding-bottom:9px;border-bottom:1px solid var(--border);display:flex;align-items:baseline;gap:9px}.cgh span{font-size:14px;font-weight:400;color:var(--fg2)}#cg-page>div:first-child+.cgh{margin-top:0}.cgw{position:relative}.cgx{position:absolute;z-index:3;top:4px;right:4px;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}.cgx span{width:30px;height:30px;border-radius:50%;background:#1c1420b3;color:#fff;font:700 14px/30px sans-serif;text-align:center}.cgx:hover span,.cgx:focus-visible span{background:#d43b4a}
 .cgc{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:4px 12px 12px 4px;overflow:hidden;border:0;background:#1d1920;cursor:pointer;text-align:left;padding:0;font-family:inherit;color:#fff;box-shadow:6px 8px 20px #0007,inset 0 0 0 1px #fff2}
 .cgc .cv,.cgc .cv svg,.cgc .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;padding:0;background:#a9dcd8}
@@ -14070,7 +14080,7 @@ position:fixed;inset:0;z-index:99990;overflow-y:auto;overflow-x:hidden;-webkit-o
 #cg-view .wk{margin-top:10px;padding-left:clamp(4px,2cqi,18px)}#cg-view .wk>div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:20px;align-items:center;padding:16px 0}#cg-view .wk.s>div{padding:9px 0}#cg-view .wk .ph{margin:0}#cg-view .wk .ph img,#cg-view .wk .ph svg{width:92px;height:116px;aspect-ratio:auto;border-radius:8px;object-position:50% 25%}@media(min-width:900px){#cg-view .wk.s .ph img,#cg-view .wk.s .ph svg,#cg-view .wk.s .ph:empty{height:98px!important}}#cg-view .wk .ph:empty{aspect-ratio:auto!important;height:116px}
 #cg-view .wd>div{border:1px solid var(--l);background:#fff;border-radius:14px;padding:16px 12px;text-align:center}#cg-view .wd b{display:block;font-size:21px;line-height:1.35;color:var(--a)}#cg-view .wd span{font-size:14px;color:#5d4c50}#cg-view .wd p{text-align:center;font-weight:700;margin-top:5px}
 #cg-view .ms2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;margin-top:14px}#cg-view .ms2>div{position:relative;display:grid}#cg-view .ms2 .mx{position:absolute;right:4px;top:4px;width:40px;height:40px;min-height:0;padding:0;border:0;background:none;color:#8a7478;font-size:14px}#cg-view .ms2>div:has(.mx) label{padding-right:46px}#cg-view .ma{display:grid;gap:8px;margin-top:16px;padding:14px;border:1px dashed #cdbba0;border-radius:13px}#cg-view .ma textarea{min-height:62px}#cg-view .ms2 em{white-space:pre-line}#cg-view .tp{display:grid;grid-template-columns:auto minmax(0,1fr)}#cg-view .tp>b{display:grid;place-items:center;padding:0 20px;background:var(--r);color:#fff;border-radius:10px 0 0 10px}#cg-view .tp>input{border-radius:0 10px 10px 0!important;border-color:var(--r)!important}#cg-view .ask li>i.a{color:var(--r);padding-top:14px}#cg-view .ask li>i.a+div{padding-top:8px}#cg-view .kd{display:inline-block;margin-left:9px;padding:2px 10px;border-radius:7px;background:#f3e8d6;color:#6f5534;font:700 13px/1.6 "IBM Plex Sans KR",sans-serif;vertical-align:2px;white-space:nowrap}#cg-view .ms2 label{display:flex;gap:13px;align-items:flex-start;padding:14px 18px 14px 15px;border:1px solid var(--l);border-radius:13px;background:#fff;cursor:pointer}#cg-view .ms2 input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--a)}#cg-view .ms2 b{display:block}#cg-view .ms2 em{font-style:normal;font-size:15px;color:#5d4c50}#cg-view .ms2 label:has(:checked){background:#f5ecdd;border-color:#c9a878}
-#cg-view .pgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}#cg-view .pgs button{text-align:left;padding:11px 14px 13px;min-height:0;border-radius:13px;line-height:1.35}#cg-view .pgs b{font-size:14px;color:#5d4c50}#cg-view .pgs .big{display:block;font-size:21px}#cg-view .pgs u{display:block;height:6px;border-radius:3px;margin-top:6px;background:linear-gradient(90deg,var(--r) var(--p,0%),#eee3d3 var(--p,0%));text-decoration:none}#cg-view .pgs button:first-child u{background:none}#cg-view .sub{margin-top:18px!important}#cg-view section[id]{scroll-margin-top:62px}
+#cg-view .pgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}#cg-view .pgs button{text-align:left;padding:11px 14px 13px;min-height:0;border-radius:13px;line-height:1.35}#cg-view .pgs b{font-size:14px;color:#5d4c50}#cg-view .pgs .big{display:block;font-size:21px}#cg-view .pgs u{display:block;height:6px;border-radius:3px;margin-top:6px;background:linear-gradient(90deg,var(--r) var(--p,0%),#eee3d3 var(--p,0%));text-decoration:none}#cg-view .sub{margin-top:18px!important}#cg-view section[id]{scroll-margin-top:62px}
 #cg-view .df{margin-top:12px;border-radius:11px;background:#f0f4f3;padding:11px 13px}#cg-view .df>b,#cg-view .dh{display:block;font-size:17px;font-weight:700;color:#4d5f60}#cg-view .dh{margin:16px 0 -4px}#cg-view .df .bl{margin-top:2px}#cg-view .df .bl li::before{background:#8aa0a0}#cg-view .df.tb{background:#fdf7e1}#cg-view .df.tb>b{color:#7d5c12}#cg-view .df.tb .bl li::before{background:#d09a2c}#cg-view .df.tb{padding:16px;text-align:center}#cg-view .df.tb .chp{justify-content:center}#cg-view .nk{font:700 21px/1.4 "Gowun Batang",serif;text-align:center!important;margin-top:4px!important}#cg-view .df.tb,#cg-view section{container-type:inline-size}#cg-view .ft,#cg-view .ss,#cg-view .wd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#cg-view .ft.n1{grid-template-columns:1fr}#cg-view .ft.n3>:last-child,#cg-view .ft.n5>:last-child,#cg-view .ft.n7>:last-child{grid-column:1/-1}@container (min-width:560px){#cg-view .ft,#cg-view .ss,#cg-view .wd{grid-template-columns:repeat(4,1fr)}#cg-view .ft.n1{grid-template-columns:1fr}#cg-view .ft.n2,#cg-view .ss.n2{grid-template-columns:1fr 1fr}#cg-view .ft.n3,#cg-view .ft.n6,#cg-view .ft.n5,#cg-view .ss.n3{grid-template-columns:repeat(3,1fr)}#cg-view .ft.n3>:last-child,#cg-view .ft.n5>:last-child,#cg-view .ft.n7>:last-child{grid-column:auto}}#cg-view .ft>div{background:#fff;border-radius:12px;padding:13px 11px 14px}#cg-view .ft i{font-style:normal;font-size:28px;line-height:1.3}#cg-view .ft p{margin-inline:auto!important;text-wrap:balance;text-align:center;font-size:15px;line-height:1.5;margin-top:3px}
 #cg-view .cw{overflow-x:auto;margin-top:12px;border:1px solid var(--l);border-radius:12px}#cg-view .cp{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;text-align:center;table-layout:fixed}#cg-view .cp th,#cg-view .cp td{padding:10px 8px;border-top:1px solid var(--l)}#cg-view .cp thead th,#cg-view .cp thead td{border-top:0;font-size:16px}#cg-view .cp th div{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}#cg-view .cp th u{width:34px;height:34px;border-radius:50%;background:center/cover}#cg-view .cp tr>:first-child{width:21%;background:#f7f0e4}#cg-view .cp tr>:nth-child(2){background:#fdf7e1}#cg-view .cp th i{display:block;font-style:normal;font-size:21px;line-height:1.3}
 #cg-view .pt{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}#cg-view .pt label{position:relative;display:block;cursor:pointer;border:1px solid var(--l);border-radius:13px;overflow:hidden;text-align:center;padding-bottom:12px;background:#fff}#cg-view .pt .ph{margin:0 0 9px;border-radius:0}#cg-view .pt .ph img,#cg-view .pt .ph svg{border-radius:0;aspect-ratio:3/2}#cg-view .pt input{position:absolute;z-index:1;left:9px;top:9px;width:26px;height:26px;margin:0;accent-color:var(--r);box-shadow:0 0 0 3px #fffc;border-radius:5px}#cg-view .pt b{display:block;font-size:15px;line-height:1.4;padding:0 8px}#cg-view .pt span{display:block;font-size:13px;line-height:1.45;color:#5d4c50;padding:2px 9px 0}#cg-view .pt.lg b{font-size:16px}#cg-view .pt.lg span:not(.hj){font-size:14.5px;line-height:1.6;text-align:justify;padding:5px 16px 5px}#cg-view .pt .ph[hidden]+b{padding-top:44px}#cg-view .pt input.ctt{position:static;height:auto;box-shadow:none;border-radius:9px;display:block;width:calc(100% - 24px);margin:0 12px 4px;padding:7px 9px;min-height:40px;font-size:16px;font-weight:700;text-align:center;box-sizing:border-box}#cg-view .pt .cx{position:absolute;z-index:2;right:4px;top:4px;width:40px;height:40px;min-height:0;padding:0;border:0;border-radius:50%;background:#1c1420c0;color:#fff;font-size:15px}#cg-view .pt .pa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:2px dashed #cdbba0;border-radius:13px;background:none;color:var(--a);font-size:15px}#cg-view .pt .pa:hover{background:#f7eedf}#cg-view .pt .pa i{font-style:normal;font-size:38px;line-height:1}#cg-view .pt .cx:hover{background:#d43b4a}#cg-view .pt label:has(:checked){border-color:var(--r);background:#fdf3f1}
@@ -14647,7 +14657,8 @@ function _cgDraw() {
     const rest = been || sw || se ? [...gw.filter(x => !chk['w:' + x.title]).map(x => x.title), ...ge.filter(x => !chk['e:' + x.name]).map(x => x.name)] : [], id = (i, h) => h.replace('<section', '<section id="cgs-' + i + '"');
     const bar = (i, t, a, b) => b || i === 'n' ? '<button onclick="_cgJump(\'' + i + '\')"><b>' + t + '</b><span class="big">' + (i === 'n' ? a + '개' : a + ' / ' + b) + '</span>' + (i === 'n' ? '<u></u>' : '<u style="--p:' + Math.round(a / b * 100) + '%"></u>') + '</button>' : '';
     const nat = _CG_G.map(G => { const L = ot.filter(n => !loc(n) && (_CG_G.includes(n.group) ? n.group : _CG_G[0]) === G); return L.length ? '<div class="grp"><h3>' + G + '</h3>' + L.map(n => note(n)).join('') + '</div>' : ''; }).join('');
-    return '<section style="padding:26px 0 8px"><div class="w pgs">' + bar('n', '여행 후기', N.length, 0) + bar('w', '본 것', sw, gw.length) + bar('e', '먹은 것', se, ge.length) + bar('m', '체험한 것', mis.filter(t => chk['m:' + t.title]).length, mis.length) + bar('q', '답한 질문', sq, gq.length) + '</div></section>' +
+    const bars = bar('w', '본 것', sw, gw.length) + bar('e', '먹은 것', se, ge.length) + bar('m', '체험한 것', mis.filter(t => chk['m:' + t.title]).length, mis.length) + bar('q', '답한 질문', sq, gq.length);
+    return (bars ? '<section style="padding:26px 0 8px"><div class="w pgs">' + bars + '</div></section>' : '') +
     '<section style="padding:8px 0"><div class="w"><label class="tp"><b>총평</b><input value="' + e(d.oneLine || '') + '" placeholder="언젠가 다시 오고 싶은 국가" onchange="_cgOne(this.value)"></label></div></section>' +
     id('n', sec('imp', '여행 후기', '', adder(_CG_T1))) +
     (nat || byC.length || todo ? sec('', '왜 그랬을까', '<span class="mine">노란 칸</span>은 내가 쓴 메모, 나머지는 찾아본 내용', (todo ? '<button class="go" style="width:100%" onclick="_cgOpenMake(_cgCur,true)">조사 안 한 기록 ' + todo + '개, 왜 그런지 알아보기</button>' : '') + nat) : '') +
