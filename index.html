@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v353</title><!-- v384 -->
+<title>나의 여행 지도 · v354</title><!-- v385 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -13998,36 +13998,42 @@ function _aiFail(o) { const e = new Error((_AI_ERR[o.error] || '잠시 문제가
 let _aiOn = 0, _aiQ = 0; // 진행 중인 AI 작업 수, 그중 뒤에서 조용히 도는 것
 const _aiSee = () => document.hidden ? new Promise(r => { const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); }) : Promise.resolve();
 window.addEventListener('beforeunload', e => { if (_aiOn > _aiQ) { e.preventDefault(); e.returnValue = ''; } });
+// 기다리는 한도(컴퓨터가 잠든 시간은 빼고): 연결, 첫 글자, 글이 멈춤, 요청 하나 전체
+const _AI_T = { start: 90000, first: 150000, stall: 75000, all: 12 * 60000 };
 async function _aiRun(key, prompt, onMsg, ctl) {
   const K = 'aiJob:' + key; let old = null; ctl = ctl || {}; try { old = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
   const drop = () => { try { localStorage.removeItem(K); } catch (e) {} };
   if (old && old.text && old.prompt === prompt && Date.now() - old.t < 7 * 864e5) return { text: old.text, search: old.search, done: drop }; // 창을 닫은 뒤 완성된 결과
   const t0 = Date.now(); let from = 0, info = null, text = '', last = '', wait = '';
   const show = () => { const sec = Math.round((Date.now() - t0) / 1000); onMsg(wait || (!info ? '요청을 보내는 중이에요' : text ? '쓰는 중이에요 · ' + text.length.toLocaleString() + '자' : info.search ? '웹에서 찾아보는 중이에요' : '생각하는 중이에요') + (info && !info.search ? ' · 웹 검색 없이' : '') + ' · ' + (sec >= 60 ? Math.floor(sec / 60) + '분 ' : '') + sec % 60 + '초'); };
-  const tick = setInterval(show, 1000); show(); _aiOn++; if (ctl.quiet) _aiQ++;
+  let act = 0, la = Date.now(), mk = 0, lim = 0, halt = null; // act: 깨어 있던 시간, mk: 마지막으로 글을 받은 때
+  const tick = setInterval(() => { const n = Date.now(), d = n - la; la = n; act += Math.min(d, 61000); if (d > 90000 && ctl.t0) ctl.t0 += d - 1000; if (halt && lim && act - mk > lim) halt('Gemini 응답이 너무 늦음'); else if (halt && act > _AI_T.all) halt('Gemini 응답이 너무 늦음'); show(); }, 1000); show(); _aiOn++; if (ctl.quiet) _aiQ++;
   // 다른 탭을 보는 동안 브라우저가 이 탭을 재우지 않게, 보고 있을 때는 화면이 꺼지지 않게
   let free = () => {}, scr = null; try { if (navigator.locks) navigator.locks.request('trip-ai-' + Math.random(), () => new Promise(r => { free = r; })).catch(() => {}); } catch (e) {}
   const awake = () => { try { if (!ctl.quiet && navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(w => { if (_aiOn) scr = w; else w.release(); }).catch(() => {}); } catch (e) {} }; awake(); document.addEventListener('visibilitychange', awake);
   try {
     for (let n = 0, net = 0; n < 4;) { // 도중에 끊기면 다시 (최대 4번)
-      if (ctl.stop) throw new Error('중지했어요');
+      if (ctl.stop) throw new Error('중지했어요'); if (act > _AI_T.all) break; ctl.re = n || ctl.re0 ? '다시 요청 중' : '';
       info = null; text = ''; let o, ok = false, rd = null, fail = false;
-      try { o = await window._tripSync.ai({ action: 'run', prompt, from }); } catch (e) {
+      mk = act; lim = _AI_T.start; try { o = await Promise.race([window._tripSync.ai({ action: 'run', prompt, from }), new Promise((_, no) => { halt = m => { halt = null; no(new TypeError(m)); }; ctl.cancel = () => halt && halt('stop'); })]); halt = null; } catch (e) {
+        halt = null; if (ctl.stop) throw new Error('중지했어요');
         if (!(e instanceof TypeError)) throw e; if (++net > 4) throw new Error('Supabase 함수에 연결하지 못했어요. 인터넷과 함수 배포를 확인해 주세요.');
         if (document.hidden) { wait = '화면으로 돌아오면 이어서 해요'; await _aiSee(); wait = ''; } await new Promise(r => setTimeout(r, 1500)); continue;
       }
       if (!o.stream) throw _aiFail(o.error ? o : { error: 'server' });
       try {
-        rd = o.stream.getReader(); ctl.cancel = () => { try { rd.cancel(); } catch (e) {} }; const dec = new TextDecoder(); let buf = '';
+        rd = o.stream.getReader(); ctl.cancel = () => { try { rd.cancel(); } catch (e) {} }; mk = act; lim = _AI_T.first; let slow = ''; halt = m => { halt = null; slow = m; ctl.cancel(); }; const dec = new TextDecoder(); let buf = '';
         for (;;) {
           const rp = rd.read(); let x, late = 0;
           for (;;) { let to; const s0 = Date.now(); x = await Promise.race([rp, new Promise(r => { to = setTimeout(() => r(null), 40000); })]).finally(() => clearTimeout(to)); if (x) break; if (late++ < 1 && (document.hidden || Date.now() - s0 > 50000)) continue; throw new Error('응답이 끊겼어요'); } // 탭이 잠들었다 깨면 밀린 글을 받을 시간을 준다
           if (x.value) buf += dec.decode(x.value, { stream: true }); const L = buf.split('\n'); buf = L.pop();
-          L.filter(Boolean).forEach(l => { const m = JSON.parse(l); if (m.model) info = m; if (m.t) text += m.t; if (m.done) ok = true; if (m.fail) { last = m.fail; fail = true; } });
+          L.filter(Boolean).forEach(l => { const m = JSON.parse(l); if (m.model) info = m; if (m.t) { text += m.t; mk = act; lim = _AI_T.stall; } if (m.done) ok = true; if (m.fail) { last = m.fail; fail = true; } });
           if (x.done || ok) break;
         }
+        if (slow && !ok) { last = slow; fail = true; }
       } catch (e) { last = e.message || String(e); try { rd && rd.cancel(); } catch (x) {} }
-      if (ctl.stop) throw new Error('중지했어요');
+      halt = null; if (ctl.stop) throw new Error('중지했어요');
+      if (!ok && text.length > 1500 && ctl.use && ctl.use(text)) return { text, search: info && info.search, done: drop }; // 도중에 끊겼어도 쓸 수 있는 데까지 쓰고, 나머지는 다음 요청에서 채운다
       if (ok && text) { try { localStorage.setItem(K, JSON.stringify({ text, search: info.search, prompt, t: Date.now() })); } catch (e) {} return { text, search: info.search, done: drop }; }
       n++; if (info && (fail || n > 1)) from = info.i + 1; else if (info) from = info.i; // 연결만 끊긴 것이면 같은 모델로 한 번 더
       if (!fail && document.hidden && n > 1) { wait = '화면으로 돌아오면 이어서 해요'; await _aiSee(); wait = ''; }
@@ -14824,7 +14830,7 @@ async function _cgCheck(c, quiet) {
     const parts = [[]]; let n = 0; all.forEach(x => { if (n + x.j.length > 14000 && parts[parts.length - 1].length) { parts.push([]); n = 0; } parts[parts.length - 1].push(x); n += x.j.length; });
     const t0 = J && J.t0 || Date.now(); let pi = 0;
     for (const P of parts) {
-      pi++; const prog = () => say(_cgProg('사실 확인', pi, parts.length, t0)); prog();
+      pi++; const prog = () => say(_cgProg('사실 확인', pi, parts.length, J && J.t0 || t0) + (J && J.re ? ' · ' + J.re : '')); if (J) J.re = ''; prog();
       const prompt = '너는 깐깐한 팩트체커야. 아래는 다른 AI가 쓴 ' + c + ' 여행책 내용이야. 한 줄씩 사실인지 확인해줘.\n\n규칙\n- 시대와 왕조(다른 나라의 시대 이름이 섞이지 않았는지), 연도, 인물, 지명과 위치, 통계, 음식의 유래와 이름, 책·영화의 제목과 만든 사람이 실제로 있는지, 외국어 표기와 발음을 확인해.\n- 고유 이름이 아닌 영어 단어가 섞여 있으면 우리말로 고쳐.\n- 맞는 줄은 답에 넣지 마. 맞는 내용을 억지로 바꾸지 마.\n- 틀린 줄은 fix에 고칠 칸만 원래와 같은 이름과 형태로, 말투(~있음, ~임)도 그대로 두고 고친 글 전체를 넣어.\n- 지어낸 것 같거나 실제로 있는지 확인할 수 없으면 drop을 true로. 일부 숫자만 확실하지 않으면 그 숫자만 빼고 고쳐.\n- why에는 무엇이 틀렸는지 30자 이내로.\n- 결과는 설명 없이 ```json 코드블록 하나만.\n\n내용\n' + P.map((x, i) => '[' + (i + 1) + '] ' + x.j).join('\n') + '\n\n형식\n{"checked":' + P.length + ',"result":[{"id":1,"why":"","fix":{"text":""},"drop":false}]}';
       const r = await _aiRun('cgfc:' + c, prompt, prog, J || (quiet ? { quiet: 1 } : null)), o = _cgJson(r.text); r.done(); if (!o || o._cut || !Array.isArray(o.result)) throw new Error('확인 결과를 읽지 못했어요');
       const d = _cgDocs[c]; if (!d) return; d.fcv = d.fcv || {}; d.fcl = _cgA(d.fcl); const bad = {}, drop = []; o.result.forEach(w => { const x = P[Number(w && w.id) - 1]; if (x) bad[x.h] = w; });
@@ -14854,16 +14860,16 @@ async function _cgMakeRun(J) {
   try { localStorage.setItem('cgJob', JSON.stringify({ c, why, t: Date.now() })); } catch (e) {}
   // 남은 요청 수: 도시는 한 번에 6곳씩, 나라 전체 내용은 한 번
   J.t0 = Date.now(); const more = () => { const PL = _cgPlaces(c), D = _cgDocs[c], fresh = !(D && D.g && D.g.question) || (!J.f.only && !step), r = n => Math.ceil(n / 6); return why ? 1 : fresh ? 1 + Math.max(1, r(Object.keys(PL).length - 6)) : Math.max(_cgLeft(c) >= 1000 ? 1 : 0, r(_cgMissR(D.g, PL).length)); };
-  let step = 0, tot = 1; const prog = () => J.say(_cgProg(why ? '기록 조사' : '카드 제작', step + 1, tot, J.t0)); if (J.checkOnly) J.say(_cgProg('사실 확인', 1, 1, J.t0)); else { tot = Math.max(1, more()); prog(); } try { const i = _cgIsoOf(c); if (i && !_cgTopo[i]) await Promise.race([_cgGeo(i), new Promise(r => setTimeout(r, 6000))]); } catch (e) {}
+  let step = 0, tot = 1; const prog = () => J.say(_cgProg(why ? '기록 조사' : '카드 제작', step + 1, tot, J.t0) + (J.re ? ' · ' + J.re : '')); J.re = ''; J.re0 = 0; J.use = why ? null : t => { const o = _cgJson(t); return !!o && (J.f.only ? Object.keys(o).some(k => Array.isArray(o[k]) && o[k].length) : !!o.question && _cgA(o.traits).length > 0); }; if (J.checkOnly) J.say(_cgProg('사실 확인', 1, 1, J.t0)); else { tot = Math.max(1, more()); prog(); } try { const i = _cgIsoOf(c); if (i && !_cgTopo[i]) await Promise.race([_cgGeo(i), new Promise(r => setTimeout(r, 6000))]); } catch (e) {}
   const end = () => { if (_cgJob === J) _cgJob = null; try { localStorage.removeItem('cgJob'); } catch (e) {} _cgPill(); };
   try {
     let a = _cgLeft(c);
     while (!J.checkOnly) {
-      let r, no = 0; for (;;) { r = await _aiRun('cg:' + c + (J.f.only === 'more' ? ':more' : why ? ':why' : ''), _cgPrompt(c, J.f.notes, J.f.only), prog, J); const o = _cgJson(r.text); if (o && (J.f.only || (o.question && _cgA(o.traits).length)) || no++ > 1) break; r.done(); } // 읽을 수 없는 답변이면 알아서 두 번까지 다시 받는다
+      let r, no = 0; for (;;) { r = await _aiRun('cg:' + c + (J.f.only === 'more' ? ':more' : why ? ':why' : ''), _cgPrompt(c, J.f.notes, J.f.only), prog, J); const o = _cgJson(r.text); if (o && (J.f.only || (o.question && _cgA(o.traits).length)) || no++ > 1) break; r.done(); J.re0 = 1; } J.re0 = 0; J.re = ''; // 읽을 수 없는 답변이면 알아서 두 번까지 다시 받는다
       J.text = r.text; J.ns = !r.search; J.err = ''; const ok = await _cgApply(J); if (!ok) { r.done(); throw new Error(J.err || '답변을 읽지 못했어요.'); } r.done(); J.had = true; J.m = null; step++;
       const z = _cgLeft(c); if (why || !z || (z >= a && J.f.only)) break; a = z; J.f = { c, notes: [], one: '', only: 'more' }; tot = step + Math.max(1, more()); // 남은 내용을 이어서
     }
-    if (!why) { const er = await _cgCheck(c); if (er) throw new Error(er); }
+    J.use = null; if (!why) { const er = await _cgCheck(c); if (er) throw new Error(er); }
     end(); _showToast(c + (why ? ' 기록 조사가 끝났어요' : ' 아카이브가 완성됐어요'), '#22c55e');
   } catch (e) {
     const t = e.message || String(e); if (J.stop) { end(); _showToast('멈췄어요. 지금까지 만든 내용은 저장돼 있어요', '#f59e0b'); const x = J.m && J.m.querySelector('#cg-st'); if (x) x.textContent = '멈췄어요.'; return; }
