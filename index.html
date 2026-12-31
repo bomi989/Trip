@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v362</title><!-- v393 -->
+<title>나의 여행 지도 · v363</title><!-- v394 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -1524,14 +1524,17 @@ body {
 .badge-group { font-size: 17px; font-weight: 700; color: var(--fg); margin: 26px 0 0; display: flex; align-items: baseline; gap: 8px; }
 .badge-group span { font-size: 14px; font-weight: 400; color: var(--fg2); }
 #st-badge .rec-section-title { font-size: 17px; font-weight: 700; color: var(--fg); letter-spacing: normal; margin-bottom: 16px; padding-bottom: 9px; }
-.bn-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-.bn-card { --n: 2; box-sizing: border-box; width: calc(var(--bw, 150px) * var(--n) + (var(--n) - 1) * 10px + 30px); max-width: 100%; padding: 14px; border: 1px dashed #f48fb1; border-radius: 14px; background: rgba(244,143,177,.08); }
+.bn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.bn-card { --n: 2; box-sizing: border-box; min-width: 0; padding: 14px; border: 1px dashed #f48fb1; border-radius: 14px; background: rgba(244,143,177,.08); }
 .bn-to b { display: block; font-size: 16px; line-height: 1.4; color: #f8a5c2; word-break: keep-all; }
-.bn-to p { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--fg); word-break: keep-all; }
+.bn-to p { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--fg); white-space: nowrap; overflow: hidden; }
 .bn-to span { display: block; margin-top: 3px; font-size: 13px; color: var(--fg2); }
-.bn-card .badge-grid { margin-top: 12px; grid-template-columns: repeat(auto-fit, var(--bw, 150px)); }
+.bn-card .badge-grid { margin-top: 12px; gap: 6px; grid-template-columns: repeat(var(--n), minmax(0, 150px)); }
+.bn-card .badge-card { padding: 10px 1px; min-width: 0; }
+.bn-card .badge-icon { font-size: 36px; margin-bottom: 4px; }
+.bn-card .badge-name, .bn-card .badge-desc { white-space: nowrap; overflow: hidden; letter-spacing: -.02em; }
 .bn-card .badge-card.earned { border-color: #f48fb1; background: linear-gradient(135deg, #33222d, #402a38); box-shadow: 0 0 12px rgba(244,143,177,.15); }
-@media (max-width: 599px) { .bn-card { width: 100%; box-sizing: border-box; } }
+@media (max-width: 1180px) { .bn-grid { grid-template-columns: 1fr; gap: 8px; } }
 .badge-card:hover { transform: translateY(-2px); }
 .badge-icon { font-size: 55px; margin-bottom: 6px; }
 .badge-name { font-size: 16px; font-weight: 700; margin-bottom: 3px; color: var(--fg); }
@@ -9018,11 +9021,14 @@ function _badgeNext(list, got) {
   };
   go([], [], 0); return win;
 }
-// 추천 칸의 뱃지를 아래 뱃지와 똑같은 너비로 맞춘다
-function _badgeSize(box) {
-  const ref = box.querySelector(':scope > .badge-grid .badge-card'), g = box.querySelector('.bn-grid'); if (!ref || !g) return;
-  const set = () => { const w = ref.getBoundingClientRect().width; if (w) g.style.setProperty('--bw', w + 'px'); }; set();
-  if (box._bro) box._bro.disconnect(); if (window.ResizeObserver) { box._bro = new ResizeObserver(set); box._bro.observe(ref); }
+// 추천 칸: 국가, 지역, 뱃지 개수를 한 줄씩, 뱃지도 한 줄. 넘치면 글자를 조금 줄이고, 그래도 넘치는 지역은 '외 N곳'으로
+function _badgeFit(box) {
+  const g = box.querySelector('.bn-grid'); if (!g) return; let last = 0;
+  const over = E => E.some(q => q.scrollWidth > q.clientWidth + 1), fit = (E, f, m) => { const set = () => E.forEach(q => { q.style.fontSize = f + 'px'; }); set(); while (over(E) && f > m) { f -= .5; set(); } return !over(E); };
+  const run = () => { const w = g.clientWidth; if (!w || w === last) return; last = w;
+    g.querySelectorAll('.bn-to p').forEach(q => { const N = JSON.parse(q.dataset.n); let k = N.length; const put = () => { q.textContent = N.slice(0, k).join(' · ') + (k < N.length ? ' 외 ' + (N.length - k) + '곳' : ''); }; put(); while (!fit([q], 15, 13) && k > 1) { k--; put(); } });
+    fit([...g.querySelectorAll('.badge-name')], 14, 9.5); fit([...g.querySelectorAll('.badge-desc')], 12, 8.5); };
+  run(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { last = 0; run(); }); if (box._bro) box._bro.disconnect(); if (window.ResizeObserver) { box._bro = new ResizeObserver(run); box._bro.observe(g); }
 }
 function renderBadges(container) {
   const _badgeData = _badgeList();
@@ -9034,10 +9040,10 @@ function renderBadges(container) {
   if (left.size) groups.push(['그 밖에', [...left.values()]]);
   let next = []; try { next = _badgeNext(_badgeData, got); } catch (e) { console.warn('badge next', e); }
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const nextH = next.length ? `<div class="badge-group" style="margin-top:0">다음엔 여기 어때요?</div><div class="bn-grid">${next.map(([P, B]) => `<div class="bn-card" style="--n:${Math.min(4, B.length)}"><div class="bn-to"><b>${esc(P[0].flag)} ${esc(P[0].ctry)}</b><p>${esc(P.map(x => x.name).join(' · '))}</p><span>다녀오면 뱃지 ${B.length}개</span></div><div class="badge-grid">${B.map(b => `<div class="badge-card earned"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div>`).join('')}</div></div>`).join('')}</div>` : '';
+  const nextH = next.length ? `<div class="badge-group" style="margin-top:0">다음엔 여기 어때요?</div><div class="bn-grid">${next.map(([P, B]) => `<div class="bn-card" style="--n:${B.length}"><div class="bn-to"><b>${esc(P[0].flag)} ${esc(P[0].ctry)}</b><p title="${esc(P.map(x => x.name).join(' · '))}" data-n="${esc(JSON.stringify(P.map(x => x.name.replace(/\s*\([^)]*\)/g, '').trim() || x.name)))}"></p><span>다녀오면 뱃지 ${B.length}개</span></div><div class="badge-grid">${B.map(b => `<div class="badge-card earned"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div>`).join('')}</div></div>`).join('')}</div>` : '';
   container.innerHTML = `<div class="rec-section-title">🏆 획득한 뱃지 (${got.size}/${BADGES.length})</div>` + nextH +
     groups.map(([t, L]) => `<div class="badge-group">${t}<span>${L.filter(b => got.has(b.id)).length}/${L.length}</span></div><div class="badge-grid">${L.map(card).join('')}</div>`).join('');
-  _badgeSize(container);
+  _badgeFit(container);
 }
 
 function flagImg(emoji) {
