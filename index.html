@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나의 여행 지도 · v366</title><!-- v397 -->
+<title>나의 여행 지도 · v367</title><!-- v398 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -10784,6 +10784,23 @@ function _prompt2(x) {
     ' ]}]\n}\n```';
   return x.ref ? pr2.replace('[작성 규칙]', x.ref + '\n[작성 규칙]') : pr2;
 }
+const _AIR_F = ['origin', 'people', 'when', 'style', 'level'];
+function _airBtn2() { // 고른 안을 버튼에 적는다
+  const b = document.getElementById('air-go2'); if (!b || b.disabled) return; const o = window._air1, x = o && _airSel != null && o.options[_airSel];
+  b.textContent = '✨ ' + (x ? (x.id || String.fromCharCode(65 + _airSel)) + '안 · ' : '') + _nd(document.getElementById('air-nights').value, document.getElementById('air-days').value) + ' 상세 일정 만들기';
+}
+async function _airLock(f) { // 만드는 동안 조건을 잠가, 결과가 다른 조건에 들어가지 않게 한다
+  const m = document.getElementById('ai-rec-modal'), L = [...m.querySelectorAll('input,select,#air-go1,#air-go2')]; L.forEach(x => { x.disabled = true; }); const op = document.getElementById('air-opts'); op.style.pointerEvents = 'none';
+  try { return await f(); } finally { L.forEach(x => { x.disabled = false; }); op.style.pointerEvents = ''; if (document.contains(m)) _airBtn2(); }
+}
+async function _airAuto1(b) {
+  await _airLock(() => _aiAuto(b, 'air1:' + _aiCtx().city, 'air-p1', 'air-r1', 'air-st1', () => { _airSel = null; _airParse1(); }));
+  const p = document.getElementById('air-p1'); if (!p || !window._air1) return; p.closest('details').open = false; document.getElementById('air-opts').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+async function _airAuto2(b) {
+  if (_planDays.some(d => d.spots.length) && !confirm('현재 플랜을 AI 일정으로 교체할까요?')) return;
+  await _airLock(() => _aiAuto(b, 'air2:' + _aiCtx().city, 'air-p2', 'air-result', 'air-status', () => _airApply(true)));
+}
 function openAIRecommend() {
   const c = _planCurrentCity;
   if (!c) { _showToast('먼저 도시를 검색하세요', '#f59e0b'); return; }
@@ -10795,6 +10812,8 @@ function openAIRecommend() {
   const btn = 'padding:8px 12px;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;';
   const lab = 'font-size:14px;color:var(--fg2);margin:0 0 4px;display:block';
   const hd = 'font-size:16px;font-weight:800;margin:16px 0 6px;';
+  const big = btn + 'background:var(--accent);color:#fff;width:100%;padding:13px;font-size:15px', sum = 'cursor:pointer;font-size:13px;color:var(--fg2);padding:8px 0';
+  window._air1 = null; _airSel = null; _airGap = 1;
   const links = '<a href="https://claude.ai/new" target="_blank" rel="noopener" style="' + btn + 'background:#d97757;color:#fff">Claude 열기</a> <a href="https://gemini.google.com/app" target="_blank" rel="noopener" style="' + btn + 'background:#4285f4;color:#fff">Gemini 열기</a>';
   m.innerHTML = '<div style="background:var(--bg2);color:var(--fg);border-radius:16px;max-width:620px;width:100%;max-height:94vh;overflow:auto;padding:16px;">' +
     '<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:16px;font-weight:800">✨ ' + _esc2(_baseCityName(c.name)) + ' AI 일정 추천</div><button onclick="document.getElementById(\'ai-rec-modal\').remove()" style="background:none;border:none;color:var(--fg2);font-size:22px;cursor:pointer">×</button></div>' +
@@ -10804,43 +10823,47 @@ function openAIRecommend() {
     '<div><span style="' + lab + '">시기</span><input id="air-when" placeholder="예: 2027년 2월 / 미정" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">취향</span><input id="air-style" placeholder="미식, 온천, 쇼핑…" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">현지 물가</span><select id="air-level" style="' + inp + '">' + _priceOpts() + '</select></div></div>' +
-    '<div style="' + hd + '">1) 여행일수 추천</div>' +
-    '<textarea id="air-p1" readonly rows="4" style="' + inp + '"></textarea>' +
+    '<div style="' + hd + '">1) 여행 일수 고르기</div>' +
+    '<button id="air-go1" onclick="_airAuto1(this)" style="' + big + '">✨ 추천 일정안 받기</button>' +
+    '<div id="air-st1" role="status" style="font-size:13px;color:var(--fg2);line-height:1.5;margin-top:8px"></div><div id="air-opts"></div>' +
+    '<details style="margin-top:8px"><summary style="' + sum + '">직접 복사해서 하기</summary><textarea id="air-p1" readonly rows="4" aria-label="1단계 프롬프트" style="' + inp + '"></textarea>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'air-p1\')" style="' + btn + 'background:var(--accent);color:#fff">📋 복사</button>' + links + '</div>' +
-    '<span style="' + lab + ';margin-top:10px">1단계 AI 답변(JSON) 붙여넣기 → 일정안 A/B/C가 나와요</span>' +
-    '<textarea id="air-r1" rows="4" placeholder="AI가 준 ```json … ``` 전체를 붙여넣으세요" oninput="clearTimeout(window._air1t);window._air1t=setTimeout(_airParse1,400)" style="' + inp + '"></textarea>' +
-    '<div id="air-st1" style="font-size:12px;color:var(--fg2);margin-top:4px"></div><div id="air-opts"></div>' +
-    '<div style="' + hd + '">2) 상세 일정</div>' +
-    '<div id="air-refline" style="font-size:12px;color:var(--accent);margin-bottom:6px"></div>' +
+    '<textarea id="air-r1" rows="4" aria-label="1단계 AI 답변" placeholder="AI가 준 ```json … ``` 전체를 붙여넣으세요" oninput="delete this.dataset.ns;clearTimeout(window._air1t);window._air1t=setTimeout(_airParse1,400)" style="' + inp + ';margin-top:8px"></textarea></details>' +
+    '<div style="' + hd + '">2) 상세 일정 만들기</div>' +
+    '<div id="air-refline" style="font-size:13px;color:var(--fg2);line-height:1.5;margin-bottom:8px">위에서 일정안을 고르거나, 박 수를 직접 적어도 돼요.</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><span style="' + lab + '">박 수 (현지 체류)</span><input id="air-nights" type="number" min="0" max="20" value="3" style="' + inp + '"></div>' +
     '<div><span style="' + lab + '">총 일 수</span><input id="air-days" type="number" min="1" max="30" value="4" style="' + inp + '"></div></div>' +
-    '<textarea id="air-p2" readonly rows="5" style="' + inp + ';margin-top:8px"></textarea>' +
+    '<button id="air-go2" onclick="_airAuto2(this)" style="' + big + ';margin-top:12px">✨ 상세 일정 만들기</button>' +
+    '<div id="air-status" role="status" style="font-size:13px;color:var(--fg2);line-height:1.5;margin-top:8px"></div>' +
+    '<details style="margin-top:8px"><summary style="' + sum + '">직접 복사해서 하기</summary><textarea id="air-p2" readonly rows="5" aria-label="2단계 프롬프트" style="' + inp + '"></textarea>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="_airCopy(\'air-p2\')" style="' + btn + 'background:var(--accent);color:#fff">📋 복사</button>' + links + '</div>' +
-    '<div style="' + hd + '">3) AI 답변(JSON)</div>' +
-    '<textarea id="air-result" rows="6" placeholder="AI가 준 ```json … ``` 전체를 붙여넣으세요" style="' + inp + '"></textarea>' +
-    '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button onclick="_airApply()" style="' + btn + 'background:#22c55e;color:#fff">✅ AI 적용</button><span id="air-status" style="font-size:12px;color:var(--fg2)"></span></div></div>';
+    '<textarea id="air-result" rows="6" aria-label="2단계 AI 답변" placeholder="AI가 준 ```json … ``` 전체를 붙여넣으세요" style="' + inp + ';margin-top:8px"></textarea>' +
+    '<button onclick="_airApply()" style="' + btn + 'background:#22c55e;color:#fff;margin-top:8px">✅ AI 적용</button></details></div>';
   document.body.appendChild(m);
-  const upd = () => { const x = _aiCtx(); document.getElementById('air-p1').value = _prompt1(x); document.getElementById('air-p2').value = _prompt2(x); };
+  const upd = () => { const x = _aiCtx(); document.getElementById('air-p1').value = _prompt1(x); document.getElementById('air-p2').value = _prompt2(x); _airBtn2(); try { localStorage.setItem('airF_' + x.city, JSON.stringify(_AIR_F.map(k => document.getElementById('air-' + k).value))); } catch (e) {} };
   ['air-origin', 'air-people', 'air-when', 'air-style', 'air-nights', 'air-days', 'air-level'].forEach(id => { const e = document.getElementById(id); e.oninput = upd; e.onchange = upd; });
   _airDaysTouched = false;
   document.getElementById('air-days').addEventListener('input', () => { _airDaysTouched = true; });
-  document.getElementById('air-nights').addEventListener('input', () => { if (!_airDaysTouched) { document.getElementById('air-days').value = (parseInt(document.getElementById('air-nights').value) || 0) + 1; upd(); } });
+  document.getElementById('air-nights').addEventListener('input', () => { if (!_airDaysTouched) { document.getElementById('air-days').value = (parseInt(document.getElementById('air-nights').value) || 0) + _airGap; upd(); } });
   window._airUpd = upd;
   // 이전에 분석해 둔 1단계 답변 복원
   try { document.getElementById('air-level').value = _priceOf(c.name, c.lat, c.lng); } catch (e) {}
+  // 지난번에 적은 조건 복원 (창을 닫았다 다시 열어도 같은 요청이 되게)
+  try { const f = JSON.parse(localStorage.getItem('airF_' + _baseCityName(c.name)) || 'null'); if (Array.isArray(f)) _AIR_F.forEach((k, n) => { if (f[n]) document.getElementById('air-' + k).value = f[n]; }); } catch (e) {}
   try { const sv = JSON.parse(localStorage.getItem('air1_' + _baseCityName(c.name)) || 'null'); if (sv && sv.raw) { document.getElementById('air-r1').value = sv.raw; _airSel = sv.sel == null ? null : sv.sel; _airParse1(true); if (_airSel != null) _airPick(_airSel, true); } } catch (e) {}
   upd();
 }
-let _airSel = null, _airDaysTouched = false;
-function _airJson(raw) { try { const m = String(raw || '').match(/```(?:json)?\s*([\s\S]*?)```/i); const t = m ? m[1] : String(raw || ''); const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) return null; return JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; } }
+let _airSel = null, _airDaysTouched = false, _airGap = 1;
+function _airJson(raw) { try { const m = String(raw || '').match(/```(?:json)?\s*([\s\S]*?)```/i); const t = m ? m[1] : String(raw || ''); const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) return null; return JSON.parse(t.slice(a, b + 1)); } catch (e) { try { return _cgJson(raw); } catch (x) { return null; } } }
 function _airStore() { try { localStorage.setItem('air1_' + _aiCtx().city, JSON.stringify({ raw: document.getElementById('air-r1').value, sel: _airSel })); } catch (e) {} }
 function _airParse1(silent) {
-  const raw = document.getElementById('air-r1').value, box = document.getElementById('air-opts'), st = document.getElementById('air-st1');
+  const R1 = document.getElementById('air-r1'), raw = R1.value, box = document.getElementById('air-opts'), st = document.getElementById('air-st1');
   if (!raw.trim()) { box.innerHTML = ''; st.textContent = ''; window._air1 = null; return; }
   const o = _airJson(raw);
-  if (!o || !Array.isArray(o.options) || !o.options.length) { st.textContent = '⚠️ JSON을 읽지 못했어요. ```json … ``` 전체를 그대로 붙여넣어 주세요'; box.innerHTML = ''; window._air1 = null; return; }
+  if (!o || !Array.isArray(o.options) || !o.options.length) { st.textContent = '⚠️ AI 답변을 읽지 못했어요. 다시 만들거나, 답변 전체를 그대로 붙여넣어 주세요'; box.innerHTML = ''; window._air1 = null; return; }
+  const ns = R1.dataset.ns === '1' || o._ns; if (ns) { o._ns = 1; o.options.forEach(x => { x.reviews = []; }); R1.value = JSON.stringify(o); } // 웹 검색을 못 했으면 확인할 수 없는 후기는 뺀다
   window._air1 = o; if (_airSel != null && !o.options[_airSel]) _airSel = null;
-  st.textContent = '✅ 일정안 ' + o.options.length + '개를 읽었어요. 마음에 드는 안을 선택하면 아래 2) 상세 일정에 반영돼요';
+  st.textContent = '✅ 일정안 ' + o.options.length + '개가 나왔어요. 마음에 드는 안을 눌러 주세요' + (ns ? ' (웹 검색 없이 만든 추천이라 후기는 뺐어요)' : '');
   _airRender1(); if (!silent) _airStore();
 }
 function _airRender1() {
@@ -10857,19 +10880,20 @@ function _airRender1() {
 function _airPick(i, silent) {
   const o = window._air1; if (!o || !o.options[i]) return; const x = o.options[i]; _airSel = i;
   const n = Number(x.nights) || 0, d = Number(x.days) || n + 1;
-  const ne = document.getElementById('air-nights'), de = document.getElementById('air-days'); if (ne) ne.value = n; if (de) { de.value = d; _airDaysTouched = true; }
-  _airRender1(); if (window._airUpd) window._airUpd(); if (!silent) _airStore();
+  const ne = document.getElementById('air-nights'), de = document.getElementById('air-days'); if (ne) ne.value = n; if (de) { de.value = d; _airGap = Math.max(1, d - n); _airDaysTouched = false; } // 박 수를 바꾸면 이동일 차이를 지킨 채 일 수도 따라간다
+  _airRender1(); if (window._airUpd) window._airUpd(); if (!silent) { _airStore(); const b = document.getElementById('air-go2'); if (b) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 }
 function _airRefText() {
   const o = window._air1; if (!o || _airSel == null || !o.options || !o.options[_airSel]) return '';
   const x = o.options[_airSel], L = ['[참고: 실제 여행 후기를 바탕으로 한 사전 조사 — 선택한 일정안] 이 내용을 일정 구성에 반영해줘.'];
   L.push('선택: ' + (x.id || '') + '안 ' + _nd(x.nights, x.days) + (x.title ? ' — ' + x.title : '') + (x.pace ? ' (' + x.pace + ')' : ''));
+  { const n = document.getElementById('air-nights'), d = document.getElementById('air-days'); if (n && d && (+n.value !== (Number(x.nights) || 0) || +d.value !== (Number(x.days) || (Number(x.nights) || 0) + 1))) L.push('단, 일정 길이는 ' + _nd(n.value, d.value) + '로 바꿔서 짜줘.'); }
   if (x.reason) L.push('추천 이유: ' + x.reason);
   (x.reviews || []).slice(0, 4).forEach(r => L.push('후기 요약: ' + (r.source || '') + (r.trip ? ' (' + r.trip + ')' : '') + ' ' + (r.summary || '')));
   if (o.season) L.push('시즌: 추천 ' + (o.season.best || '-') + ' / 피할 시기 ' + (o.season.avoid || '-'));
   if (o.flight) L.push('항공 참고: ' + o.flight);
   if (Array.isArray(o.stayAreas) && o.stayAreas.length) L.push('숙소 지역 참고: ' + o.stayAreas.map(a => a.area + (a.price ? ' ' + a.price : '') + (a.note ? ' (' + a.note + ')' : '')).join(' / '));
-  const el = document.getElementById('air-refline'); if (el) el.textContent = '📌 ' + (x.id || '') + '안(' + _nd(x.nights, x.days) + ') 선택 내용이 아래 프롬프트에 포함돼요';
+  const el = document.getElementById('air-refline'); if (el) el.textContent = '📌 ' + (x.id || '') + '안(' + _nd(x.nights, x.days) + ')을 바탕으로 만들어요. 박 수는 바꿔도 돼요';
   return L.join('\n') + '\n';
 }
 // ── 연관지 AI 추천 → 다른 카드와 같은 형식(시간대별 상세 일정)으로 만들기 ──
@@ -11170,8 +11194,8 @@ function _parseAIJson(text) {
   const i = s.indexOf('{'), j = s.lastIndexOf('}');
   if (i < 0 || j <= i) return null;
   s = s.slice(i, j + 1).replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, '$1');
-  let o; try { o = JSON.parse(s); } catch (e) { return null; }
-  if (!o || !Array.isArray(o.days)) return null;
+  let o; try { o = JSON.parse(s); } catch (e) { try { o = _cgJson(text); } catch (x) {} } // 조금 깨진 답도 읽되, 끝이 잘린 답은 쓰지 않는다
+  if (!o || o._cut || !Array.isArray(o.days)) return null;
   const v = { version: 2, city: o.city || '', nights: Number(o.nights) || Math.max(0, o.days.length - 1), people: Number(o.people) || 2, summary: o.summary || '', info: o.info || [], before: o.before || [], prep: _prepMerge(_prepBuild(_prepCountry(o.city || ''), _prepMonth(o.city || ''), Number(o.nights) || Math.max(0, (o.days || []).length - 1)), (o.prep || []).map(p => ({ cat: p.cat || '기타', items: p.items || [] }))), picks: {}, checks: {}, days: [], flights: [], stays: [] };
   v.pre = (Array.isArray(o.pre) ? o.pre : []).filter(q => q && q.title).slice(0, 8).map((q, i) => ({ id: 'pre' + Date.now().toString(36) + i, title: String(q.title).slice(0, 40), cat: _normCat(q.cat), cost: _toRange(q.cost) }));
   v.flights = (o.flights || []).map(f => ({ label: f.label || f.route || '', route: f.route || '', airline: f.airline || '', depart: f.depart || '', arrive: f.arrive || '', cost: _toRange(f.cost), memo: f.memo || '' }));
@@ -11211,12 +11235,12 @@ function _parseAILegacy(text) {
   });
   return days.length ? { version: 2, city: '', nights: days.length - 1, people: 2, summary: '', info: [], before: [], prep: [], picks: {}, checks: {}, days, flights: [], stays: [] } : null;
 }
-async function _airApply() {
+async function _airApply(ok) {
   const st = document.getElementById('air-status');
   const raw = document.getElementById('air-result').value;
   const v = _parseAIJson(raw) || _parseAILegacy(raw);
-  if (!v) { st.textContent = '⚠️ JSON을 읽지 못했어요. ```json … ``` 전체를 그대로 붙여넣어 주세요'; return; }
-  if (_planDays.some(d => d.spots.length) && !confirm('현재 플랜을 AI 일정으로 교체할까요?')) return;
+  if (!v) { st.textContent = '⚠️ AI 답변을 읽지 못했어요. 다시 만들거나, 답변 전체를 그대로 붙여넣어 주세요'; return; }
+  if (!ok && _planDays.some(d => d.spots.length) && !confirm('현재 플랜을 AI 일정으로 교체할까요?')) return;
   const c = _planCurrentCity; v.city = _baseCityName(c.name);
   const useG = _gmState === 'ready';
   const places = [...new Set(v.days.flatMap(d => d.items.map(i => i.place).filter(Boolean)))];
