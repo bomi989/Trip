@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>/* 아이폰·아이패드: 글씨가 작은 입력칸을 눌러도 화면이 자동으로 확대되지 않게. 사파리는 이 값이 있어도 손가락 확대는 막지 않는다. 안드로이드는 손가락 확대까지 막혀서 뺀다 */
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.querySelectorAll('meta[name=viewport]').forEach(m => { m.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0'; });</script>
-<title>나의 여행 지도 · v379</title><!-- v410 -->
+<title>나의 여행 지도 · v380</title><!-- v411 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -1605,22 +1605,20 @@ body {
 .yrrc b { display: block; margin: 3px 0 2px; font-size: clamp(20px, 6vw, 25px); line-height: 1.2; font-weight: 800; white-space: nowrap; letter-spacing: -.02em; }
 .yrrc p { margin: 0; font-size: 13px; font-weight: 600; word-break: keep-all; }
 @media (max-width: 480px) { .yrnum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.bn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-.bn-card { box-sizing: border-box; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 9px 9px 9px 14px; border: 1px dashed #f48fb1; border-radius: 14px; background: rgba(244,143,177,.08); }
-.bn-to { flex: 1 1 0; min-width: 0; }
-.bn-to b { display: block; font-size: 15px; line-height: 1.4; color: #f8a5c2; white-space: nowrap; overflow: hidden; }
-.bn-to p { margin: 1px 0 0; font-size: 14px; line-height: 1.45; color: var(--fg); white-space: nowrap; overflow: hidden; }
-.bn-to span { display: block; margin-top: 1px; font-size: var(--f4); color: var(--fg2); word-break: keep-all; }
-.bn-card .badge-grid { flex: none; margin: 0; gap: 5px; grid-template-columns: repeat(var(--n, 1), var(--bw)); }
-.bn-grid { --bw: 74px; }
-@media (max-width: 1180px) { .bn-grid { --bw: 80px; } }
-@media (max-width: 600px) { .bn-grid { --bw: 65px; } }
-@media (max-width: 374px) { .bn-grid { --bw: 60px; } }
-.bn-card .badge-card { padding: 6px 3px; min-width: 0; box-sizing: border-box; }
+/* 다음엔 여기 어때요: Discover 추천 여행지와 같은 사진 카드 안에 뱃지 */
+.bn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+.bn-card { display: flex; flex-direction: column; min-width: 0; }
+.bn-card .rec-card-body { flex: 1; display: flex; flex-direction: column; }
+.bn-card .rec-card-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bn-card .rec-card-country { margin-bottom: 12px; }
+.bn-card .badge-grid { margin: auto 0 0; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.label-badge { background: rgba(219,39,119,.88); color: #fff; }
+.bn-card .badge-card { padding: 8px 3px; min-width: 0; box-sizing: border-box; }
 .bn-card .badge-icon { font-size: 25px; line-height: 1.2; margin-bottom: 1px; }
 .bn-card .badge-name, .bn-card .badge-desc { white-space: nowrap; overflow: hidden; letter-spacing: -.02em; line-height: 15px; }
 .bn-card .badge-card.earned { border-color: #f48fb1; background: linear-gradient(135deg, #33222d, #402a38); box-shadow: 0 0 12px rgba(244,143,177,.15); }
-@media (max-width: 1180px) { .bn-grid { grid-template-columns: 1fr; gap: 8px; } }
+@media (max-width: 1180px) { .bn-grid { gap: 12px; } }
+@media (max-width: 699px) { .bn-grid { grid-template-columns: 1fr; } .bn-card .rec-card-img, .bn-card .rec-card-img-ph { height: 140px; } }
 .badge-card:hover { transform: translateY(-2px); }
 .badge-icon { font-size: 55px; margin-bottom: 6px; }
 .badge-name { font-size: 16px; font-weight: 700; margin-bottom: 3px; color: var(--fg); }
@@ -9135,8 +9133,7 @@ function _badgeFit(box) {
   const g = box.querySelector('.bn-grid'); if (!g) return; let last = 0;
   const over = E => E.some(q => q.scrollWidth > q.clientWidth + 1), fit = (E, f, m) => { const set = () => E.forEach(q => { q.style.fontSize = f + 'px'; }); set(); while (over(E) && f > m) { f -= .5; set(); } return !over(E); };
   const run = () => { const w = g.clientWidth; if (!w || w === last) return; last = w;
-    g.querySelectorAll('.bn-to p').forEach(q => { const N = JSON.parse(q.dataset.n); let k = N.length; const put = () => { q.textContent = N.slice(0, k).join(' · ') + (k < N.length ? ' 외 ' + (N.length - k) + '곳' : ''); }; put(); while (!fit([q], innerWidth > 768 ? 15 : 13, 12) && k > 1) { k--; put(); } });
-    g.querySelectorAll('.bn-to b').forEach(q => fit([q], innerWidth > 768 ? 17 : 14, 10)); [['.badge-name', 12, 9.5, 6.5], ['.badge-desc', 10.5, 8.5, 6.5]].forEach(([c, f, m, lo]) => { const E = [...g.querySelectorAll(c)]; if (!fit(E, f, m)) E.filter(q => over([q])).forEach(q => fit([q], m, lo)); }); };
+    [['.badge-name', 12, 9.5, 6.5], ['.badge-desc', 10.5, 8.5, 6.5]].forEach(([c, f, m, lo]) => { const E = [...g.querySelectorAll(c)]; if (!fit(E, f, m)) E.filter(q => over([q])).forEach(q => fit([q], m, lo)); }); };
   run(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { last = 0; run(); }); if (box._bro) box._bro.disconnect(); if (window.ResizeObserver) { box._bro = new ResizeObserver(run); box._bro.observe(g); }
 }
 function renderBadges(container) {
@@ -9149,10 +9146,12 @@ function renderBadges(container) {
   if (left.size) groups.push(['그 밖에', [...left.values()]]);
   let next = []; try { next = _badgeNext(_badgeData, got); } catch (e) { console.warn('badge next', e); }
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const nextH = next.length ? `<div class="badge-group">다음엔 여기 어때요?</div><div class="bn-grid">${next.map(([x, B, k]) => `<div class="bn-card"><div class="bn-to"><b>${esc(x.flag)} ${esc(x.ctry)}</b><p data-n="${esc(JSON.stringify([x.name]))}"></p><span>${k > 1 ? '뱃지까지 ' + k + '곳' : '다녀오면 뱃지 ' + B.length + '개'}</span></div><div class="badge-grid" style="--n:${B.length}">${B.map(b => `<div class="badge-card earned"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc.replace(/ 방문$/, '')}</div></div>`).join('')}</div></div>`).join('')}</div>` : '';
+  const nextH = next.length ? `<div class="badge-group">다음엔 여기 어때요?</div><div class="bn-grid">${next.map(([x, B, k]) => { const ph = _customPhotos[x.name] || excelPhotoMap[x.name] || _BUILTIN_PHOTOS[x.name], em = typeof getEmoji === 'function' ? getEmoji(x.name) : '✈️'; return `<div class="rec-card bn-card"${window.__VIEW ? '' : ` role="button" tabindex="0" data-n="${esc(x.name)}" title="여행 계획 세우기" onclick="openRelated(this.dataset.n, true)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"`}>${ph ? `<img class="rec-card-img" src="${esc(ph)}" alt="${esc(x.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}<div class="rec-card-img-ph"${ph ? ' style="display:none"' : ''}>${em}</div><div class="rec-label label-badge">${k > 1 ? '🏅 뱃지까지 ' + k + '곳' : '🏅 뱃지 ' + B.length + '개'}</div><div class="rec-card-body"><div class="rec-card-name">${esc(x.name)}</div><div class="rec-card-country">${esc(x.flag)} ${esc(x.ctry)}</div><div class="badge-grid">${B.map(b => `<div class="badge-card earned"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc.replace(/ 방문$/, '')}</div></div>`).join('')}</div></div></div>`; }).join('')}</div>` : '';
   container.innerHTML = `<div class="rec-section-title">🏆 획득한 뱃지 (${got.size}/${BADGES.length})</div>` +
     groups.map(([t, L]) => `<div class="badge-group">${t}<span>${L.filter(b => got.has(b.id)).length}/${L.length}</span></div><div class="badge-grid">${L.map(card).join('')}</div>`).join('') + nextH;
   _badgeFit(container);
+  // 사진을 아직 안 불러왔으면 불러온 뒤 사진만 채운다
+  if (next.length && !_photosLoaded) { ensurePhotosLoaded(); let n = 0; clearInterval(window._bnT); window._bnT = setInterval(() => { if (!_photosLoaded && ++n < 80) return; clearInterval(window._bnT); if (_photosLoaded && document.contains(container)) renderBadges(container); }, 500); }
 }
 
 function flagImg(emoji) {
