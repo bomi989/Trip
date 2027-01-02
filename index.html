@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>/* 아이폰·아이패드: 글씨가 작은 입력칸을 눌러도 화면이 자동으로 확대되지 않게. 사파리는 이 값이 있어도 손가락 확대는 막지 않는다. 안드로이드는 손가락 확대까지 막혀서 뺀다 */
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.querySelectorAll('meta[name=viewport]').forEach(m => { m.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0'; });</script>
-<title>나의 여행 지도 · v382</title><!-- v413 -->
+<title>나의 여행 지도 · v383</title><!-- v414 -->
 <script>/* 보기 전용 모드: 주소 뒤에 ?view=1 을 붙이면 로그인 없이 보기만 가능 (수정·저장·동기화 없음, 사진 숨김) */
 (function () {
   var v = false;
@@ -1213,6 +1213,7 @@ body {
 .tlgrid .stcard{margin-bottom:0}
 .tlph{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .tlp{background:var(--bg3);border-radius:10px;padding:9px 11px}
+.vo{cursor:pointer;-webkit-tap-highlight-color:transparent}.voi{display:inline-block;width:1.25em;height:1.25em;margin-left:5px;vertical-align:-.25em;opacity:.75}.vo.on .voi{opacity:1;animation:voi .7s ease-in-out infinite alternate}@keyframes voi{to{transform:scale(1.3)}}@media(hover:hover){.vo:hover .voi{opacity:1}}.vo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media(prefers-reduced-motion:reduce){.vo.on .voi{animation:none}}
 .v2leg{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding:3px 12px 3px 20px;font-size:11px;color:var(--fg2);border-top:1px dashed var(--border);background:rgba(99,102,241,.05)}
 .v2leg a{color:var(--accent);text-decoration:none;font-weight:700;margin-left:auto}
 .v2legwrap{display:contents}
@@ -13802,6 +13803,42 @@ async function _routeFill() {
   else if (_rtDenied && _v2ctx) { try { _showToast('🧭 이동시간을 불러오지 못했어요 (' + _rtDenied + (window._rtLast ? ': ' + String(window._rtLast).slice(0, 140) : '') + ')', '#f59e0b'); } catch (e) {} _renderV2(true); }
 }
 
+// ── 회화 소리 ── 미리 만들어 둔 음성(voice/이름.mp3)을 틀고, 없는 문장은 기기 음성으로 읽는다
+const _VOC = { '홍콩': 'yue', '마카오': 'yue', '중국': 'zh', '대만': 'zh', '일본': 'ja', '대한민국': 'ko', '독일': 'de', '오스트리아': 'de', '스위스': 'de', '네덜란드': 'nl', '벨기에': 'fr', '프랑스': 'fr', '이탈리아': 'it', '바티칸': 'it', '인도': 'hi', '네팔': 'ne', '베트남': 'vi', '인도네시아': 'id', '말레이시아': 'ms', '필리핀': 'fil', '태국': 'th', '싱가포르': 'en', '호주': 'en', '미국': 'en', '영국': 'en', '캐나다': 'en', '뉴질랜드': 'en', '체코': 'cs', '헝가리': 'hu', '스페인': 'es', '멕시코': 'es', '볼리비아': 'es', '포르투갈': 'pt', '브라질': 'pt-BR', '스웨덴': 'sv', '노르웨이': 'no', '덴마크': 'da', '아이슬란드': 'is', '터키': 'tr', '튀르키예': 'tr', '아랍에미리트': 'ar', '이집트': 'ar', '모로코': 'ar', '탄자니아': 'sw', '카자흐스탄': 'kk', '키르기스스탄': 'ky', '몽골': 'mn', '그리스': 'el', '크로아티아': 'hr', '러시아': 'ru' };
+const _VOB = { zh: 'zh-CN', yue: 'zh-HK', ja: 'ja-JP', ko: 'ko-KR', en: 'en-US', no: 'nb-NO', ar: 'ar-SA', pt: 'pt-PT', fil: 'fil-PH', ms: 'ms-MY', vi: 'vi-VN', th: 'th-TH', id: 'id-ID' };
+const _VOK = [['프랑스어', 'fr'], ['네덜란드어', 'nl'], ['이탈리아어', 'it'], ['독일어', 'de'], ['말레이어', 'ms'], ['중국어', 'zh'], ['마오리', 'mi'], ['영어', 'en']];
+const _VOS = new Set(('54960428489ce719544175b978390a7a003768c9452e49597db05bcfabe21db10198edec731bf6a78ef9d9bca7f6125477d88b23e5a03118dbaad4aae945c02365a0a30d03ee7a82aa6976e71d8e5b131492d82c63964162540f31bf79fa4492ccf7654cf0aefabd2dead8b26ee2bcdb3aaf9cd587b37bce661e9f121f80f8f45c6d2ff89b464a97a15f90acc6c9a2618ef6da9fbedad67e8b4ca48be3d169d47bc5538bc72b1018fc55b5a9c3764d639194ac77da556b0e1ff9fcbd8f5e826db649d4d0382c52a701b830234ef86feeb9bd71b26dd70aa80495138f041ec752516ba4006194d10fd30de75254f6ac25c98a1747e006c2301930626ed9235ee99ec6aedc0f6f4e97680ac30516b6602d4fe2ec9dd590d9dfd534a7ac23e87072478376d8b74486f8a2462ae83ddb0d12b0411f8fe65336c24e542710cd3e54e2fa69ef869f4abefcabe459418be25b86ecb11485262e73e07f63b7b7f2c4dd809024ef3a5be0752c7d0968f1ec0bada13febe136182430ae25c289d0ff933575d085d6b82442e4ecc5bef67c271199f905a3bb8d872058a83deb5af2f704cbd802ff12ea24dcd8094aba912fb84f6e03616f01276abea12bd2a53a34ca94da72bc7a1e6308db108ad2159bcdaaf8e274cffdf1b536a69c6277fe8e047722599e508c6775a1db434d4c127b3fd12fad0b564d3cba10fdfb994d27710db29747a898171a19497ae09439e5aef6918907abeaa29552be26e52d7d06a276f82483323bae3f11f8d49ff797b2cfcd93db86f63302e53e4d40a741a23d61b5af69d201dc0a0876da622b6b4031f3109a4069aacfbc33bf897c0804398a401bcbaeae080cc7729a384384e8f8d1d3b4263e5323146d59c69dd4688db0ab505db14123fa98d9241ccb7b65de1d521367c436df914e2568d5b8defede3ed6f4ab1ea4d36585198d854dbb34cf4a67af929a9833850f7dee3b9292c649c40596414d5fde4efb0a838e0fdf89edec121bebdec813d49c19d5125c4df777e555395ae038fe87dc9862e3b87767904964f70c9d32548c9cdd0d1413c0ad331e7d5e122023dc164128d3371fd84b69094edc69762c49e5947cf49ef007121da80c6fa2e42a297206e69ea1e15b5a5800ea745883695113541079cca1c1ef90164fedd26f05860884e3d366f06fcc5b705494327108f7c636f576c73765dfe9a1c57721648c9966595c7d64114b028bebc508e261c8924172dc3a44253aff3dcc0fbd4ba8a68c456c6b7426bf92370f8c57007422b99bad3372db7b57cf4eaec5c7c1e2e950516859ddf9ee5c148d5ad57e3177fc6c89891f3e18ffbcdc41a143e87f589a07461b2f0cef7fac91413cfc1203f9928652af2c6784f9f2564052796777be19bd34b029bc08937aa9d19f6a2d01dc212aa6d06013a952430d2a34c86fcab77adb1cc3698c521030b75cb2f224f70171196001f9faa55b373f0127d654ff1cb5ee86da1a4b6569ecb62815add484bee158d9d54521d7bd344e8a6ac971ecf16da52717a93740f454d4d74adefb7dcfc87169d2ce14770655cb5ba8df73c364d23d22d3cf56bcc72c42b05071defcd783ae5d0cf4bd94727e9ff8925f7f81b65249e533252bf9b2d7ffd7950ef9d3cd4359d6c031ad94fdca9d1fc07b880837a46f2d2911bdf8541ca52ee25cd79a36c1332482b36bea9284402da5a4f5015d21f3f45f8f1cb8230deddc08564b7bb8ce3e57a60ec572c0a97f0ed3e487e6b48dad61a58e5a1073facb19e65f5c30259cdcf8650535adfaacca8dba67b4a3bcd7ad241e27ee13a154d5c4b3c96ac433309bb5025be91ad0f9825bb6ddc25a8b07491eb70296cbb164a62887d6b5db35ddbb03472849aa887d3b07934f1d731a5477e10399d150a2fbbdc1eb3ad69663a0efaa1542082ab67e5caa1772c17546ada34e827b56d65b5c0ee7fdc1997cf664cd5b4cccbbf8ca5ad7fd006fc0b5c78085e408bb697a6c008ac2ef9ccc0748cc868178d049ee1639bd07ecd8b6c4fffde3fc69d9ed924dce4d2408e45b4e325751e9fb072029920f0782ffa95e3b027700266d163ad6638bd89dca3ac6de996f3a965360d55dbb0c8918298a59ca2088869dc46602335bfa94b38fd0208393b1f0e029c9f2b481f006fcd45314a0a21704d65a69e69fd2c9554ec9fd3aec634dea45f7fda902d20940bccc995788b2d6b3a90b64799545229d816a05789142c77aa00b6968e9373b2bcc9e7950b51eae999c4dfbcf4c6250c01ab7c3d9b47818cc7c288cbc1ebeb6d12f8508905a317b5f412975908be8aebd19f56a4bfb51ef9902e20267f2683d90b1d82ca6b92806375a1482c6e13b80fd0bd4d4a93cb5124b87e105aa7eafe7b3b1a7cb7b7612329306889623a2a95b2e78ccf34c31629bdbba3956934d0498d276f365510c96adb4888131532db2bd5ef5536c78ce679685571668c2bf553f24ed741c269a4e4facfad10324d1ff25fd27c77888d4b531f5c33b41ac2dac356db6638213092bd530c2d443673c0957a657c921b4cf2378b369765b8e32e887c60057ceaf3e212b25dff5a1c497f4c4ecf0676edfa4335bb0d0a53c4b7cf83dbe00eb0f55b92c39ccee927011f0fa4f6057398a0cb1328251f7b6e7625e7a302b7575eadcb3f1be0539ee2d077bab96d5e75c7ca56cfd6a53d5a00db47c9391cf9300f8d035250ba7f0aa8a95c70941849643bae34cb575817e1a4b9865b9d2f2b3cc556ef31ee248e811').match(/.{8}/g) || []);
+const _VOI = '<svg class="voi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function _voL(c, ko, t) {
+  let l = _VOC[c] || ''; const p = (String(ko || '').match(/\([^)]*\)/g) || []).join(' ');
+  _VOK.forEach(k => { if (p.includes(k[0])) l = k[1]; });
+  if (c === '캐나다' && /^(Bonjour|Merci|Parlez|Bonsoir|S'il|Où|Pardon)/.test(t)) l = 'fr';
+  if (c === '뉴질랜드' && /^(Kia ora|Haere)/.test(t)) l = 'mi';
+  return /[가-힣]/.test(t) ? 'ko' : l;
+}
+function _voH(k) { let h = 0x811c9dc5; for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 16777619); } return ('0000000' + (h >>> 0).toString(16)).slice(-8); }
+const _voA = (l, t) => 'role="button" tabindex="0" data-l="' + l + '" data-t="' + String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') + '" onclick="_voP(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();_voP(this)}"';
+let _voEl = null, _voAu = null;
+function _voStop() { if (_voEl) _voEl.classList.remove('on'); _voEl = null; if (_voAu) _voAu.pause(); try { speechSynthesis.cancel(); } catch (e) {} }
+function _voP(el) {
+  const same = _voEl === el; _voStop(); if (same) return;
+  const l = el.dataset.l, t = el.dataset.t, h = _voH(l + '|' + t); _voEl = el; el.classList.add('on');
+  const off = () => { if (_voEl === el) _voStop(); };
+  // 태국어·광둥어는 기기 음성이 더 또렷해서 있으면 그쪽을 먼저 쓴다
+  const has = _VOS.has(h), dv = (l === 'th' || l === 'yue') && window.speechSynthesis && speechSynthesis.getVoices().some(x => x.lang.replace('_', '-').toLowerCase() === _VOB[l].toLowerCase());
+  if (!has || dv) { _voD(l, t, off); return; }
+  const a = _voAu || (_voAu = new Audio()); a.onended = off; a.onerror = () => { if (_voEl === el) _voD(l, t, off); };
+  a.src = 'voice/' + h + '.mp3'; const p = a.play(); if (p) p.catch(() => {});
+}
+function _voD(l, t, off) {
+  const b = _VOB[l] || l, no = m => { off(); _showToast(m, '#f59e0b'); };
+  if (!window.speechSynthesis || !b) { no('🔇 이 문장은 소리를 들을 수 없어요'); return; }
+  const V = speechSynthesis.getVoices(), k = b.slice(0, b.indexOf('-') > 0 ? b.indexOf('-') : 9).toLowerCase(), n = x => x.lang.replace('_', '-').toLowerCase();
+  const v = V.find(x => n(x) === b.toLowerCase()) || V.find(x => n(x).split('-')[0] === k);
+  if (V.length && !v) { no('🔇 이 기기에 이 언어 음성이 없어요'); return; }
+  const u = new SpeechSynthesisUtterance(t.replace(/\.\.\.|…/g, '').replace(/\s*\/\s*/g, ', ')); u.lang = v ? v.lang : b; if (v) u.voice = v; u.rate = .9; u.onend = off; u.onerror = q => { if (/cancel|interrupt/.test(q.error || '')) off(); else no('🔇 이 기기에 이 언어 음성이 없어요'); }; speechSynthesis.speak(u);
+}
+
 // ── 여행 도구 ──
 const _LANG = {
   ja: ['일본어', [['안녕하세요', 'こんにちは', '곤니치와'], ['감사합니다', 'ありがとうございます', '아리가토 고자이마스'], ['얼마예요?', 'いくらですか？', '이쿠라 데스카'], ['화장실이 어디예요?', 'トイレはどこですか？', '토이레와 도코 데스카'], ['도와주세요', '助けてください', '타스케테 쿠다사이'], ['영어 할 수 있어요?', '英語は話せますか？', '에이고와 하나세마스카'], ['계산해 주세요', 'お会計お願いします', '오카이케이 오네가이시마스'], ['맛있어요', 'おいしいです', '오이시이데스']]],
@@ -13917,7 +13954,7 @@ function _toolsHTML(card, v) {
       note = '<div style="grid-column:1/-1;font-size:11px;color:var(--fg2);margin:-4px 2px 0">※ 물가·결제·에티켓은 일반적인 참고 정보임 (출발 전 최신 정보 확인 권장)</div>';
     }
     const L = _LANG[D[4]];
-    add('ph', 6, '💬 기본 회화 · ' + L[0], '<div class="tlph">' + L[1].map(r => '<div class="tlp"><div style="font-size:11.5px;color:var(--fg2)">' + r[0] + '</div><div style="font-size:15px;font-weight:800;margin:2px 0">' + _esc2(r[1]) + '</div><div style="font-size:12px;color:var(--accent)">' + _esc2(r[2]) + '</div></div>').join('') + '</div>', true);
+    add('ph', 6, '💬 기본 회화 · ' + L[0], '<div class="tlph">' + L[1].map(r => '<div class="tlp vo" ' + _voA(D[4], r[1]) + '><div style="font-size:11.5px;color:var(--fg2)">' + r[0] + '</div><div style="font-size:15px;font-weight:800;margin:2px 0">' + _esc2(r[1]) + '</div><div style="font-size:12px;color:var(--accent)">' + _esc2(r[2]) + _VOI + '</div></div>').join('') + '</div>', true);
   } else add('fx', 3, '✳️ 환율', fxBody, true);
   const cfg = _tlCfg(v), sv = _v2ctx && _v2ctx.mode === 'saved', ed = !!(typeof _ED === 'function' && _ED());
   cfg.u.forEach(u => cards.push({ key: u.id, w: u.w || 3, h: u.h || 1, title: u.t, body: u.b, dyn: false, custom: true }));
@@ -14739,7 +14776,7 @@ function _cgDraw() {
     (_cgA(g.seasons).length ? sec('grn', '사계절', '', '<div class="sew">' + (g.seasons.length < 3 ? seas2() : '<table class="se"><thead><tr><td></td><th scope="col">날씨</th><th scope="col">옷차림</th><th scope="col">볼거리</th></tr></thead><tbody>' + g.seasons.slice(0, 4).map((x0, i) => { const x = { ...x0, name: String(x0.name || '').replace(/\s*[(（][^)）]*[)）]?/g, '').trim() }, m = _cgMon(x, iso, g.seasons) || (String(x0.name || '').match(/[(（]([^)）]*월[^)）]*)/) || [])[1]; return '<tr><th scope="row"><div>' + _cgIc([(/봄/.test(x.name) ? '🌸' : /여름|우기/.test(x.name) ? '🌻' : /가을/.test(x.name) ? '🍁' : /겨울/.test(x.name) ? '⛄' : /건기/.test(x.name) ? '☀️' : ['🌸', '🌻', '🍁', '⛄'][i])], 1) + '<span><b>' + e(x.name) + '</b>' + (m ? '<small>(' + e(m) + ')</small>' : '') + '</span></div></th><td data-l="날씨"><ul class="bl">' + _cgLi(_cgTx(x.weather).replace(/(^|[.!?]\s+)\d{1,2}월\s*(?:부터|에서|~|-)\s*(?:이듬해 |다음 해 )?\d{1,2}월(?:까지)?(?:는|은|에는|에)?\s+/g, '$1')) + '</ul></td><td data-l="옷차림">' + _cgSp(x.wear) + '</td><td data-l="볼거리">' + _cgSp(x.fest) + '</td></tr>'; }).join('') + '</tbody></table>') + '</div>') : '') +
     (_cgA(g.people).length ? sec('', '역사적 인물', '', '<div class="pp">' + g.people.map(x => '<div>' + _cgPh(x, x.name, 'p:' + x.name, d) + '<div><h3>' + e(x.name) + '</h3>' + (x.when ? '<span class="tag">' + e(x.when) + '</span>' : '') + '<p>' + _cgIm(x.text) + '</p></div></div>').join('') + '</div>') : '') +
     (_cgA(g.works).length ? sec('imp', '추천 도서 및 영화', '', '<div class="wk' + (g.works.length > 4 ? ' s' : '') + '">' + [...g.works].sort((a, b) => _cgBk(b) - _cgBk(a)).map(x => '<div>' + _cgPh(x, x.title, 'b:' + x.title, d) + '<div><h3>' + e(x.title) + '<span class="kd' + (_cgBk(x) ? '' : ' m') + '">' + (_cgBk(x) ? '📖 도서' : /드라마|시리즈/.test(x.kind) ? '📺 드라마' : /다큐/.test(x.kind) ? '🎥 다큐' : '🎬 영화') + '</span></h3><span class="tag">' + e(x.by || '') + '</span><p>' + _cgIm(x.text) + '</p></div></div>').join('') + '</div><button class="mb phf" hidden onclick="_cgPhF(this)"></button><span class="mbs" role="status"></span>') : '') +
-    (_cgA(g.words).length ? sec('grn', '필수 회화', '', '<div class="wd">' + g.words.map(x => '<div><b>' + e(x.local) + '</b><span>' + e(x.read) + '</span><p>' + e(x.ko) + '</p></div>').join('') + '</div>') : '') +
+    (_cgA(g.words).length ? sec('grn', '필수 회화', '', '<div class="wd">' + g.words.map(x => '<div class="vo" ' + _voA(_voL(d.country, x.ko, x.local), x.local) + '><b>' + e(x.local) + '</b><span>' + e(x.read) + _VOI + '</span><p>' + e(x.ko) + '</p></div>').join('') + '</div>') : '') +
     (_cgA(g.timeline).length ? sec('sky', e(g.timelineTitle || '이 국가가 걸어온 길'), _cgIm(g.timelineLead), '<ol class="tl">' + g.timeline.map(t => '<li><span class="big">' + e(t.year) + '</span><div>' + e(_cgShort(t.text)) + _cgSrc(t.src) + '</div></li>').join('') + '</ol>') : '') +
     sec('', '내가 기록하기', '', know(kc) + '<div class="kf" style="margin-top:14px"><div class="two"><input id="cg-kt" placeholder="제목" aria-label="제목"><select id="cg-kc" aria-label="지역">' + opts('', d.country) + '</select></div><textarea id="cg-kx" rows="3" placeholder="내용" aria-label="내용"></textarea><button class="go" style="margin-top:8px;width:100%" onclick="_cgKnowAdd()">지식 추가</button></div>'); };
   // 적기 → 체크 → 왜 그런지 → 다음에: 여행 중과 다녀온 뒤를 한 흐름으로
